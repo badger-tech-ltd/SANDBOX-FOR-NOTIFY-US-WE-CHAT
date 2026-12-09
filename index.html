@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092b68">
+
+  <title>NotifyUs | Home</title>
+
+  <meta
+    name="description"
+    content="NotifyUs - Notify us, we chat. Connect, communicate and stay informed."
+  >
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="css/index.css">
+
+  <!-- Main application script -->
+  <script type="module" src="js/index.js"></script>
+</head>
+
+<body class="app-loading">
+
+  <!-- =====================================
+       APPLICATION LOADING SCREEN
+  ====================================== -->
+
+  <div id="appLoader" class="app-loader">
+    <div class="loader-content">
+      <img
+        src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+        alt="NotifyUs"
+      >
+
+      <p>Connecting people and organisations...</p>
+
+      <div class="loader-spinner"></div>
+    </div>
+  </div>
+
+
+  <!-- =====================================
+       MAIN APPLICATION
+       Hidden until Firebase confirms login
+  ====================================== -->
+
+  <div id="app" class="app-container" hidden>
+
+
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+
+    <header class="main-header">
+
+      <div class="header-left">
+
+        <a href="notice.html" class="brand-link" aria-label="NotifyUs Home">
+
+          <img
+            src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+            alt="NotifyUs Logo"
+            class="brand-logo"
+          >
+
+        </a>
+
+      </div>
+
+
+      <div class="header-right">
+
+        <!-- Notifications -->
+        <a
+          href="notifications.html"
+          class="header-icon notification-link"
+          aria-label="Notifications"
+          title="Notifications"
+        >
+
+          <span class="icon-symbol">♧</span>
+
+          <span
+            id="notificationBadge"
+            class="notification-badge"
+            hidden
+          >0</span>
+
+        </a>
+
+
+        <!-- Search -->
+        <button
+          type="button"
+          class="header-icon"
+          id="openSearch"
+          aria-label="Search"
+          title="Search"
+        >
+          <span class="icon-symbol">⌕</span>
+        </button>
+
+
+        <!-- Profile -->
+        <a
+          href="profile.html"
+          class="header-icon profile-header-link"
+          aria-label="My profile"
+          title="My Profile"
+        >
+          <img
+            id="headerProfilePhoto"
+            src="assets/default-avatar.png"
+            alt="Profile"
+            class="header-avatar"
+          >
+        </a>
+
+      </div>
+
+    </header>
+
+
+    <!-- =====================================
+         SEARCH PANEL
+    ====================================== -->
+
+    <section
+      id="searchPanel"
+      class="search-panel"
+      hidden
+    >
+
+      <form id="globalSearchForm">
+
+        <input
+          type="search"
+          id="globalSearchInput"
+          placeholder="Search people, organisations, notices..."
+          aria-label="Search NotifyUs"
+        >
+
+        <button type="submit">
+          Search
+        </button>
+
+      </form>
+
+    </section>
+
+
+    <!-- =====================================
+         MAIN PAGE CONTENT
+         NOTICE BOARD
+    ====================================== -->
+
+    <main class="main-content">
+
+      <section class="notice-board-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="section-eyebrow">YOUR CONNECTED WORLD</span>
+
+            <h1>Notice Board</h1>
+
+            <p>
+              Stay informed. Never miss what matters.
+            </p>
+          </div>
+
+          <a
+            href="notice.html"
+            class="view-all-link"
+          >
+            View all
+          </a>
+
+        </div>
+
+
+        <!-- Notice Board Content -->
+
+        <div
+          id="noticeBoard"
+          class="notice-board"
+        >
+
+          <div class="notice-loading">
+            <div class="content-spinner"></div>
+
+            <p>Loading your notices...</p>
+          </div>
+
+        </div>
+
+
+        <!-- View all notices -->
+
+        <a
+          href="notice.html"
+          class="all-notices-link"
+        >
+          Explore Notice Board
+        </a>
+
+      </section>
+
+
+      <!-- =====================================
+           ADDITIONAL HOME PAGE CONTENT
+      ====================================== -->
+
+      <section class="home-discovery-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="section-eyebrow">EXPLORE NOTIFYUS</span>
+
+            <h2>Discover more</h2>
+
+            <p>
+              Connect with people, activities and opportunities.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="discovery-grid">
+
+          <a href="posts.html" class="discovery-card">
+
+            <span class="discovery-icon">◉</span>
+
+            <div>
+              <h3>Posts</h3>
+              <p>Discover what's happening.</p>
+            </div>
+
+          </a>
+
+
+          <a href="chats.html" class="discovery-card">
+
+            <span class="discovery-icon">▤</span>
+
+            <div>
+              <h3>Chats</h3>
+              <p>Connect and communicate.</p>
+            </div>
+
+          </a>
+
+
+          <a href="events.html" class="discovery-card">
+
+            <span class="discovery-icon">▦</span>
+
+            <div>
+              <h3>Events</h3>
+              <p>Discover upcoming activities.</p>
+            </div>
+
+          </a>
+
+
+          <a href="reels.html" class="discovery-card">
+
+            <span class="discovery-icon">▷</span>
+
+            <div>
+              <h3>Reels</h3>
+              <p>Watch and share short videos.</p>
+            </div>
+
+          </a>
+
+        </div>
+
+      </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FLOATING NAVIGATION DOCK
+         Individual buttons will be movable
+         using JavaScript in index.js
+    ====================================== -->
+
+    <aside
+      id="floatingNavigation"
+      class="floating-navigation"
+      aria-label="Quick navigation"
+    >
+
+      <!-- Dock movement handle -->
+
+      <div
+        id="dockHandle"
+        class="dock-handle"
+        title="Move navigation dock"
+        aria-label="Move navigation dock"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+
+      <!-- MENU -->
+
+      <a
+        href="menu.html"
+        class="floating-nav-button"
+        data-nav-id="menu"
+        aria-label="Menu"
+        title="Menu"
+      >
+        <span class="floating-icon">☰</span>
+        <span class="floating-label">Menu</span>
+      </a>
+
+
+      <!-- EVENTS -->
+
+      <a
+        href="events.html"
+        class="floating-nav-button"
+        data-nav-id="events"
+        aria-label="Events"
+        title="Events"
+      >
+        <span class="floating-icon">▦</span>
+        <span class="floating-label">Events</span>
+      </a>
+
+
+      <!-- LEISURE -->
+
+      <a
+        href="leisure.html"
+        class="floating-nav-button"
+        data-nav-id="leisure"
+        aria-label="Leisure"
+        title="Leisure"
+      >
+        <span class="floating-icon">✦</span>
+        <span class="floating-label">Leisure</span>
+      </a>
+
+
+      <!-- REELS -->
+
+      <a
+        href="reels.html"
+        class="floating-nav-button"
+        data-nav-id="reels"
+        aria-label="Reels"
+        title="Reels"
+      >
+        <span class="floating-icon">▷</span>
+        <span class="floating-label">Reels</span>
+      </a>
+
+
+      <!-- MEET -->
+
+      <a
+        href="meet.html"
+        class="floating-nav-button"
+        data-nav-id="meet"
+        aria-label="Meet"
+        title="Meet"
+      >
+        <span class="floating-icon">◉</span>
+        <span class="floating-label">Meet</span>
+      </a>
+
+    </aside>
+
+
+    <!-- =====================================
+         CREATE MENU
+         Opens when the central + button
+         is clicked
+    ====================================== -->
+
+    <div
+      id="createMenuOverlay"
+      class="create-menu-overlay"
+      hidden
+    >
+
+      <section
+        id="createMenu"
+        class="create-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="createMenuTitle"
+      >
+
+        <div class="create-menu-header">
+
+          <div>
+            <span class="section-eyebrow">SHARE SOMETHING</span>
+
+            <h2 id="createMenuTitle">Create on NotifyUs</h2>
+          </div>
+
+          <button
+            type="button"
+            id="closeCreateMenu"
+            class="close-create-menu"
+            aria-label="Close create menu"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div class="create-options">
+
+
+          <a href="create-notice.html" class="create-option">
+
+            <span class="create-option-icon">▤</span>
+
+            <span>
+              <strong>Publish a Notice</strong>
+              <small>Share an official announcement.</small>
+            </span>
+
+          </a>
+
+
+          <a href="create-post.html" class="create-option">
+
+            <span class="create-option-icon">✎</span>
+
+            <span>
+              <strong>Create a Post</strong>
+              <small>Share thoughts, updates and photos.</small>
+            </span>
+
+          </a>
+
+
+          <a href="create-reel.html" class="create-option">
+
+            <span class="create-option-icon">▷</span>
+
+            <span>
+              <strong>Create a Reel</strong>
+              <small>Share a short video.</small>
+            </span>
+
+          </a>
+
+
+          <a href="create-event.html" class="create-option">
+
+            <span class="create-option-icon">▦</span>
+
+            <span>
+              <strong>Organise an Event</strong>
+              <small>Invite people to an activity.</small>
+            </span>
+
+          </a>
+
+
+          <a href="create-poll.html" class="create-option">
+
+            <span class="create-option-icon">☷</span>
+
+            <span>
+              <strong>Create a Poll</strong>
+              <small>Ask questions and collect opinions.</small>
+            </span>
+
+          </a>
+
+
+          <a href="raise-concern.html" class="create-option">
+
+            <span class="create-option-icon">⚑</span>
+
+            <span>
+              <strong>Raise a Concern</strong>
+              <small>Bring an issue to the attention of the right people.</small>
+            </span>
+
+          </a>
+
+
+        </div>
+
+      </section>
+
+    </div>
+
+
+    <!-- =====================================
+         BOTTOM NAVIGATION
+    ====================================== -->
+
+    <nav
+      id="bottomNavigation"
+      class="bottom-navigation"
+      aria-label="Main navigation"
+    >
+
+      <!-- NOTICES -->
+
+      <a
+        href="notice.html"
+        class="bottom-nav-button active"
+        data-nav-id="notices"
+      >
+        <span class="bottom-nav-icon">♧</span>
+        <span>Notices</span>
+      </a>
+
+
+      <!-- CHATS -->
+
+      <a
+        href="chats.html"
+        class="bottom-nav-button"
+        data-nav-id="chats"
+      >
+        <span class="bottom-nav-icon">▤</span>
+        <span>Chats</span>
+      </a>
+
+
+      <!-- CREATE -->
+
+      <button
+        type="button"
+        id="openCreateMenu"
+        class="bottom-nav-button create-main-button"
+        aria-label="Create"
+        aria-expanded="false"
+      >
+        <span class="create-plus">+</span>
+        <span>Create</span>
+      </button>
+
+
+      <!-- POSTS -->
+
+      <a
+        href="posts.html"
+        class="bottom-nav-button"
+        data-nav-id="posts"
+      >
+        <span class="bottom-nav-icon">◉</span>
+        <span>Posts</span>
+      </a>
+
+
+      <!-- PROFILE -->
+
+      <a
+        href="profile.html"
+        class="bottom-nav-button"
+        data-nav-id="profile"
+      >
+        <span class="bottom-nav-icon">♙</span>
+        <span>Profile</span>
+      </a>
+
+    </nav>
+
+
+  </div>
+
+
+  <!-- =====================================
+       AUTHENTICATION FALLBACK
+       JavaScript will control visibility
+  ====================================== -->
+
+  <noscript>
+    <p>
+      NotifyUs requires JavaScript to run.
+      Please enable JavaScript in your browser.
+    </p>
+  </noscript>
+
+</body>
+</html>
