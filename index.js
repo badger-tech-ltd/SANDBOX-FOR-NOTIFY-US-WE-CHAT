@@ -50,7 +50,7 @@ import {
 ========================================================= */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",
+  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
   authDomain: "notify-us-we-chat.firebaseapp.com",
   databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
   projectId: "notify-us-we-chat",
