@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#092b68">
-
   <title>Create Account | NotifyUs</title>
 
   <style>
@@ -210,9 +209,7 @@
       margin-top: 28px;
     }
 
-    .form-buttons button,
-    .google-button,
-    .verify-button {
+    .form-buttons button {
       min-height: 51px;
       border: none;
       border-radius: 12px;
@@ -232,8 +229,7 @@
       cursor: not-allowed;
     }
 
-    .next-button,
-    .verify-button {
+    .next-button {
       flex: 1;
       color: white;
       background: linear-gradient(100deg, var(--navy), #075da8);
@@ -272,38 +268,6 @@
       background: #edf7ff;
     }
 
-    .separator {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #9aa5b4;
-      font-size: 12px;
-      margin: 22px 0;
-    }
-
-    .separator::before,
-    .separator::after {
-      content: "";
-      height: 1px;
-      background: var(--border);
-      flex: 1;
-    }
-
-    .google-button {
-      width: 100%;
-      background: white;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .google-icon {
-      display: inline-block;
-      font-size: 18px;
-      font-weight: bold;
-      color: #4285f4;
-      margin-right: 9px;
-    }
-
     .signin-link {
       text-align: center;
       color: var(--muted);
@@ -315,50 +279,6 @@
       color: var(--navy);
       font-weight: bold;
       text-decoration: none;
-    }
-
-    .verification-box {
-      display: none;
-      margin-top: 20px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #f8fbff;
-    }
-
-    .verification-box.show {
-      display: block;
-    }
-
-    .verification-box h3 {
-      margin: 0 0 8px;
-      color: var(--navy);
-      font-size: 16px;
-    }
-
-    .verification-box p {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .verification-box input {
-      width: 100%;
-      height: 48px;
-      padding: 0 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 16px;
-      letter-spacing: 4px;
-      margin-bottom: 10px;
-    }
-
-    .verify-button {
-      width: 100%;
-    }
-
-    #recaptcha-container {
-      margin-top: 12px;
     }
 
     footer {
@@ -481,7 +401,7 @@
 
         </div>
 
-        <!-- STEP 4: PHONE -->
+        <!-- STEP 4: PHONE NUMBER (NOT VERIFIED) -->
         <div class="form-step">
 
           <label for="phone">Your phone number</label>
@@ -499,8 +419,8 @@
           </div>
 
           <small>
-            Your phone number will be checked using your country's
-            international numbering format.
+            Provide a valid phone number for your account profile.
+            No SMS verification is required.
           </small>
 
         </div>
@@ -569,7 +489,7 @@
 
         <div id="formMessage" class="message" role="status"></div>
 
-        <div class="form-buttons" id="formButtons">
+        <div class="form-buttons">
 
           <button
             type="button"
@@ -591,49 +511,6 @@
 
       </form>
 
-      <!-- PHONE VERIFICATION -->
-      <div id="verificationBox" class="verification-box">
-
-        <h3>Verify your phone number</h3>
-
-        <p id="verificationDescription">
-          Enter the verification code sent to your phone.
-        </p>
-
-        <input
-          type="text"
-          id="smsCode"
-          placeholder="SMS code"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          maxlength="6"
-        >
-
-        <button
-          type="button"
-          id="verifyButton"
-          class="verify-button"
-        >
-          Verify phone number
-        </button>
-
-        <div id="recaptcha-container"></div>
-
-      </div>
-
-      <div class="separator" id="separator">
-        <span>OR</span>
-      </div>
-
-      <button
-        type="button"
-        id="googleSignup"
-        class="google-button"
-      >
-        <span class="google-icon">G</span>
-        Continue with Google
-      </button>
-
       <p class="signin-link">
         Already have an account?
         <a href="login.html">Sign in</a>
@@ -646,3 +523,800 @@
     </footer>
 
   </main>
+
+  <script type="module">
+
+    // =========================================
+    // FIREBASE IMPORTS
+    // =========================================
+
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    import {
+      getCountries,
+      getCountryCallingCode,
+      parsePhoneNumberFromString
+    } from "https://esm.sh/libphonenumber-js@1.11.20";
+
+
+    // =========================================
+    // FIREBASE CONFIGURATION
+    // =========================================
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",
+      authDomain: "notify-us-we-chat.firebaseapp.com",
+      databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+      projectId: "notify-us-we-chat",
+      storageBucket: "notify-us-we-chat.firebasestorage.app",
+      messagingSenderId: "791536387032",
+      appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+      measurementId: "G-0PL9C5GG1W"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+
+    // =========================================
+    // ELEMENT REFERENCES
+    // =========================================
+
+    const $ = id => document.getElementById(id);
+
+    const steps = [
+      ...document.querySelectorAll(".form-step")
+    ];
+
+    const nextButton = $("nextButton");
+    const backButton = $("backButton");
+    const message = $("formMessage");
+
+    let currentStep = 0;
+    let nicknameAvailable = false;
+    let nicknameTimer = null;
+
+
+    // =========================================
+    // COUNTRY DATA
+    // =========================================
+
+    const displayNames = new Intl.DisplayNames(
+      ["en"],
+      { type: "region" }
+    );
+
+    const countries = getCountries()
+      .map(code => ({
+        code,
+        name: displayNames.of(code),
+        dialCode: "+" + getCountryCallingCode(code)
+      }))
+      .filter(country =>
+        country.name && country.name !== country.code
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const countrySelect = $("country");
+
+    function populateCountries(search = "") {
+
+      const previousValue = countrySelect.value;
+      const query = search.trim().toLowerCase();
+
+      countrySelect.innerHTML = "";
+
+      const defaultOption = document.createElement("option");
+      defaultOption.value = "";
+      defaultOption.textContent = "Select your country";
+
+      countrySelect.appendChild(defaultOption);
+
+      countries
+        .filter(country =>
+          country.name.toLowerCase().includes(query) ||
+          country.code.toLowerCase().includes(query) ||
+          country.dialCode.includes(query)
+        )
+        .forEach(country => {
+
+          const option = document.createElement("option");
+
+          option.value = country.code;
+          option.textContent =
+            `${country.name} (${country.dialCode})`;
+
+          countrySelect.appendChild(option);
+
+        });
+
+      if (
+        [...countrySelect.options].some(
+          option => option.value === previousValue
+        )
+      ) {
+        countrySelect.value = previousValue;
+      }
+
+      if (!countrySelect.value && !search) {
+        countrySelect.value = "UG";
+      }
+
+      updateDialCode();
+    }
+
+    function updateDialCode() {
+
+      const country = countries.find(
+        item => item.code === countrySelect.value
+      );
+
+      $("dialCode").textContent = country
+        ? country.dialCode
+        : "+—";
+    }
+
+    populateCountries();
+
+    $("countrySearch").addEventListener("input", event => {
+      populateCountries(event.target.value);
+    });
+
+    countrySelect.addEventListener("change", updateDialCode);
+
+
+    // =========================================
+    // MESSAGES
+    // =========================================
+
+    function showMessage(text, type = "info") {
+
+      message.textContent = text;
+      message.className = `message show ${type}`;
+
+    }
+
+    function clearMessage() {
+
+      message.textContent = "";
+      message.className = "message";
+
+    }
+
+
+    // =========================================
+    // STEP INFORMATION
+    // =========================================
+
+    const stepContent = [
+
+      {
+        title: "Let's get to know you",
+        description: "Start with the name people will recognise."
+      },
+
+      {
+        title: "Choose your nickname",
+        description: "Create your unique identity on NotifyUs."
+      },
+
+      {
+        title: "Where are you from?",
+        description: "Choose your country."
+      },
+
+      {
+        title: "Your phone number",
+        description: "Add your contact number to your profile."
+      },
+
+      {
+        title: "Your email address",
+        description: "Use an email address you control."
+      },
+
+      {
+        title: "Create a password",
+        description: "Protect your account with a strong password."
+      },
+
+      {
+        title: "Almost there!",
+        description: "Confirm your password and accept the terms."
+      }
+
+    ];
+
+
+    // =========================================
+    // RENDER CURRENT STEP
+    // =========================================
+
+    function renderStep() {
+
+      steps.forEach((step, index) => {
+
+        step.classList.toggle(
+          "active",
+          index === currentStep
+        );
+
+      });
+
+      $("stepTitle").textContent =
+        stepContent[currentStep].title;
+
+      $("stepDescription").textContent =
+        stepContent[currentStep].description;
+
+      $("stepNumber").textContent =
+        `Step ${currentStep + 1} of ${steps.length}`;
+
+      const percentage = Math.round(
+        ((currentStep + 1) / steps.length) * 100
+      );
+
+      $("progressPercentage").textContent =
+        `${percentage}%`;
+
+      $("progressBar").style.width =
+        `${percentage}%`;
+
+      backButton.disabled = currentStep === 0;
+
+      nextButton.textContent =
+        currentStep === steps.length - 1
+          ? "Create my account"
+          : "Continue";
+
+      clearMessage();
+
+      const input = steps[currentStep].querySelector(
+        "input, select"
+      );
+
+      if (input) {
+        setTimeout(() => input.focus(), 50);
+      }
+
+    }
+
+
+    // =========================================
+    // NICKNAME AVAILABILITY
+    // =========================================
+
+    $("nickname").addEventListener("input", () => {
+
+      clearTimeout(nicknameTimer);
+
+      nicknameAvailable = false;
+
+      const nickname = $("nickname")
+        .value.trim().toLowerCase();
+
+      const status = $("nicknameStatus");
+
+      if (!/^[a-z0-9_]{3,24}$/.test(nickname)) {
+
+        status.textContent =
+          "Use 3–24 letters, numbers or underscores.";
+
+        status.style.color = "#b42318";
+
+        return;
+      }
+
+      status.textContent = "Checking availability...";
+      status.style.color = "#718096";
+
+      nicknameTimer = setTimeout(async () => {
+
+        try {
+
+          const usernameRef = doc(
+            db,
+            "usernames",
+            nickname
+          );
+
+          const snapshot = await runTransaction(
+            db,
+            async transaction => {
+              return await transaction.get(usernameRef);
+            }
+          );
+
+          nicknameAvailable = !snapshot.exists();
+
+          status.textContent = nicknameAvailable
+            ? "✓ This nickname is available."
+            : "This nickname is already taken.";
+
+          status.style.color = nicknameAvailable
+            ? "#087443"
+            : "#b42318";
+
+        } catch (error) {
+
+          console.error("Nickname check:", error);
+
+          nicknameAvailable = false;
+
+          status.textContent =
+            "Could not check availability. Try again.";
+
+          status.style.color = "#b42318";
+
+        }
+
+      }, 500);
+
+    });
+
+
+    // =========================================
+    // PHONE NUMBER VALIDATION
+    // =========================================
+
+    function getPhoneNumber() {
+
+      const phone = parsePhoneNumberFromString(
+        $("phone").value.trim(),
+        countrySelect.value
+      );
+
+      if (!phone || !phone.isValid()) {
+        throw new Error("INVALID_PHONE");
+      }
+
+      return phone.number;
+    }
+
+
+    // =========================================
+    // FORM VALIDATION
+    // =========================================
+
+    function validateCurrentStep() {
+
+      const fullName = $("fullName").value.trim();
+      const nickname = $("nickname").value.trim();
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      const confirmPassword = $("confirmPassword").value;
+
+      switch (currentStep) {
+
+        case 0:
+
+          if (fullName.length < 2) {
+
+            showMessage(
+              "Please enter your full name.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          break;
+
+
+        case 1:
+
+          if (!/^[a-zA-Z0-9_]{3,24}$/.test(nickname)) {
+
+            showMessage(
+              "Use 3–24 letters, numbers or underscores.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          if (!nicknameAvailable) {
+
+            showMessage(
+              "Please choose an available nickname.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          break;
+
+
+        case 2:
+
+          if (!countrySelect.value) {
+
+            showMessage(
+              "Please select your country.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          break;
+
+
+        case 3:
+
+          try {
+            getPhoneNumber();
+          } catch {
+
+            showMessage(
+              "Enter a valid phone number for your country.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          break;
+
+
+        case 4:
+
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+            showMessage(
+              "Enter a valid email address.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          break;
+
+
+        case 5:
+
+          if (password.length < 8) {
+
+            showMessage(
+              "Your password must have at least 8 characters.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          break;
+
+
+        case 6:
+
+          if (confirmPassword !== password) {
+
+            showMessage(
+              "Your passwords do not match.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          if (!$("acceptTerms").checked) {
+
+            showMessage(
+              "Please accept the Terms and Privacy Policy.",
+              "error"
+            );
+
+            return false;
+
+          }
+
+          break;
+
+      }
+
+      return true;
+
+    }
+
+
+    // =========================================
+    // BACK BUTTON
+    // =========================================
+
+    backButton.addEventListener("click", () => {
+
+      if (currentStep > 0) {
+
+        currentStep--;
+
+        renderStep();
+
+      }
+
+    });
+
+
+    // =========================================
+    // NEXT BUTTON
+    // =========================================
+
+    nextButton.addEventListener("click", async () => {
+
+      clearMessage();
+
+      if (!validateCurrentStep()) return;
+
+      if (currentStep < steps.length - 1) {
+
+        currentStep++;
+
+        renderStep();
+
+        return;
+
+      }
+
+      await registerAccount();
+
+    });
+
+
+    // =========================================
+    // SAVE PROFILE AND RESERVE NICKNAME
+    // =========================================
+
+    async function saveUserProfile(user, phoneNumber) {
+
+      const nickname = $("nickname").value.trim();
+
+      const nicknameKey = nickname.toLowerCase();
+
+      const userRef = doc(db, "users", user.uid);
+
+      const usernameRef = doc(
+        db,
+        "usernames",
+        nicknameKey
+      );
+
+      const selectedCountry = countries.find(
+        country => country.code === countrySelect.value
+      );
+
+      if (!selectedCountry) {
+        throw new Error("COUNTRY_NOT_SELECTED");
+      }
+
+      await runTransaction(db, async transaction => {
+
+        const usernameSnapshot =
+          await transaction.get(usernameRef);
+
+        if (usernameSnapshot.exists()) {
+          throw new Error("NICKNAME_TAKEN");
+        }
+
+        const existingUser =
+          await transaction.get(userRef);
+
+        if (existingUser.exists()) {
+          throw new Error("PROFILE_ALREADY_EXISTS");
+        }
+
+        transaction.set(usernameRef, {
+
+          uid: user.uid,
+
+          nickname: nickname,
+
+          createdAt: serverTimestamp()
+
+        });
+
+        transaction.set(userRef, {
+
+          uid: user.uid,
+
+          fullName: $("fullName").value.trim(),
+
+          nickname: nickname,
+
+          nicknameLower: nicknameKey,
+
+          email: user.email || null,
+
+          emailVerified: user.emailVerified || false,
+
+          phoneNumber: phoneNumber,
+
+          phoneVerified: false,
+
+          countryCode: selectedCountry.code,
+
+          countryName: selectedCountry.name,
+
+          photoURL: user.photoURL || null,
+
+          authProviders: ["password"],
+
+          accountStatus: "active",
+
+          createdAt: serverTimestamp(),
+
+          updatedAt: serverTimestamp()
+
+        });
+
+      });
+
+    }
+
+
+    // =========================================
+    // REGISTER ACCOUNT
+    // =========================================
+
+    async function registerAccount() {
+
+      nextButton.disabled = true;
+
+      nextButton.textContent = "Creating account...";
+
+      try {
+
+        const registrationPhone = getPhoneNumber();
+
+        // Create Firebase email/password account.
+        const credential =
+          await createUserWithEmailAndPassword(
+            auth,
+            $("email").value.trim(),
+            $("password").value
+          );
+
+        const user = credential.user;
+
+        // Save full name to Firebase Authentication.
+        await updateProfile(user, {
+          displayName: $("fullName").value.trim()
+        });
+
+        // Save user profile and reserve nickname in Firestore.
+        await saveUserProfile(
+          user,
+          registrationPhone
+        );
+
+        showMessage(
+          "Your NotifyUs account has been created successfully. Welcome!",
+          "success"
+        );
+
+        // Redirect to the main page.
+        nextButton.textContent = "Account created!";
+
+        setTimeout(() => {
+
+          window.location.href = "index.html";
+
+        }, 1800);
+
+      } catch (error) {
+
+        console.error("Registration error:", error);
+
+        let errorMessage =
+          "Registration could not be completed.";
+
+        if (error.message === "NICKNAME_TAKEN") {
+
+          errorMessage =
+            "That nickname has just been taken. Please choose another.";
+
+        } else if (error.message === "INVALID_PHONE") {
+
+          errorMessage =
+            "Please enter a valid phone number.";
+
+        } else if (error.message === "COUNTRY_NOT_SELECTED") {
+
+          errorMessage =
+            "Please select your country.";
+
+        } else if (error.code === "auth/email-already-in-use") {
+
+          errorMessage =
+            "An account already exists with this email.";
+
+        } else if (error.code === "auth/weak-password") {
+
+          errorMessage =
+            "Please choose a stronger password.";
+
+        } else if (error.code === "auth/invalid-email") {
+
+          errorMessage =
+            "Your email address is invalid.";
+
+        } else if (
+          error.code === "auth/api-key-not-valid.-please-pass-a-valid-api-key." ||
+          error.code === "auth/invalid-api-key" ||
+          error.message?.includes("API_KEY_INVALID") ||
+          error.message?.includes("API key not valid")
+        ) {
+
+          errorMessage =
+            "Firebase rejected the web API key (API_KEY_INVALID). " +
+            "Check the current Web app configuration in Firebase Project Settings.";
+
+        } else if (error.code === "permission-denied") {
+
+          errorMessage =
+            "Firestore denied the operation. Check your security rules.";
+
+        } else if (error.message === "PROFILE_ALREADY_EXISTS") {
+
+          errorMessage =
+            "A profile already exists for this account. Please sign in.";
+
+        } else if (error.code) {
+
+          errorMessage += ` (${error.code})`;
+
+        } else {
+
+          errorMessage += ` ${error.message}`;
+
+        }
+
+        showMessage(errorMessage, "error");
+
+      } finally {
+
+        nextButton.disabled = false;
+
+        if (currentStep === steps.length - 1) {
+          nextButton.textContent = "Create my account";
+        }
+
+      }
+
+    }
+
+
+    // =========================================
+    // START PAGE
+    // =========================================
+
+    renderStep();
+
+  </script>
+
+</body>
+</html>
