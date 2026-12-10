@@ -2,621 +2,828 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#092b68">
-<title>Sign In | NotifyUs</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101e3c">
 
-<style>
-:root {
-  --navy:#092b68;
-  --blue:#087fe5;
-  --teal:#12bfae;
-  --text:#17243b;
-  --muted:#718096;
-  --border:#e2e8f0;
-  --background:#f4f7fb;
-  --white:#ffffff;
-}
+  <title>Login | NotifyUs</title>
+  <meta name="description" content="Sign in to NotifyUs and connect with your organisations.">
 
-* {
-  box-sizing:border-box;
-}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-body {
-  margin:0;
-  min-height:100vh;
-  padding:25px 15px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:
-    radial-gradient(circle at top left,#e4f2ff,transparent 40%),
-    radial-gradient(circle at bottom right,#e1faf4,transparent 35%),
-    var(--background);
-  font-family:Arial,Helvetica,sans-serif;
-  color:var(--text);
-}
+  <style>
+    :root {
+      --navy: #101e3c;
+      --navy-light: #192e55;
+      --blue: #2878ee;
+      --blue-dark: #1763d5;
+      --text: #17233b;
+      --muted: #718096;
+      --border: #e5eaf2;
+      --background: #f5f7fb;
+      --white: #ffffff;
+      --success: #16865b;
+      --danger: #d93648;
+    }
 
-.login-container {
-  width:100%;
-  max-width:460px;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-.brand {
-  text-align:center;
-  margin-bottom:22px;
-}
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-.brand img {
-  width:250px;
-  max-width:75%;
-  height:auto;
-  object-fit:contain;
-}
+    button, input {
+      font: inherit;
+    }
 
-.login-card {
-  background:var(--white);
-  padding:38px;
-  border-radius:22px;
-  border:1px solid #e9eef5;
-  box-shadow:0 15px 45px rgba(9,43,104,.08);
-}
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
 
-.welcome-label {
-  color:#079b91;
-  font-size:12px;
-  font-weight:bold;
-  letter-spacing:2px;
-  margin-bottom:12px;
-}
+    .navbar {
+      height: 78px;
+      padding: 0 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      border-bottom: 1px solid var(--border);
+    }
 
-h1 {
-  color:var(--navy);
-  font-size:29px;
-  margin:0 0 10px;
-}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
 
-.description {
-  color:var(--muted);
-  line-height:1.6;
-  font-size:14px;
-  margin-bottom:28px;
-}
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #3488ff, #1453bc);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 23px;
+      font-weight: 800;
+      box-shadow: 0 5px 14px #2878ee35;
+    }
 
-.form-group {
-  margin-bottom:19px;
-}
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--navy);
+    }
 
-.form-group label {
-  display:block;
-  font-size:14px;
-  font-weight:bold;
-  margin-bottom:10px;
-}
+    .brand-name span {
+      color: var(--blue);
+    }
 
-.form-group input {
-  width:100%;
-  min-height:53px;
-  padding:0 14px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:white;
-  font-size:15px;
-  outline:none;
-}
+    .nav-right {
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-.form-group input:focus {
-  border-color:var(--blue);
-  box-shadow:0 0 0 3px rgba(8,127,229,.1);
-}
+    .nav-right a {
+      color: var(--blue);
+      font-weight: 700;
+      margin-left: 5px;
+    }
 
-.password-wrapper {
-  position:relative;
-}
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 55px 20px;
+    }
 
-.password-wrapper input {
-  padding-right:75px;
-}
+    .login-layout {
+      width: 100%;
+      max-width: 1050px;
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      align-items: stretch;
+      gap: 55px;
+    }
 
-.toggle-password {
-  position:absolute;
-  right:12px;
-  top:50%;
-  transform:translateY(-50%);
-  border:none;
-  background:transparent;
-  color:var(--blue);
-  font-size:12px;
-  font-weight:bold;
-  cursor:pointer;
-}
+    .welcome-panel {
+      background: linear-gradient(145deg, #101e3c, #1c3e73);
+      border-radius: 24px;
+      padding: 55px 45px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 550px;
+    }
 
-.forgot-row {
-  text-align:right;
-  margin-top:-5px;
-  margin-bottom:22px;
-}
+    .welcome-panel::before,
+    .welcome-panel::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid #ffffff17;
+      pointer-events: none;
+    }
 
-.forgot-row button {
-  border:none;
-  background:none;
-  color:var(--blue);
-  font-size:13px;
-  font-weight:bold;
-  cursor:pointer;
-  padding:5px 0;
-}
+    .welcome-panel::before {
+      width: 380px;
+      height: 380px;
+      right: -170px;
+      top: -150px;
+    }
 
-.login-button {
-  width:100%;
-  min-height:53px;
-  border:none;
-  border-radius:12px;
-  background:linear-gradient(100deg,var(--navy),#075da8);
-  color:white;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-}
+    .welcome-panel::after {
+      width: 280px;
+      height: 280px;
+      right: -100px;
+      top: -100px;
+    }
 
-.login-button:disabled {
-  opacity:.6;
-  cursor:not-allowed;
-}
+    .welcome-content {
+      position: relative;
+      z-index: 1;
+    }
 
-.message {
-  display:none;
-  padding:13px;
-  border-radius:10px;
-  font-size:13px;
-  line-height:1.6;
-  margin-top:17px;
-  overflow-wrap:anywhere;
-}
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 13px;
+      background: #ffffff15;
+      border: 1px solid #ffffff24;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
 
-.message.show {
-  display:block;
-}
+    .welcome-panel h1 {
+      font-size: clamp(32px, 4vw, 47px);
+      line-height: 1.16;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+    }
 
-.message.error {
-  color:#a32318;
-  background:#fff0ef;
-}
+    .welcome-panel h1 span {
+      color: #70b4ff;
+    }
 
-.message.success {
-  color:#087443;
-  background:#eafaf1;
-}
+    .welcome-panel > .welcome-content > p {
+      color: #d1ddf1;
+      font-size: 14px;
+      line-height: 1.9;
+      max-width: 390px;
+    }
 
-.message.info {
-  color:#15558a;
-  background:#edf7ff;
-}
+    .benefits {
+      margin-top: 38px;
+      display: grid;
+      gap: 19px;
+    }
 
-.signup-link {
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-  margin-top:25px;
-}
+    .benefit {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      font-size: 13px;
+      color: #e4edfa;
+    }
 
-.signup-link a {
-  color:var(--navy);
-  font-weight:bold;
-  text-decoration:none;
-}
+    .benefit-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #ffffff17;
+      font-size: 15px;
+    }
 
-footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  margin-top:22px;
-}
+    .login-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 39px 34px;
+      box-shadow: 0 15px 50px #17233b09;
+      align-self: center;
+    }
 
-@media(max-width:480px) {
-  .login-card {
-    padding:28px 21px;
-  }
+    .card-heading {
+      margin-bottom: 30px;
+    }
 
-  h1 {
-    font-size:25px;
-  }
+    .card-heading h2 {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--navy);
+      margin-bottom: 9px;
+    }
 
-  .brand img {
-    width:210px;
-  }
-}
-</style>
+    .card-heading p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 9px;
+      color: #34425a;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 52px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      transition: .2s;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #2878ee15;
+    }
+
+    .input-wrap input::placeholder {
+      color: #a1adbf;
+    }
+
+    .password-input {
+      padding-right: 75px !important;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .form-options {
+      display: flex;
+      justify-content: flex-end;
+      margin: -3px 0 23px;
+    }
+
+    .forgot-link {
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 700;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .login-button {
+      width: 100%;
+      height: 53px;
+      border: none;
+      border-radius: 10px;
+      background: var(--blue);
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .login-button:hover:not(:disabled) {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px #2878ee35;
+    }
+
+    .login-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .message.error {
+      display: block;
+      color: #b42336;
+      background: #fff0f1;
+      border: 1px solid #ffd9dd;
+    }
+
+    .message.success {
+      display: block;
+      color: #08784c;
+      background: #eaf9f1;
+      border: 1px solid #c7efda;
+    }
+
+    .message.info {
+      display: block;
+      color: #1856a8;
+      background: #eef5ff;
+      border: 1px solid #d5e5ff;
+    }
+
+    .signup-prompt {
+      margin-top: 25px;
+      padding-top: 23px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .signup-prompt a {
+      color: var(--blue);
+      font-weight: 800;
+      margin-left: 3px;
+    }
+
+    .security-note {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      color: #8b98aa;
+      font-size: 10px;
+      margin-top: 23px;
+    }
+
+    .footer {
+      padding: 22px;
+      text-align: center;
+      color: #8793a5;
+      font-size: 11px;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid #ffffff70;
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #2878ee;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 800px) {
+      .login-layout {
+        max-width: 470px;
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .welcome-panel {
+        min-height: auto;
+        padding: 30px;
+        border-radius: 18px;
+      }
+
+      .welcome-panel h1 {
+        font-size: 32px;
+      }
+
+      .benefits {
+        margin-top: 22px;
+        gap: 12px;
+      }
+
+      .login-card {
+        padding: 32px 25px;
+      }
+
+      main {
+        padding: 30px 16px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .navbar {
+        height: 68px;
+        padding: 0 18px;
+      }
+
+      .brand-name {
+        font-size: 19px;
+      }
+
+      .nav-right {
+        font-size: 11px;
+      }
+
+      .login-card {
+        padding: 28px 20px;
+      }
+
+      .welcome-panel {
+        padding: 26px 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<main class="login-container">
+  <header class="navbar">
+    <a href="index.html" class="brand" aria-label="NotifyUs home">
+      <div class="brand-icon">N</div>
+      <div class="brand-name">Notify<span>Us</span></div>
+    </a>
 
-  <header class="brand">
-    <img
-      src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-      alt="NotifyUs Logo"
-    >
+    <div class="nav-right">
+      New to NotifyUs?
+      <a href="signup.html">Create account</a>
+    </div>
   </header>
 
-  <section class="login-card">
+  <main>
+    <div class="login-layout">
 
-    <div class="welcome-label">WELCOME BACK</div>
+      <section class="welcome-panel">
+        <div class="welcome-content">
 
-    <h1>Sign in to NotifyUs</h1>
+          <div class="eyebrow">
+            Your organisations, connected
+          </div>
 
-    <p class="description">
-      Welcome back! Sign in to continue connecting,
-      communicating and engaging with your organisations.
-    </p>
+          <h1>
+            Welcome back to
+            <span>NotifyUs.</span>
+          </h1>
 
-    <form id="loginForm" novalidate>
+          <p>
+            One connected space for your organisations,
+            communication, leadership, activities and
+            collaboration. Sign in and stay connected.
+          </p>
 
-      <div class="form-group">
+          <div class="benefits">
 
-        <label for="email">Email address</label>
+            <div class="benefit">
+              <div class="benefit-icon">✦</div>
+              <span>Stay informed with important announcements.</span>
+            </div>
 
-        <input
-          type="email"
-          id="email"
-          placeholder="you@example.com"
-          autocomplete="email"
-          required
-        >
+            <div class="benefit">
+              <div class="benefit-icon">◎</div>
+              <span>Connect with your organisations and members.</span>
+            </div>
 
-      </div>
+            <div class="benefit">
+              <div class="benefit-icon">↗</div>
+              <span>Participate, communicate and collaborate.</span>
+            </div>
 
-      <div class="form-group">
+          </div>
+        </div>
+      </section>
 
-        <label for="password">Password</label>
+      <section class="login-card">
 
-        <div class="password-wrapper">
-
-          <input
-            type="password"
-            id="password"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-          >
-
-          <button
-            type="button"
-            class="toggle-password"
-            id="togglePassword"
-          >
-            Show
-          </button>
-
+        <div class="card-heading">
+          <h2>Sign in</h2>
+          <p>Enter your account details to continue to NotifyUs.</p>
         </div>
 
-      </div>
+        <div id="message" class="message" role="alert" aria-live="polite"></div>
 
-      <div class="forgot-row">
-        <button type="button" id="forgotPassword">
-          Forgot password?
-        </button>
-      </div>
+        <form id="loginForm">
 
-      <button
-        type="submit"
-        class="login-button"
-        id="loginButton"
-      >
-        Sign in
-      </button>
+          <div class="form-group">
+            <label for="email">Email address</label>
 
-      <div
-        id="formMessage"
-        class="message"
-        role="status"
-        aria-live="polite"
-      ></div>
+            <div class="input-wrap">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+          </div>
 
-    </form>
+          <div class="form-group">
+            <label for="password">Password</label>
 
-    <p class="signup-link">
-      Don't have an account?
-      <a href="signup.html">Create an account</a>
-    </p>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="password-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
 
-  </section>
+              <button
+                type="button"
+                class="toggle-password"
+                id="togglePassword"
+              >
+                Show
+              </button>
+            </div>
+          </div>
 
-  <footer>
-    Notify us, we chat.
+          <div class="form-options">
+            <button
+              type="button"
+              class="forgot-link"
+              id="forgotPassword"
+            >
+              Forgot password?
+            </button>
+          </div>
+
+          <button type="submit" class="login-button" id="loginButton">
+            Sign in to NotifyUs
+          </button>
+
+        </form>
+
+        <div class="signup-prompt">
+          Don't have an account?
+          <a href="signup.html">Create an account</a>
+        </div>
+
+        <div class="security-note">
+          <span>🔒</span>
+          Your account is protected by secure authentication.
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> NotifyUs. Notify us, we chat.
   </footer>
 
-</main>
-
-
-<script type="module">
-
-// =========================================
-// FIREBASE IMPORTS
-// =========================================
-
-import { initializeApp }
-  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-
-
-// =========================================
-// FIREBASE CONFIGURATION
-// =========================================
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-  authDomain: "notify-us-we-chat.firebaseapp.com",
-  databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-  projectId: "notify-us-we-chat",
-  storageBucket: "notify-us-we-chat.firebasestorage.app",
-  messagingSenderId: "791536387032",
-  appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-  measurementId: "G-0PL9C5GG1W"
-};
-
-
-// =========================================
-// INITIALISE FIREBASE
-// =========================================
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-
-// =========================================
-// ELEMENT REFERENCES
-// =========================================
-
-const $ = id => document.getElementById(id);
-
-const loginForm = $("loginForm");
-const emailInput = $("email");
-const passwordInput = $("password");
-const loginButton = $("loginButton");
-const message = $("formMessage");
-
-
-// =========================================
-// DISPLAY MESSAGES
-// =========================================
-
-function showMessage(text,type="info") {
-
-  message.textContent = text;
-  message.className = `message show ${type}`;
-
-}
-
-function clearMessage() {
-
-  message.textContent = "";
-  message.className = "message";
-
-}
-
-
-// =========================================
-// SHOW / HIDE PASSWORD
-// =========================================
-
-$("togglePassword").addEventListener("click", () => {
-
-  const isHidden = passwordInput.type === "password";
-
-  passwordInput.type = isHidden ? "text" : "password";
-
-  $("togglePassword").textContent =
-    isHidden ? "Hide" : "Show";
-
-});
-
-
-// =========================================
-// FIREBASE ERROR HANDLING
-// =========================================
-
-function getLoginError(error) {
-
-  console.error("FULL FIREBASE LOGIN ERROR:",error);
-  console.error("ERROR CODE:",error.code);
-  console.error("ERROR MESSAGE:",error.message);
-
-  switch(error.code) {
-
-    case "auth/invalid-email":
-      return "Please enter a valid email address.";
-
-    case "auth/user-not-found":
-    case "auth/invalid-credential":
-      return "Incorrect email or password. Please check your details.";
-
-    case "auth/wrong-password":
-      return "Incorrect password. Please try again.";
-
-    case "auth/user-disabled":
-      return "This account has been disabled. Contact support.";
-
-    case "auth/too-many-requests":
-      return "Too many login attempts. Please wait and try again.";
-
-    case "auth/network-request-failed":
-      return "Network error. Check your internet connection.";
-
-    case "auth/operation-not-allowed":
-      return "Email and password login is not enabled in Firebase.";
-
-    case "auth/api-key-not-valid.-please-pass-a-valid-api-key.":
-    case "auth/invalid-api-key":
-      return `Firebase authentication error: ${error.code}. ${error.message}`;
-
-    default:
-      return `Login failed: ${error.code || error.name || "UNKNOWN"} — ${error.message || "No error message returned."}`;
-
-  }
-
-}
-
-
-// =========================================
-// EMAIL AND PASSWORD LOGIN
-// =========================================
-
-loginForm.addEventListener("submit", async event => {
-
-  event.preventDefault();
-
-  clearMessage();
-
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-
-  if(!email) {
-    showMessage("Please enter your email address.","error");
-    emailInput.focus();
-    return;
-  }
-
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showMessage("Please enter a valid email address.","error");
-    emailInput.focus();
-    return;
-  }
-
-  if(!password) {
-    showMessage("Please enter your password.","error");
-    passwordInput.focus();
-    return;
-  }
-
-  loginButton.disabled = true;
-  loginButton.textContent = "Signing in...";
-
-  try {
-
-    const credential = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    console.log("LOGIN SUCCESSFUL:",credential.user.uid);
-
-    showMessage(
-      "Login successful. Welcome back!",
-      "success"
-    );
-
-    loginButton.textContent = "Signed in!";
-
-    setTimeout(() => {
-      window.location.replace("index.html");
-    },1200);
-
-  } catch(error) {
-
-    showMessage(getLoginError(error),"error");
-
-    loginButton.disabled = false;
-    loginButton.textContent = "Sign in";
-
-  }
-
-});
-
-
-// =========================================
-// FORGOT PASSWORD
-// =========================================
-
-$("forgotPassword").addEventListener("click", async () => {
-
-  clearMessage();
-
-  const email = emailInput.value.trim();
-
-  if(!email) {
-
-    showMessage(
-      "Enter your email address first. We will send a password reset link to that address.",
-      "info"
-    );
-
-    emailInput.focus();
-    return;
-
-  }
-
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-
-    showMessage(
-      "Please enter a valid email address.",
-      "error"
-    );
-
-    emailInput.focus();
-    return;
-
-  }
-
-  const forgotButton = $("forgotPassword");
-
-  forgotButton.disabled = true;
-  forgotButton.textContent = "Sending...";
-
-  try {
-
-    await sendPasswordResetEmail(auth,email);
-
-    showMessage(
-      "If an account exists for this email, a password reset email will be sent. Check your inbox and spam folder.",
-      "success"
-    );
-
-  } catch(error) {
-
-    console.error("PASSWORD RESET ERROR:",error);
-
-    if(error.code === "auth/network-request-failed") {
-
-      showMessage(
-        "Network error. Check your connection and try again.",
-        "error"
-      );
-
-    } else if(error.code === "auth/too-many-requests") {
-
-      showMessage(
-        "Too many requests. Please wait before trying again.",
-        "error"
-      );
-
-    } else {
-
-      showMessage(
-        "Password reset could not be completed. Please try again.",
-        "error"
-      );
-
+  <script type="module">
+
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    // OFFICIAL NOTIFYUS FIREBASE CONFIGURATION
+    const firebaseConfig = {
+      apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+      authDomain: "notify-us-we-chat.firebaseapp.com",
+      databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+      projectId: "notify-us-we-chat",
+      storageBucket: "notify-us-we-chat.firebasestorage.app",
+      messagingSenderId: "791536387032",
+      appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+      measurementId: "G-0PL9C5GG1W"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginButton = document.getElementById("loginButton");
+    const togglePassword = document.getElementById("togglePassword");
+    const forgotPassword = document.getElementById("forgotPassword");
+    const messageBox = document.getElementById("message");
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function showMessage(message, type = "error") {
+      messageBox.textContent = message;
+      messageBox.className = "message " + type;
     }
 
-  } finally {
+    function clearMessage() {
+      messageBox.textContent = "";
+      messageBox.className = "message";
+    }
 
-    forgotButton.disabled = false;
-    forgotButton.textContent = "Forgot password?";
+    function setLoading(loading) {
+      loginButton.disabled = loading;
+      loginButton.innerHTML = loading
+        ? '<span class="spinner"></span> Signing in...'
+        : "Sign in to NotifyUs";
+    }
 
-  }
+    function getFirebaseError(error) {
+      const errors = {
+        "auth/invalid-email":
+          "Please enter a valid email address.",
 
-});
+        "auth/user-not-found":
+          "No account was found with this email address.",
 
-</script>
+        "auth/wrong-password":
+          "Incorrect password. Please try again.",
+
+        "auth/invalid-credential":
+          "Incorrect email or password. Please check your details.",
+
+        "auth/user-disabled":
+          "This account has been disabled. Please contact support.",
+
+        "auth/too-many-requests":
+          "Too many unsuccessful attempts. Please try again later.",
+
+        "auth/network-request-failed":
+          "Network error. Check your internet connection.",
+
+        "auth/operation-not-allowed":
+          "Email and password sign-in is not enabled in Firebase.",
+
+        "auth/invalid-api-key":
+          "Firebase configuration error. Please contact support."
+      };
+
+      return errors[error.code] ||
+        "Unable to sign in. " +
+        (error.message || "Please try again.");
+    }
+
+    // SHOW / HIDE PASSWORD
+    togglePassword.addEventListener("click", () => {
+      const isPassword =
+        passwordInput.type === "password";
+
+      passwordInput.type =
+        isPassword ? "text" : "password";
+
+      togglePassword.textContent =
+        isPassword ? "Hide" : "Show";
+    });
+
+    // SIGN IN
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showMessage("Please enter your email and password.");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        showMessage("Login successful. Redirecting...", "success");
+
+        window.location.replace("index.html");
+
+      } catch (error) {
+        console.error("NotifyUs login error:", error);
+
+        showMessage(getFirebaseError(error));
+
+        setLoading(false);
+      }
+    });
+
+    // FORGOT PASSWORD
+    forgotPassword.addEventListener("click", async () => {
+      clearMessage();
+
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        showMessage(
+          "Enter your email address first, then click Forgot password."
+        );
+        emailInput.focus();
+        return;
+      }
+
+      forgotPassword.disabled = true;
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+
+        showMessage(
+          "If an account exists for this email, a password reset email has been sent. Check your inbox and spam folder.",
+          "success"
+        );
+
+      } catch (error) {
+        console.error("Password reset error:", error);
+
+        if (
+          error.code === "auth/user-not-found" ||
+          error.code === "auth/invalid-email"
+        ) {
+          showMessage(
+            "If an account exists for this email, a password reset email will be sent. Check your email address."
+          );
+        } else {
+          showMessage(getFirebaseError(error));
+        }
+
+      } finally {
+        forgotPassword.disabled = false;
+      }
+    });
+
+    // REDIRECT ALREADY AUTHENTICATED USERS
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.replace("index.html");
+      }
+    });
+
+  </script>
 
 </body>
 </html>
