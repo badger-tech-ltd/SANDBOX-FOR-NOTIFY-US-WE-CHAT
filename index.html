@@ -1,599 +1,395 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#092b68">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NotifyUs — Dashboard</title>
+<meta name="description" content="NotifyUs dashboard. Notify us, we chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* NotifyUs — dashboard styles (index.html) */
+:root{
+  --navy:#092b68;--navy-2:#0d3780;--cobalt:#1d4fc4;--teal:#12a9a0;
+  --bg:#eef1f6;--surface:#FFFFFF;--line:#E3E8F1;--ink:#172033;--muted:#5c6b82;
+  --danger:#d92d3a;--r-sm:6px;--r-md:10px;--r-lg:16px;
+  font-family:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--cobalt)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-  <title>NotifyUs | Home</title>
+/* Boot screen */
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
 
-  <meta
-    name="description"
-    content="NotifyUs - Notify us, we chat. Connect, communicate and stay informed."
-  >
+/* Shell */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100%}
+.side{background:var(--navy);color:#C9D3EA;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px}
+.brand img{height:34px;width:auto}
+.brand b{color:#fff;font-size:18px;letter-spacing:-.01em}
+.nav-group{margin:0 0 18px;padding:0;list-style:none}
+.nav-title{font-size:12px;color:#7F8DB0;padding:0 12px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border:0;background:none;color:inherit;border-radius:var(--r-sm);text-align:left;font-weight:500}
+.nav-item:hover{background:var(--navy-2);color:#fff}
+.nav-item[aria-current="page"]{background:var(--navy-2);color:#fff;box-shadow:inset 3px 0 0 var(--teal)}
+.soon{margin-left:auto;font-size:11px;color:#7F8DB0;border:1px solid #2A3A66;border-radius:20px;padding:0 7px}
+.side-foot{margin-top:auto}
 
-  <!-- Main stylesheet -->
-  <link rel="stylesheet" href="index.css">
+/* Topbar */
+.top{display:flex;align-items:center;gap:12px;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.menu-btn{display:none}
+.icon-btn{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);color:var(--ink);position:relative}
+.icon-btn:hover{border-color:#C8D1E3}
+.dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--teal);border:2px solid #fff}
+.spacer{flex:1}
+.profile{position:relative}
+.profile-btn{display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px;border-radius:var(--r-md);color:var(--ink)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--cobalt);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.profile-meta{text-align:left;line-height:1.25}
+.profile-meta small{color:var(--muted)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);min-width:220px;padding:6px;box-shadow:0 12px 32px rgba(14,27,61,.12)}
+.menu[hidden]{display:none}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:9px 10px;border-radius:var(--r-sm);color:var(--ink);text-align:left}
+.menu button:hover{background:var(--bg)}
+.menu .danger{color:var(--danger)}
 
-  <!-- Main application script -->
-  <script type="module" src="index.js"></script>
+/* Main */
+.main{padding:28px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;max-width:1360px}
+.welcome{grid-column:1/-1;background:var(--navy);color:#fff;border-radius:var(--r-lg);padding:28px 32px;position:relative;overflow:hidden}
+.welcome::after{content:"";position:absolute;left:32px;right:32px;bottom:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--cobalt));border-radius:3px 3px 0 0}
+.welcome time{color:#9FB0D6;font-size:14px}
+.welcome h1{margin:6px 0 6px;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;font-weight:800}
+.welcome p{margin:0;color:#C9D3EA;max-width:60ch}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.action{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:var(--r-md);font-weight:600;text-align:left}
+.action:hover{background:rgba(255,255,255,.12)}
+.action svg{color:var(--teal)}
+
+section.block{margin-bottom:28px}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.block-head h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.orgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.org{padding:16px;display:flex;flex-direction:column;gap:10px}
+.org-head{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:var(--r-sm);background:var(--bg);object-fit:cover;display:grid;place-items:center;font-weight:700;color:var(--cobalt);flex:none}
+.org h3{margin:0;font-size:15px}
+.meta{color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:#E7F7F5;color:#0B7A6E}
+.tag.important{background:#FDECEF;color:var(--danger)}
+.feed>li{display:flex;gap:14px;padding:16px;border-top:1px solid var(--line)}
+.feed>li:first-child{border-top:0}
+.feed{list-style:none;margin:0;padding:0}
+.feed h3{margin:2px 0 4px;font-size:15px}
+.feed p{margin:0 0 6px;color:var(--muted)}
+.feed .important-row{box-shadow:inset 3px 0 0 var(--danger)}
+.link-btn{border:0;background:none;color:var(--cobalt);font-weight:600;padding:0}
+.state{padding:28px 20px;text-align:center;color:var(--muted)}
+.state h3{color:var(--ink);margin:0 0 4px;font-size:16px}
+.state .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:var(--r-md);font-weight:600}
+.btn.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.state.error{color:var(--danger)}
+.aside .panel{margin-bottom:16px}
+.aside h2{font-size:15px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line)}
+.aside .state{padding:18px 16px;font-size:14px}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:var(--r-md);font-size:14px;z-index:60;max-width:90vw}
+#toast[hidden]{display:none}
+.scrim{display:none}
+
+@media (max-width:1180px){.main{grid-template-columns:1fr}.aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.aside .panel{margin:0}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:280px;z-index:40;transform:translateX(-100%);transition:transform .2s ease;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+  .app.nav-open .side{transform:none}
+  .app.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(14,27,61,.45);z-index:30}
+  .menu-btn{display:grid}
+  .top{padding:12px 16px}
+  .profile-meta{display:none}
+  .main{padding:16px;gap:20px}
+  .welcome{padding:22px 20px}
+  .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="org" viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16M9 21v-4h6v4M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5.9z"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
 
-<body class="app-loading">
+<div id="boot" role="status"><div class="spin"></div><span class="sr-only">Loading your dashboard</span></div>
 
-  <!-- =====================================
-       APPLICATION LOADING SCREEN
-  ====================================== -->
+<div class="app" id="app" hidden>
+  <aside class="side" id="sidebar" aria-label="Main navigation">
+    <div class="brand" id="brand"></div>
+    <nav>
+      <ul class="nav-group">
+        <li><button class="nav-item" aria-current="page" data-route="home"><svg class="i"><use href="#home"/></svg>Home</button></li>
+        <li><button class="nav-item" data-soon="My Organisations"><svg class="i"><use href="#org"/></svg>My Organisations<span class="soon">Soon</span></button></li>
+        <li><button class="nav-item" data-soon="Discover Organisations"><svg class="i"><use href="#search"/></svg>Discover<span class="soon">Soon</span></button></li>
+        <li><button class="nav-item" data-soon="Messages"><svg class="i"><use href="#chat"/></svg>Messages<span class="soon">Soon</span></button></li>
+        <li><button class="nav-item" data-scroll="notifications"><svg class="i"><use href="#bell"/></svg>Notifications</button></li>
+        <li><button class="nav-item" data-soon="Activities"><svg class="i"><use href="#pulse"/></svg>Activities<span class="soon">Soon</span></button></li>
+        <li><button class="nav-item" data-soon="Calendar"><svg class="i"><use href="#cal"/></svg>Calendar<span class="soon">Soon</span></button></li>
+        <li><button class="nav-item" data-soon="Saved items"><svg class="i"><use href="#save"/></svg>Saved items<span class="soon">Soon</span></button></li>
+      </ul>
+      <div class="nav-title">Organisation</div>
+      <ul class="nav-group">
+        <li><button class="nav-item" data-soon="Create organisation"><svg class="i"><use href="#plus"/></svg>Create organisation<span class="soon">Soon</span></button></li>
+        <li><button class="nav-item" data-soon="Manage memberships"><svg class="i"><use href="#users"/></svg>Memberships<span class="soon">Soon</span></button></li>
+      </ul>
+    </nav>
+    <ul class="nav-group side-foot">
+      <li><button class="nav-item" data-soon="My profile"><svg class="i"><use href="#user"/></svg>My profile</button></li>
+      <li><button class="nav-item" data-soon="Settings"><svg class="i"><use href="#gear"/></svg>Settings</button></li>
+      <li><button class="nav-item" data-soon="Help and support"><svg class="i"><use href="#help"/></svg>Help and support</button></li>
+      <li><button class="nav-item" data-action="logout"><svg class="i"><use href="#out"/></svg>Log out</button></li>
+    </ul>
+  </aside>
+  <div class="scrim" id="scrim"></div>
 
-  <div id="appLoader" class="app-loader">
-    <div class="loader-content">
-      <img
-        src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-        alt="NotifyUs"
-      >
-
-      <p>Connecting people and organisations...</p>
-
-      <div class="loader-spinner"></div>
-    </div>
-  </div>
-
-
-  <!-- =====================================
-       MAIN APPLICATION
-       Hidden until Firebase confirms login
-  ====================================== -->
-
-  <div id="app" class="app-container" hidden>
-
-
-    <!-- =====================================
-         HEADER
-    ====================================== -->
-
-    <header class="main-header">
-
-      <div class="header-left">
-
-        <a href="notice.html" class="brand-link" aria-label="NotifyUs Home">
-
-          <img
-            src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-            alt="NotifyUs Logo"
-            class="brand-logo"
-          >
-
-        </a>
-
-      </div>
-
-
-      <div class="header-right">
-
-        <!-- Notifications -->
-        <a
-          href="notifications.html"
-          class="header-icon notification-link"
-          aria-label="Notifications"
-          title="Notifications"
-        >
-
-          <span class="icon-symbol">♧</span>
-
-          <span
-            id="notificationBadge"
-            class="notification-badge"
-            hidden
-          >0</span>
-
-        </a>
-
-
-        <!-- Search -->
-        <button
-          type="button"
-          class="header-icon"
-          id="openSearch"
-          aria-label="Search"
-          title="Search"
-        >
-          <span class="icon-symbol">⌕</span>
+  <div>
+    <header class="top">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg class="i"><use href="#menu"/></svg></button>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="bellBtn" aria-label="Notifications"><svg class="i"><use href="#bell"/></svg><span class="dot" id="bellDot" hidden></span></button>
+      <div class="profile">
+        <button class="profile-btn" id="profileBtn" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar" id="avatar">?</span>
+          <span class="profile-meta"><strong id="pName">—</strong><br><small id="pNick"></small></span>
         </button>
-
-
-        <!-- Profile -->
-        <a
-          href="profile.html"
-          class="header-icon profile-header-link"
-          aria-label="My profile"
-          title="My Profile"
-        >
-          <img
-            id="headerProfilePhoto"
-            src="assets/default-avatar.png"
-            alt="Profile"
-            class="header-avatar"
-          >
-        </a>
-
+        <div class="menu" id="profileMenu" role="menu" hidden>
+          <button role="menuitem" data-soon="My profile"><svg class="i"><use href="#user"/></svg>My profile</button>
+          <button role="menuitem" data-soon="Settings"><svg class="i"><use href="#gear"/></svg>Settings</button>
+          <button role="menuitem" class="danger" data-action="logout"><svg class="i"><use href="#out"/></svg>Log out</button>
+        </div>
       </div>
-
     </header>
 
-
-    <!-- =====================================
-         SEARCH PANEL
-    ====================================== -->
-
-    <section
-      id="searchPanel"
-      class="search-panel"
-      hidden
-    >
-
-      <form id="globalSearchForm">
-
-        <input
-          type="search"
-          id="globalSearchInput"
-          placeholder="Search people, organisations, notices..."
-          aria-label="Search NotifyUs"
-        >
-
-        <button type="submit">
-          Search
-        </button>
-
-      </form>
-
-    </section>
-
-
-    <!-- =====================================
-         MAIN PAGE CONTENT
-         NOTICE BOARD
-    ====================================== -->
-
-    <main class="main-content">
-
-      <section class="notice-board-section">
-
-        <div class="section-heading">
-
-          <div>
-            <span class="section-eyebrow">YOUR CONNECTED WORLD</span>
-
-            <h1>Notice Board</h1>
-
-            <p>
-              Stay informed. Never miss what matters.
-            </p>
-          </div>
-
-          <a
-            href="notice.html"
-            class="view-all-link"
-          >
-            View all
-          </a>
-
+    <main class="main" id="main">
+      <section class="welcome" aria-labelledby="greet">
+        <time id="today"></time>
+        <h1 id="greet">Welcome</h1>
+        <p>Stay informed, connected and involved in the organisations that matter to you.</p>
+        <div class="actions">
+          <button class="action" data-soon="Create organisation"><svg class="i"><use href="#plus"/></svg>Create an organisation</button>
+          <button class="action" data-soon="Discover Organisations"><svg class="i"><use href="#search"/></svg>Discover organisations</button>
+          <button class="action" data-scroll="announcements"><svg class="i"><use href="#bell"/></svg>View announcements</button>
+          <button class="action" data-soon="Messages"><svg class="i"><use href="#chat"/></svg>Open messages</button>
         </div>
-
-
-        <!-- Notice Board Content -->
-
-        <div
-          id="noticeBoard"
-          class="notice-board"
-        >
-
-          <div class="notice-loading">
-            <div class="content-spinner"></div>
-
-            <p>Loading your notices...</p>
-          </div>
-
-        </div>
-
-
-        <!-- View all notices -->
-
-        <a
-          href="notice.html"
-          class="all-notices-link"
-        >
-          Explore Notice Board
-        </a>
-
       </section>
 
-
-      <!-- =====================================
-           ADDITIONAL HOME PAGE CONTENT
-      ====================================== -->
-
-      <section class="home-discovery-section">
-
-        <div class="section-heading">
-
-          <div>
-            <span class="section-eyebrow">EXPLORE NOTIFYUS</span>
-
-            <h2>Discover more</h2>
-
-            <p>
-              Connect with people, activities and opportunities.
-            </p>
-          </div>
-
-        </div>
-
-
-        <div class="discovery-grid">
-
-          <a href="posts.html" class="discovery-card">
-
-            <span class="discovery-icon">◉</span>
-
-            <div>
-              <h3>Posts</h3>
-              <p>Discover what's happening.</p>
-            </div>
-
-          </a>
-
-
-          <a href="chats.html" class="discovery-card">
-
-            <span class="discovery-icon">▤</span>
-
-            <div>
-              <h3>Chats</h3>
-              <p>Connect and communicate.</p>
-            </div>
-
-          </a>
-
-
-          <a href="events.html" class="discovery-card">
-
-            <span class="discovery-icon">▦</span>
-
-            <div>
-              <h3>Events</h3>
-              <p>Discover upcoming activities.</p>
-            </div>
-
-          </a>
-
-
-          <a href="reels.html" class="discovery-card">
-
-            <span class="discovery-icon">▷</span>
-
-            <div>
-              <h3>Reels</h3>
-              <p>Watch and share short videos.</p>
-            </div>
-
-          </a>
-
-        </div>
-
-      </section>
-
-    </main>
-
-
-    <!-- =====================================
-         FLOATING NAVIGATION DOCK
-         Individual buttons will be movable
-         using JavaScript in index.js
-    ====================================== -->
-
-    <aside
-      id="floatingNavigation"
-      class="floating-navigation"
-      aria-label="Quick navigation"
-    >
-
-      <!-- Dock movement handle -->
-
-      <div
-        id="dockHandle"
-        class="dock-handle"
-        title="Move navigation dock"
-        aria-label="Move navigation dock"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
+      <div>
+        <section class="block" aria-labelledby="h-orgs">
+          <div class="block-head"><h2 id="h-orgs">My organisations</h2></div>
+          <div id="orgs" class="orgs"></div>
+        </section>
+        <section class="block" id="announcements" aria-labelledby="h-ann">
+          <div class="block-head"><h2 id="h-ann">Announcements and notices</h2></div>
+          <div class="panel" id="ann"></div>
+        </section>
       </div>
 
-
-      <!-- MENU -->
-
-      <a
-        href="menu.html"
-        class="floating-nav-button"
-        data-nav-id="menu"
-        aria-label="Menu"
-        title="Menu"
-      >
-        <span class="floating-icon">☰</span>
-        <span class="floating-label">Menu</span>
-      </a>
-
-
-      <!-- EVENTS -->
-
-      <a
-        href="events.html"
-        class="floating-nav-button"
-        data-nav-id="events"
-        aria-label="Events"
-        title="Events"
-      >
-        <span class="floating-icon">▦</span>
-        <span class="floating-label">Events</span>
-      </a>
-
-
-      <!-- LEISURE -->
-
-      <a
-        href="leisure.html"
-        class="floating-nav-button"
-        data-nav-id="leisure"
-        aria-label="Leisure"
-        title="Leisure"
-      >
-        <span class="floating-icon">✦</span>
-        <span class="floating-label">Leisure</span>
-      </a>
-
-
-      <!-- REELS -->
-
-      <a
-        href="reels.html"
-        class="floating-nav-button"
-        data-nav-id="reels"
-        aria-label="Reels"
-        title="Reels"
-      >
-        <span class="floating-icon">▷</span>
-        <span class="floating-label">Reels</span>
-      </a>
-
-
-      <!-- MEET -->
-
-      <a
-        href="meet.html"
-        class="floating-nav-button"
-        data-nav-id="meet"
-        aria-label="Meet"
-        title="Meet"
-      >
-        <span class="floating-icon">◉</span>
-        <span class="floating-label">Meet</span>
-      </a>
-
-    </aside>
-
-
-    <!-- =====================================
-         CREATE MENU
-         Opens when the central + button
-         is clicked
-    ====================================== -->
-
-    <div
-      id="createMenuOverlay"
-      class="create-menu-overlay"
-      hidden
-    >
-
-      <section
-        id="createMenu"
-        class="create-menu"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="createMenuTitle"
-      >
-
-        <div class="create-menu-header">
-
-          <div>
-            <span class="section-eyebrow">SHARE SOMETHING</span>
-
-            <h2 id="createMenuTitle">Create on NotifyUs</h2>
-          </div>
-
-          <button
-            type="button"
-            id="closeCreateMenu"
-            class="close-create-menu"
-            aria-label="Close create menu"
-          >
-            ×
-          </button>
-
-        </div>
-
-
-        <div class="create-options">
-
-
-          <a href="create-notice.html" class="create-option">
-
-            <span class="create-option-icon">▤</span>
-
-            <span>
-              <strong>Publish a Notice</strong>
-              <small>Share an official announcement.</small>
-            </span>
-
-          </a>
-
-
-          <a href="create-post.html" class="create-option">
-
-            <span class="create-option-icon">✎</span>
-
-            <span>
-              <strong>Create a Post</strong>
-              <small>Share thoughts, updates and photos.</small>
-            </span>
-
-          </a>
-
-
-          <a href="create-reel.html" class="create-option">
-
-            <span class="create-option-icon">▷</span>
-
-            <span>
-              <strong>Create a Reel</strong>
-              <small>Share a short video.</small>
-            </span>
-
-          </a>
-
-
-          <a href="create-event.html" class="create-option">
-
-            <span class="create-option-icon">▦</span>
-
-            <span>
-              <strong>Organise an Event</strong>
-              <small>Invite people to an activity.</small>
-            </span>
-
-          </a>
-
-
-          <a href="create-poll.html" class="create-option">
-
-            <span class="create-option-icon">☷</span>
-
-            <span>
-              <strong>Create a Poll</strong>
-              <small>Ask questions and collect opinions.</small>
-            </span>
-
-          </a>
-
-
-          <a href="raise-concern.html" class="create-option">
-
-            <span class="create-option-icon">⚑</span>
-
-            <span>
-              <strong>Raise a Concern</strong>
-              <small>Bring an issue to the attention of the right people.</small>
-            </span>
-
-          </a>
-
-
-        </div>
-
-      </section>
-
-    </div>
-
-
-    <!-- =====================================
-         BOTTOM NAVIGATION
-    ====================================== -->
-
-    <nav
-      id="bottomNavigation"
-      class="bottom-navigation"
-      aria-label="Main navigation"
-    >
-
-      <!-- NOTICES -->
-
-      <a
-        href="notice.html"
-        class="bottom-nav-button active"
-        data-nav-id="notices"
-      >
-        <span class="bottom-nav-icon">♧</span>
-        <span>Notices</span>
-      </a>
-
-
-      <!-- CHATS -->
-
-      <a
-        href="chats.html"
-        class="bottom-nav-button"
-        data-nav-id="chats"
-      >
-        <span class="bottom-nav-icon">▤</span>
-        <span>Chats</span>
-      </a>
-
-
-      <!-- CREATE -->
-
-      <button
-        type="button"
-        id="openCreateMenu"
-        class="bottom-nav-button create-main-button"
-        aria-label="Create"
-        aria-expanded="false"
-      >
-        <span class="create-plus">+</span>
-        <span>Create</span>
-      </button>
-
-
-      <!-- POSTS -->
-
-      <a
-        href="posts.html"
-        class="bottom-nav-button"
-        data-nav-id="posts"
-      >
-        <span class="bottom-nav-icon">◉</span>
-        <span>Posts</span>
-      </a>
-
-
-      <!-- PROFILE -->
-
-      <a
-        href="profile.html"
-        class="bottom-nav-button"
-        data-nav-id="profile"
-      >
-        <span class="bottom-nav-icon">♙</span>
-        <span>Profile</span>
-      </a>
-
-    </nav>
-
-
+      <aside class="aside" aria-label="Updates">
+        <div class="panel" id="notifications"><h2>Recent notifications</h2><div id="notif"></div></div>
+        <div class="panel"><h2>Upcoming events</h2><div class="state">Events will appear here once your organisations publish them.</div></div>
+        <div class="panel"><h2>Suggested organisations</h2><div class="state">Organisation discovery is coming soon.</div></div>
+      </aside>
+    </main>
   </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <!-- =====================================
-       AUTHENTICATION FALLBACK
-       JavaScript will control visibility
-  ====================================== -->
+const firebaseConfig = {
+  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+  authDomain: "notify-us-we-chat.firebaseapp.com",
+  databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+  projectId: "notify-us-we-chat",
+  storageBucket: "notify-us-we-chat.firebasestorage.app",
+  messagingSenderId: "791536387032",
+  appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+  measurementId: "G-0PL9C5GG1W"
+};
 
-  <noscript>
-    <p>
-      NotifyUs requires JavaScript to run.
-      Please enable JavaScript in your browser.
-    </p>
-  </noscript>
+// Paste the approved Cloudinary logo URL here. Leave empty to show the wordmark text only.
+const LOGO_URL = "";
 
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const toDate = (v) => (v?.toDate ? v.toDate() : v ? new Date(v) : null);
+const fmtDate = (v) => { const d = toDate(v); return d && !isNaN(d) ? d.toLocaleDateString(undefined, { day:"numeric", month:"short", year:"numeric" }) : ""; };
+const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
+const state = (title, body, extra = "", cls = "") => `<div class="state ${cls}"><h3>${esc(title)}</h3><div>${esc(body)}</div>${extra}</div>`;
+const loading = () => `<div class="state"><div class="spin" style="margin:auto"></div></div>`;
+
+let toastTimer;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 3200); }
+
+/* ---------- UI wiring ---------- */
+function renderBrand() {
+  $("brand").innerHTML = LOGO_URL ? `<img src="${esc(LOGO_URL)}" alt="NotifyUs — Notify us, we chat.">` : `<b>NotifyUs</b>`;
+}
+function setNav(open) { $("app").classList.toggle("nav-open", open); $("menuBtn").setAttribute("aria-expanded", open); }
+function setMenu(open) { $("profileMenu").hidden = !open; $("profileBtn").setAttribute("aria-expanded", open); }
+
+function wireUI() {
+  $("menuBtn").addEventListener("click", () => setNav(!$("app").classList.contains("nav-open")));
+  $("scrim").addEventListener("click", () => setNav(false));
+  $("profileBtn").addEventListener("click", (e) => { e.stopPropagation(); setMenu($("profileMenu").hidden); });
+  document.addEventListener("click", () => setMenu(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); setNav(false); } });
+  $("bellBtn").addEventListener("click", () => scrollToId("notifications"));
+
+  document.body.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-soon],[data-scroll],[data-action],[data-route]");
+    if (!el) return;
+    if (el.dataset.soon) toast(`${el.dataset.soon} is coming soon to NotifyUs.`);
+    if (el.dataset.scroll) scrollToId(el.dataset.scroll);
+    if (el.dataset.route === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+    if (el.dataset.action === "logout") logout();
+    setNav(false);
+  });
+}
+function scrollToId(id) { $(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+async function logout() {
+  try { await signOut(auth); window.location.replace("login.html"); }
+  catch (err) { console.error(err); toast("Log out failed. Check your connection and try again."); }
+}
+
+/* ---------- data ---------- */
+async function loadProfile(user) {
+  let p = {};
+  try { const snap = await getDoc(doc(db, "users", user.uid)); if (snap.exists()) p = snap.data(); }
+  catch (err) { console.error("Profile load failed:", err); toast("Your profile could not be loaded. Showing account details only."); }
+  const name = p.fullName || user.displayName || user.email?.split("@")[0] || "there";
+  const first = name.split(/\s+/)[0];
+  $("greet").textContent = `${greeting()}, ${first}.`;
+  $("pName").textContent = name;
+  $("pNick").textContent = p.nickname ? `@${p.nickname}` : user.email || "";
+  $("avatar").textContent = initials(name);
+}
+
+async function loadOrganisations(uid) {
+  const box = $("orgs"); box.innerHTML = loading();
+  try {
+    const ms = await getDocs(query(collection(db, "memberships"), where("userId", "==", uid), limit(30)));
+    if (ms.empty) {
+      box.innerHTML = `<div class="panel" style="grid-column:1/-1">${state("You haven’t joined an organisation yet",
+        "Discover organisations around you, or create one for your team, guild or community.",
+        `<div class="row"><button class="btn primary" data-soon="Discover Organisations">Discover organisations</button><button class="btn" data-soon="Create organisation">Create an organisation</button></div>`)}</div>`;
+      return [];
+    }
+    const rows = await Promise.all(ms.docs.map(async (m) => {
+      const md = m.data(); const orgId = md.organisationId || md.orgId;
+      if (!orgId) return null;
+      try { const o = await getDoc(doc(db, "organisations", orgId)); return o.exists() ? { id: orgId, ...o.data(), position: md.position || md.role } : null; }
+      catch { return null; }
+    }));
+    const orgs = rows.filter(Boolean);
+    box.innerHTML = orgs.length ? orgs.map(orgCard).join("") : `<div class="panel" style="grid-column:1/-1">${state("Organisation details unavailable", "Your memberships were found, but their organisations could not be loaded.", "", "error")}</div>`;
+    return orgs;
+  } catch (err) {
+    console.error("Memberships load failed:", err);
+    box.innerHTML = `<div class="panel" style="grid-column:1/-1">${state("Organisations could not be loaded", "Check your connection and refresh the page.", "", "error")}</div>`;
+    return [];
+  }
+}
+function orgCard(o) {
+  const logo = o.logoUrl ? `<img class="logo" src="${esc(o.logoUrl)}" alt="">` : `<span class="logo">${esc(initials(o.name))}</span>`;
+  return `<article class="panel org"><div class="org-head">${logo}<div><h3>${esc(o.name || "Untitled organisation")}</h3><div class="meta">${esc(o.category || "")}</div></div></div>
+  ${o.position ? `<div><span class="tag">${esc(o.position)}</span></div>` : ""}
+  <button class="link-btn" data-soon="Organisation pages">Open organisation</button></article>`;
+}
+
+async function loadAnnouncements(orgs) {
+  const box = $("ann");
+  if (!orgs.length) { box.innerHTML = state("No announcements yet", "Notices from organisations you join will appear here."); return; }
+  box.innerHTML = loading();
+  try {
+    const ids = orgs.map((o) => o.id).slice(0, 10); // Firestore "in" supports up to 10 values here
+    const snap = await getDocs(query(collection(db, "announcements"), where("organisationId", "in", ids), limit(20)));
+    const byId = Object.fromEntries(orgs.map((o) => [o.id, o]));
+    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (toDate(b.publishedAt || b.createdAt) || 0) - (toDate(a.publishedAt || a.createdAt) || 0));
+    if (!items.length) { box.innerHTML = state("No announcements yet", "Your organisations haven’t published any notices."); return; }
+    box.innerHTML = `<ul class="feed">${items.map((a) => {
+      const o = byId[a.organisationId] || {}; const imp = a.important || a.priority === "high";
+      return `<li class="${imp ? "important-row" : ""}">${o.logoUrl ? `<img class="logo" src="${esc(o.logoUrl)}" alt="">` : `<span class="logo">${esc(initials(o.name))}</span>`}
+      <div><div class="meta">${esc(o.name || "")} ${fmtDate(a.publishedAt || a.createdAt) ? "– " + fmtDate(a.publishedAt || a.createdAt) : ""}</div>
+      <h3>${esc(a.title || "Untitled notice")}</h3><p>${esc((a.summary || a.body || "").slice(0, 180))}</p>
+      ${a.category ? `<span class="tag ${imp ? "important" : ""}">${esc(a.category)}</span> ` : ""}<button class="link-btn" data-soon="Full announcement view">Read more</button></div></li>`;
+    }).join("")}</ul>`;
+  } catch (err) {
+    console.error("Announcements load failed:", err);
+    box.innerHTML = state("Announcements could not be loaded", "Refresh the page to try again.", "", "error");
+  }
+}
+
+async function loadNotifications(uid) {
+  const box = $("notif"); box.innerHTML = loading();
+  try {
+    const snap = await getDocs(query(collection(db, "notifications"), where("userId", "==", uid), limit(10)));
+    const items = snap.docs.map((d) => d.data()).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+    $("bellDot").hidden = !items.some((n) => n.read === false);
+    box.innerHTML = items.length
+      ? `<ul class="feed">${items.map((n) => `<li><div><h3>${esc(n.title || "Notification")}</h3><p>${esc(n.message || "")}</p><div class="meta">${fmtDate(n.createdAt)}</div></div></li>`).join("")}</ul>`
+      : `<div class="state">You’re all caught up.</div>`;
+  } catch (err) {
+    console.error("Notifications load failed:", err);
+    box.innerHTML = `<div class="state error">Notifications could not be loaded.</div>`;
+  }
+}
+
+/* ---------- boot ---------- */
+renderBrand();
+wireUI();
+$("today").textContent = new Date().toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"long" });
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.replace("login.html"); return; }
+  $("app").hidden = false; $("boot").remove();
+  await loadProfile(user);
+  const [orgs] = await Promise.all([loadOrganisations(user.uid), loadNotifications(user.uid)]);
+  loadAnnouncements(orgs);
+});
+</script>
 </body>
 </html>
