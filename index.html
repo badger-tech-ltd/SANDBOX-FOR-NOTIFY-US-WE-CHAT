@@ -35,7 +35,7 @@
             --radius-lg: 20px;
             --radius-full: 9999px;
             --header-height: 70px;
-            --bottom-nav-height: 70px;
+            --bottom-nav-height: 60px;
             --app-bg-image: none;
         }
 
@@ -216,7 +216,7 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
-            padding-right: 50px; 
+            padding-right: 60px; 
             transition: padding 0.3s ease, max-width 0.3s ease;
         }
 
@@ -276,6 +276,7 @@
         }
         .notice-media img { width: 100%; height: auto; display: block; max-height: 400px; object-fit: cover; }
 
+        /* Simplified Notice Actions */
         .notice-actions {
             display: flex;
             justify-content: space-between;
@@ -345,7 +346,7 @@
             align-items: center;
             justify-content: center;
             gap: 2px;
-            cursor: grab;
+            cursor: pointer;
             pointer-events: auto;
             transition: transform 0.2s;
             min-width: 50px;
@@ -369,9 +370,8 @@
             left: 0;
             right: 0;
             min-height: var(--bottom-nav-height);
-            background-color: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid var(--border-color);
+            background-color: transparent; /* Fully Transparent */
+            border-top: none;
             display: flex;
             justify-content: space-around;
             align-items: center;
@@ -398,11 +398,12 @@
             padding: 8px;
             flex: 1;
             max-width: 80px;
+            text-shadow: 0 1px 3px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,1);
         }
 
         .nav-item.active { color: var(--primary-blue); }
         .nav-item i { font-size: 26px; }
-        .nav-item span { font-size: 11px; font-weight: 500; }
+        .nav-item span { font-size: 11px; font-weight: 600; }
 
         .create-btn-container {
             position: relative;
@@ -584,7 +585,7 @@
             font-family: inherit;
         }
 
-        /* More Menu Overlay - FIXED */
+        /* More Menu Overlay */
         .more-menu {
             position: fixed;
             top: 50%; left: 50%;
@@ -667,7 +668,7 @@
                             <span class="org-handle-time">@mmu.guild · 2h ago</span>
                         </div>
                     </div>
-                    <button class="icon-btn"><i class="ph ph-dots-three"></i></button>
+                    <button class="icon-btn" onclick="window.location.href='post-options.html'"><i class="ph ph-dots-three"></i></button>
                 </div>
                 
                 <div class="notice-content">
@@ -679,13 +680,12 @@
                     <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Speaker presenting">
                 </div>
 
+                <!-- Simplified Actions: Likes, Views, Replies, Saves -->
                 <div class="notice-actions">
-                    <button class="action-btn"><i class="ph ph-chat-circle"></i> 328</button>
-                    <button class="action-btn"><i class="ph ph-arrows-clockwise"></i> 204</button>
                     <button class="action-btn" onclick="toggleLike(this)"><i class="ph ph-heart"></i> 2.4K</button>
                     <button class="action-btn"><i class="ph ph-chart-bar"></i> 5.9K</button>
-                    <button class="action-btn"><i class="ph ph-bookmark-simple"></i></button>
-                    <button class="action-btn"><i class="ph ph-export"></i></button>
+                    <button class="action-btn"><i class="ph ph-chat-circle"></i> 328</button>
+                    <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 120</button>
                 </div>
             </article>
 
@@ -702,7 +702,7 @@
                             <span class="org-handle-time">@notifyus · 5h ago</span>
                         </div>
                     </div>
-                    <button class="icon-btn"><i class="ph ph-dots-three"></i></button>
+                    <button class="icon-btn" onclick="window.location.href='post-options.html'"><i class="ph ph-dots-three"></i></button>
                 </div>
                 
                 <div class="notice-content">
@@ -714,13 +714,12 @@
                     <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Handshake Partnership">
                 </div>
 
+                <!-- Simplified Actions: Likes, Views, Replies, Saves -->
                 <div class="notice-actions">
-                    <button class="action-btn"><i class="ph ph-chat-circle"></i> 86</button>
-                    <button class="action-btn"><i class="ph ph-arrows-clockwise"></i> 51</button>
                     <button class="action-btn" onclick="toggleLike(this)"><i class="ph ph-heart"></i> 642</button>
                     <button class="action-btn"><i class="ph ph-chart-bar"></i> 3.8K</button>
-                    <button class="action-btn"><i class="ph ph-bookmark-simple"></i></button>
-                    <button class="action-btn"><i class="ph ph-export"></i></button>
+                    <button class="action-btn"><i class="ph ph-chat-circle"></i> 86</button>
+                    <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 45</button>
                 </div>
             </article>
             
@@ -872,9 +871,11 @@
             } else {
                 console.log("No user logged in. Loading default/local layout.");
                 loadLocalLayout();
-                // window.location.href = 'login.html'; // Uncomment in production to enforce auth
+                // Uncomment below line in production to enforce authentication
+                // window.location.href = 'login.html'; 
             }
         });
+
 
         // --- 2. NAVIGATION DATA & STATE ---
         
@@ -977,12 +978,8 @@
 
             // If items exceed limit, we need to show a More button
             if (itemsToProcess.length > MAX_SIDE_BUTTONS - 1) {
-                // Keep some items, and force a "More" button at the end
                 const itemsToShow = itemsToProcess.slice(0, MAX_SIDE_BUTTONS - 2);
-                
                 displayItems = displayItems.concat(itemsToShow);
-                
-                // Add the More button
                 displayItems.push({ id: 'more', label: 'More', icon: 'ph-dots-three-circle', action: 'openMoreMenu' });
             } else {
                 displayItems = displayItems.concat(itemsToProcess);
@@ -1067,10 +1064,9 @@
             const header = content.querySelector('.sheet-header').outerHTML;
             content.innerHTML = header;
 
-            // Combine all side buttons (Left and Right)
             const allSideButtons = [...currentLayout.sideLeft, ...currentLayout.sideRight];
             
-            // Deduplicate and remove the visibility toggle (since it's always visible) and the more button itself
+            // Deduplicate and remove visibility toggle and more button itself
             const uniqueButtons = allSideButtons.filter((v,i,a) => a.findIndex(t => t.id === v.id) === i && v.id !== 'more' && v.id !== 'toggle-visibility');
 
             uniqueButtons.forEach(item => {
@@ -1136,8 +1132,8 @@
             } else if (item.action === 'openVisibility') {
                 openModal('visibilityModal');
             } else if (item.url) {
-                console.log(`Navigating to ${item.url}`);
-                // window.location.href = item.url; 
+                // Route to actual pages
+                window.location.href = item.url;
             }
             closeModal('moreMenuOverlay');
         }
@@ -1215,7 +1211,6 @@
                 btn.innerHTML = `<span>${btn.querySelector('span').innerText}</span> <i class="ph ph-eye"></i>`;
             }
             
-            // Update the side button icon based on overall visibility
             updateSideVisIcon();
         }
 
@@ -1321,9 +1316,7 @@
         }
 
         function navigate(url) {
-            console.log("Navigating to", url);
-            // window.location.href = url;
-            closeModal('createModal');
+            window.location.href = url;
         }
 
         // --- 7. PERSISTENCE (FIRESTORE & LOCALSTORAGE) ---
@@ -1342,7 +1335,7 @@
                 themeBg: bgUrl
             };
 
-            // 1. Save to localStorage (Fallback)
+            // 1. Save to localStorage (Immediate fallback)
             localStorage.setItem('notifyus_prefs', JSON.stringify(dataToSave));
 
             // 2. Save to Firestore (Production)
@@ -1356,7 +1349,7 @@
                     alert('Saved locally, but failed to sync to cloud: ' + err.message);
                 });
             } else {
-                alert('Simulated Save: User not logged in. Saved locally.');
+                alert('Preferences saved locally. (Log in to sync across devices)');
             }
             
             closeModal('customizeModal');
@@ -1405,7 +1398,6 @@
                     }
                     renderUI();
                 } else {
-                    // No cloud prefs yet, check local
                     loadLocalLayout();
                 }
             })
@@ -1417,7 +1409,6 @@
 
         // --- INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', () => {
-            // Initial render before auth resolves
             renderUI();
             setupDropZones();
         });
