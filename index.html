@@ -76,11 +76,11 @@
             padding: 0 20px;
             z-index: 100;
             box-shadow: 0 1px 0 var(--border-color);
-            flex-wrap: wrap; /* Allow top buttons to wrap */
+            flex-wrap: wrap;
             gap: 10px;
             padding-bottom: 10px;
             padding-top: 10px;
-            transition: all 0.3s ease;
+            transition: transform 0.3s ease, opacity 0.3s ease;
         }
 
         header.hidden-header {
@@ -207,7 +207,6 @@
             transition: margin 0.3s ease;
         }
 
-        /* Adjustments for Hidden Headers/Navs */
         body.header-hidden main { margin-top: 0; }
         body.bottom-hidden main { margin-bottom: 0; }
 
@@ -217,11 +216,10 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
-            padding-right: 50px; /* Space for side buttons */
+            padding-right: 50px; 
             transition: padding 0.3s ease;
         }
 
-        /* If side buttons hidden, utilize whole screen */
         body.side-hidden .feed-container {
             padding-right: 0;
             max-width: 800px;
@@ -318,13 +316,13 @@
             z-index: 50;
             pointer-events: none; 
             max-height: 80vh;
-            overflow-y: auto; /* Scrollable side buttons */
+            overflow-y: auto;
             padding: 10px 5px;
-            scrollbar-width: none; /* Hide scrollbar Firefox */
-            -ms-overflow-style: none;  /* Hide scrollbar IE/Edge */
+            scrollbar-width: none; 
+            -ms-overflow-style: none;  
             transition: opacity 0.3s, transform 0.3s;
         }
-        .side-nav-container::-webkit-scrollbar { display: none; } /* Hide scrollbar Chrome */
+        .side-nav-container::-webkit-scrollbar { display: none; } 
 
         .side-nav-container.left-side { right: auto; left: 5px; }
         
@@ -338,7 +336,6 @@
         }
 
         .side-btn {
-            /* NO BACKGROUND, NO BORDER, NO SHADOW */
             background: transparent;
             border: none;
             display: flex;
@@ -352,14 +349,15 @@
             min-width: 50px;
             user-select: none;
             touch-action: none;
-            text-shadow: 0 1px 3px rgba(255,255,255,0.8); /* Ensure readability over images */
+            text-shadow: 0 1px 3px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,1);
         }
 
         .side-btn:hover { transform: scale(1.1); }
         
         .side-btn i { font-size: 24px; color: var(--primary-blue); }
         .side-btn.ai-btn i { color: var(--purple-ai); }
-        .side-btn span { font-size: 10px; font-weight: 600; color: var(--text-main); }
+        .side-btn.visibility-btn i { color: var(--text-main); }
+        .side-btn span { font-size: 10px; font-weight: 700; color: var(--text-main); }
         .side-btn.dragging { opacity: 0.5; transform: scale(1.2); }
 
         /* --- BOTTOM NAVIGATION (Transparent) --- */
@@ -389,7 +387,7 @@
             flex-direction: column;
             align-items: center;
             gap: 2px;
-            background: transparent; /* Transparent */
+            background: transparent;
             border: none;
             color: var(--text-muted);
             cursor: pointer;
@@ -484,6 +482,26 @@
             color: var(--text-main);
         }
 
+        /* Quick Visibility Modal */
+        .visibility-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .vis-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg-color);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .vis-option i { font-size: 20px; color: var(--primary-blue); }
+        .vis-option.active { border-color: var(--primary-blue); background: rgba(26,115,232,0.05); }
+
         /* Customize Panel Specifics */
         .customize-section { margin-bottom: 24px; }
         .customize-section h3 {
@@ -550,27 +568,6 @@
             cursor: pointer;
             width: 100%;
             margin-top: 10px;
-        }
-
-        /* Visibility Toggles */
-        .visibility-toggles {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .toggle-btn {
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            background: var(--bg-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-        .toggle-btn.active {
-            border-color: var(--primary-blue);
-            background: rgba(26,115,232,0.05);
         }
 
         /* Theme Input */
@@ -743,6 +740,27 @@
         <!-- Default items rendered via JS -->
     </nav>
 
+    <!-- MODAL: QUICK VISIBILITY -->
+    <div class="modal-overlay" id="visibilityModal">
+        <div class="bottom-sheet">
+            <div class="sheet-header">
+                <h2>Toggle Visibility</h2>
+                <button class="close-btn" onclick="closeModal('visibilityModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="visibility-options">
+                <div class="vis-option" id="visToggleTop" onclick="toggleVisibility('header-hidden', 'visToggleTop', 'top')">
+                    <span>Top Header</span> <i class="ph ph-eye"></i>
+                </div>
+                <div class="vis-option" id="visToggleSide" onclick="toggleVisibility('side-hidden', 'visToggleSide', 'side')">
+                    <span>Side Buttons</span> <i class="ph ph-eye"></i>
+                </div>
+                <div class="vis-option" id="visToggleBottom" onclick="toggleVisibility('bottom-hidden', 'visToggleBottom', 'bottom')">
+                    <span>Bottom Nav</span> <i class="ph ph-eye"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: CREATE MENU -->
     <div class="modal-overlay" id="createModal">
         <div class="bottom-sheet">
@@ -791,22 +809,6 @@
             <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
                 Drag buttons between Top, Left, Right, and Bottom zones, or use quick actions.
             </p>
-
-            <!-- Visibility Settings -->
-            <div class="customize-section">
-                <h3>Visibility Toggles</h3>
-                <div class="visibility-toggles">
-                    <button class="toggle-btn active" id="toggleTop" onclick="toggleVisibility('header-hidden', 'toggleTop')">
-                        <span>Top Header</span> <i class="ph ph-eye"></i>
-                    </button>
-                    <button class="toggle-btn active" id="toggleSide" onclick="toggleVisibility('side-hidden', 'toggleSide')">
-                        <span>Side Buttons</span> <i class="ph ph-eye"></i>
-                    </button>
-                    <button class="toggle-btn active" id="toggleBottom" onclick="toggleVisibility('bottom-hidden', 'toggleBottom')">
-                        <span>Bottom Nav</span> <i class="ph ph-eye"></i>
-                    </button>
-                </div>
-            </div>
 
             <!-- Theme Settings -->
             <div class="customize-section">
@@ -875,9 +877,10 @@
         
         // Default layout configuration
         const defaultLayout = {
-            top: [], // NEW: Top navigation area
+            top: [], 
             sideLeft: [],
             sideRight: [
+                { id: 'toggle-visibility', label: 'Hide/Unhide', icon: 'ph-eye', action: 'openVisibility', class: 'visibility-btn' },
                 { id: 'menu', label: 'Menu', icon: 'ph-list', url: 'menu.html' },
                 { id: 'my-orgs', label: 'My Orgs', icon: 'ph-users', url: 'organisations.html' },
                 { id: 'events', label: 'Events', icon: 'ph-calendar', url: 'events.html' },
@@ -909,7 +912,7 @@
         };
 
         // Max side buttons to show before grouping into "More"
-        const MAX_SIDE_BUTTONS = 7; 
+        const MAX_SIDE_BUTTONS = 8; 
 
         // --- 3. RENDERING FUNCTIONS ---
 
@@ -919,7 +922,7 @@
             renderSideNav('sideRight', currentLayout.sideRight);
             renderBottomNav();
             renderCustomizeList();
-            applyVisibility();
+            syncVisibilityUI();
         }
 
         function renderTopNav() {
@@ -960,24 +963,30 @@
             }
             container.classList.remove('hidden');
 
-            // If too many buttons, show "More" button instead of all of them
-            let displayItems = items;
-            let hasMore = false;
+            // The first item must always be the visibility toggle (if it exists in the array)
+            // Then we limit the rest to MAX_SIDE_BUTTONS, grouping the overflow into the "More" button.
 
-            if (items.length > MAX_SIDE_BUTTONS) {
-                // Find the explicit "More" button if it exists, otherwise create one
-                const moreBtnIndex = items.findIndex(i => i.id === 'more');
-                if (moreBtnIndex !== -1) {
-                    // Keep the More button, show only a few others
-                    displayItems = items.slice(0, MAX_SIDE_BUTTONS - 1);
-                    displayItems.push(items[moreBtnIndex]);
-                    hasMore = true;
-                } else {
-                     // Fallback: Just slice and append a synthetic more button
-                     displayItems = items.slice(0, MAX_SIDE_BUTTONS);
-                     displayItems.push({ id: 'synthetic-more', label: 'More', icon: 'ph-dots-three-circle', action: 'openMoreMenu' });
-                     hasMore = true;
-                }
+            let displayItems = [];
+            let itemsToProcess = [...items];
+
+            // Extract visibility toggle to always be first
+            const visIndex = itemsToProcess.findIndex(i => i.id === 'toggle-visibility');
+            if (visIndex !== -1) {
+                displayItems.push(itemsToProcess.splice(visIndex, 1)[0]);
+            }
+
+            // If items exceed limit, we need to show a More button
+            if (itemsToProcess.length > MAX_SIDE_BUTTONS - 1) {
+                // Keep some items, and force a "More" button at the end
+                const itemsToShow = itemsToProcess.slice(0, MAX_SIDE_BUTTONS - 2);
+                const remainingItems = itemsToProcess.slice(MAX_SIDE_BUTTONS - 2);
+                
+                displayItems = displayItems.concat(itemsToShow);
+                
+                // Add the More button
+                displayItems.push({ id: 'more', label: 'More', icon: 'ph-dots-three-circle', action: 'openMoreMenu' });
+            } else {
+                displayItems = displayItems.concat(itemsToProcess);
             }
 
             displayItems.forEach(item => {
@@ -1056,15 +1065,14 @@
 
         function openMoreMenu() {
             const content = document.getElementById('moreMenuContent');
-            // Clear previous content but keep header
             const header = content.querySelector('.sheet-header').outerHTML;
             content.innerHTML = header;
 
-            // Combine all side buttons
+            // Combine all side buttons (Left and Right)
             const allSideButtons = [...currentLayout.sideLeft, ...currentLayout.sideRight];
             
-            // Deduplicate "More" button so we don't have a loop
-            const uniqueButtons = allSideButtons.filter((v,i,a) => a.findIndex(t => t.id === v.id) === i && v.id !== 'more' && v.id !== 'synthetic-more');
+            // Deduplicate and remove the visibility toggle (since it's always visible) and the more button itself
+            const uniqueButtons = allSideButtons.filter((v,i,a) => a.findIndex(t => t.id === v.id) === i && v.id !== 'more' && v.id !== 'toggle-visibility');
 
             uniqueButtons.forEach(item => {
                 const btn = document.createElement('div');
@@ -1092,7 +1100,6 @@
                 ...currentLayout.bottom
             ];
 
-            // Deduplicate
             const uniqueItems = allItems.filter((v,i,a) => a.findIndex(t => t.id === v.id) === i);
 
             uniqueItems.forEach(item => {
@@ -1127,6 +1134,8 @@
                 openModal('customizeModal');
             } else if (item.action === 'openCreate') {
                 openCreateModal();
+            } else if (item.action === 'openVisibility') {
+                openModal('visibilityModal');
             } else if (item.url) {
                 console.log(`Navigating to ${item.url}`);
                 // window.location.href = item.url; 
@@ -1158,6 +1167,12 @@
         }
 
         function moveTo(id, targetArea) {
+            // Prevent moving the visibility toggle
+            if(id === 'toggle-visibility') {
+                alert("The Visibility toggle is permanently fixed to the side navigation.");
+                return;
+            }
+
             const { sourceArray, item, index } = findItemContext(id);
             if (!item || !sourceArray) return;
             if (sourceArray === currentLayout[targetArea]) return; 
@@ -1186,42 +1201,49 @@
             renderUI();
         }
 
-        function toggleVisibility(cssClass, toggleBtnId) {
-            const btn = document.getElementById(toggleBtnId);
+        function toggleVisibility(cssClass, elementId, stateKey) {
+            const btn = document.getElementById(elementId);
             const body = document.body;
+            const isHidden = body.classList.toggle(cssClass);
             
-            if (body.classList.contains(cssClass)) {
-                body.classList.remove(cssClass);
-                btn.classList.add('active');
-                btn.innerHTML = `<span>${btn.querySelector('span').innerText}</span> <i class="ph ph-eye"></i>`;
-                
-                // Update state
-                if(cssClass === 'header-hidden') visibilityState.top = true;
-                if(cssClass === 'side-hidden') visibilityState.side = true;
-                if(cssClass === 'bottom-hidden') visibilityState.bottom = true;
-            } else {
-                body.classList.add(cssClass);
+            visibilityState[stateKey] = !isHidden;
+
+            if (isHidden) {
                 btn.classList.remove('active');
                 btn.innerHTML = `<span>${btn.querySelector('span').innerText}</span> <i class="ph ph-eye-slash"></i>`;
-                
-                // Update state
-                if(cssClass === 'header-hidden') visibilityState.top = false;
-                if(cssClass === 'side-hidden') visibilityState.side = false;
-                if(cssClass === 'bottom-hidden') visibilityState.bottom = false;
+            } else {
+                btn.classList.add('active');
+                btn.innerHTML = `<span>${btn.querySelector('span').innerText}</span> <i class="ph ph-eye"></i>`;
             }
+            
+            // Update the side button icon based on overall visibility
+            updateSideVisIcon();
         }
 
-        function applyVisibility() {
-            // Called on initial load to sync classes
+        function syncVisibilityUI() {
             const body = document.body;
-            if(!visibilityState.top) body.classList.add('header-hidden');
-            if(!visibilityState.side) body.classList.add('side-hidden');
-            if(!visibilityState.bottom) body.classList.add('bottom-hidden');
-            
-            // Update toggle buttons
-            document.getElementById('toggleTop').classList.toggle('active', visibilityState.top);
-            document.getElementById('toggleSide').classList.toggle('active', visibilityState.side);
-            document.getElementById('toggleBottom').classList.toggle('active', visibilityState.bottom);
+            body.classList.toggle('header-hidden', !visibilityState.top);
+            body.classList.toggle('side-hidden', !visibilityState.side);
+            body.classList.toggle('bottom-hidden', !visibilityState.bottom);
+
+            // Update modal toggles
+            document.getElementById('visToggleTop').classList.toggle('active', visibilityState.top);
+            document.getElementById('visToggleSide').classList.toggle('active', visibilityState.side);
+            document.getElementById('visToggleBottom').classList.toggle('active', visibilityState.bottom);
+
+            updateSideVisIcon();
+        }
+
+        function updateSideVisIcon() {
+            const visBtn = document.querySelector('.side-btn.visibility-btn');
+            if (visBtn) {
+                const icon = visBtn.querySelector('i');
+                if (visibilityState.top && visibilityState.side && visibilityState.bottom) {
+                    icon.className = 'ph ph-eye';
+                } else {
+                    icon.className = 'ph ph-eye-slash';
+                }
+            }
         }
 
         // --- 5. DRAG AND DROP HANDLING ---
@@ -1295,7 +1317,6 @@
         // --- 7. FIRESTORE PERSISTENCE ---
 
         function saveLayout() {
-            // Save Theme
             const bgUrl = document.getElementById('bgImageInput').value;
             if(bgUrl) {
                 document.documentElement.style.setProperty('--app-bg-image', `url(${bgUrl})`);
@@ -1332,9 +1353,6 @@
                 document.documentElement.style.setProperty('--app-bg-image', 'none');
                 document.getElementById('bgImageInput').value = '';
                 
-                // Remove hidden classes
-                document.body.classList.remove('header-hidden', 'side-hidden', 'bottom-hidden');
-                
                 renderUI();
             }
         }
@@ -1362,7 +1380,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderUI();
             setupDropZones();
-            applyVisibility();
         });
 
     </script>
