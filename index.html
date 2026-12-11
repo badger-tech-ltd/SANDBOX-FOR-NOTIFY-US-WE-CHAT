@@ -193,7 +193,6 @@
         .top-btn i { font-size: 20px; }
         .top-btn span { font-size: 10px; font-weight: 500; }
 
-
         /* --- MAIN CONTENT (FEED) --- */
         main {
             margin-top: var(--header-height);
@@ -207,6 +206,7 @@
             transition: margin 0.3s ease;
         }
 
+        /* Expand feed when headers/navs are hidden */
         body.header-hidden main { margin-top: 0; }
         body.bottom-hidden main { margin-bottom: 0; }
 
@@ -217,9 +217,10 @@
             flex-direction: column;
             gap: 15px;
             padding-right: 50px; 
-            transition: padding 0.3s ease;
+            transition: padding 0.3s ease, max-width 0.3s ease;
         }
 
+        /* Expand feed when side nav is hidden */
         body.side-hidden .feed-container {
             padding-right: 0;
             max-width: 800px;
@@ -326,12 +327,13 @@
 
         .side-nav-container.left-side { right: auto; left: 5px; }
         
-        .side-nav-container.hidden-side {
+        /* Hidden state for side nav */
+        body.side-hidden .side-nav-container {
             opacity: 0;
             pointer-events: none;
             transform: translateY(-50%) translateX(100%);
         }
-        .side-nav-container.left-side.hidden-side {
+        body.side-hidden .side-nav-container.left-side {
             transform: translateY(-50%) translateX(-100%);
         }
 
@@ -378,7 +380,8 @@
             transition: transform 0.3s ease;
         }
 
-        .bottom-nav.hidden-bottom {
+        /* Hidden state for bottom nav */
+        body.bottom-hidden .bottom-nav {
             transform: translateY(100%);
         }
 
@@ -581,7 +584,7 @@
             font-family: inherit;
         }
 
-        /* More Menu Overlay */
+        /* More Menu Overlay - FIXED */
         .more-menu {
             position: fixed;
             top: 50%; left: 50%;
@@ -867,11 +870,11 @@
                 console.log("User is logged in:", user.uid);
                 loadUserLayout(user.uid);
             } else {
-                console.log("No user logged in. Please log in.");
-                // window.location.href = 'login.html'; // Uncomment in production
+                console.log("No user logged in. Loading default/local layout.");
+                loadLocalLayout();
+                // window.location.href = 'login.html'; // Uncomment in production to enforce auth
             }
         });
-
 
         // --- 2. NAVIGATION DATA & STATE ---
         
@@ -963,9 +966,6 @@
             }
             container.classList.remove('hidden');
 
-            // The first item must always be the visibility toggle (if it exists in the array)
-            // Then we limit the rest to MAX_SIDE_BUTTONS, grouping the overflow into the "More" button.
-
             let displayItems = [];
             let itemsToProcess = [...items];
 
@@ -979,7 +979,6 @@
             if (itemsToProcess.length > MAX_SIDE_BUTTONS - 1) {
                 // Keep some items, and force a "More" button at the end
                 const itemsToShow = itemsToProcess.slice(0, MAX_SIDE_BUTTONS - 2);
-                const remainingItems = itemsToProcess.slice(MAX_SIDE_BUTTONS - 2);
                 
                 displayItems = displayItems.concat(itemsToShow);
                 
@@ -1222,9 +1221,16 @@
 
         function syncVisibilityUI() {
             const body = document.body;
-            body.classList.toggle('header-hidden', !visibilityState.top);
-            body.classList.toggle('side-hidden', !visibilityState.side);
-            body.classList.toggle('bottom-hidden', !visibilityState.bottom);
+            
+            // Apply classes correctly
+            if (!visibilityState.top) body.classList.add('header-hidden');
+            else body.classList.remove('header-hidden');
+
+            if (!visibilityState.side) body.classList.add('side-hidden');
+            else body.classList.remove('side-hidden');
+
+            if (!visibilityState.bottom) body.classList.add('bottom-hidden');
+            else body.classList.remove('bottom-hidden');
 
             // Update modal toggles
             document.getElementById('visToggleTop').classList.toggle('active', visibilityState.top);
@@ -1314,7 +1320,13 @@
             }
         }
 
-        // --- 7. FIRESTORE PERSISTENCE ---
+        function navigate(url) {
+            console.log("Navigating to", url);
+            // window.location.href = url;
+            closeModal('createModal');
+        }
+
+        // --- 7. PERSISTENCE (FIRESTORE & LOCALSTORAGE) ---
 
         function saveLayout() {
             const bgUrl = document.getElementById('bgImageInput').value;
@@ -1330,19 +1342,23 @@
                 themeBg: bgUrl
             };
 
-            console.log("Saving data to Firestore:", dataToSave);
-            
-            /* PRODUCTION FIRESTORE CODE:
+            // 1. Save to localStorage (Fallback)
+            localStorage.setItem('notifyus_prefs', JSON.stringify(dataToSave));
+
+            // 2. Save to Firestore (Production)
             if(auth.currentUser) {
                 db.collection('users').doc(auth.currentUser.uid).collection('preferences').doc('navigation').set(dataToSave)
-                .then(() => alert('Preferences saved successfully!'))
-                .catch(err => console.error(err));
+                .then(() => {
+                    alert('Preferences saved successfully to Cloud!');
+                })
+                .catch(err => {
+                    console.error("Firestore Error: ", err);
+                    alert('Saved locally, but failed to sync to cloud: ' + err.message);
+                });
             } else {
-                alert('Simulated Save: User not logged in.');
+                alert('Simulated Save: User not logged in. Saved locally.');
             }
-            */
             
-            alert("Layout and Theme saved successfully!");
             closeModal('customizeModal');
         }
 
@@ -1353,31 +1369,55 @@
                 document.documentElement.style.setProperty('--app-bg-image', 'none');
                 document.getElementById('bgImageInput').value = '';
                 
+                localStorage.removeItem('notifyus_prefs');
                 renderUI();
             }
         }
 
+        function loadLocalLayout() {
+            const saved = localStorage.getItem('notifyus_prefs');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if(data.layout) currentLayout = data.layout;
+                    if(data.visibility) visibilityState = data.visibility;
+                    if(data.themeBg) {
+                        document.documentElement.style.setProperty('--app-bg-image', `url(${data.themeBg})`);
+                        document.getElementById('bgImageInput').value = data.themeBg;
+                    }
+                } catch(e) {
+                    console.error("Failed to parse local prefs", e);
+                }
+            }
+            renderUI();
+        }
+
         function loadUserLayout(uid) {
-            /* PRODUCTION FIRESTORE CODE:
             db.collection('users').doc(uid).collection('preferences').doc('navigation').get()
             .then(doc => {
                 if (doc.exists) {
                     const data = doc.data();
-                    currentLayout = data.layout || defaultLayout;
-                    visibilityState = data.visibility || { top: true, side: true, bottom: true };
+                    if(data.layout) currentLayout = data.layout;
+                    if(data.visibility) visibilityState = data.visibility;
                     if(data.themeBg) {
                         document.documentElement.style.setProperty('--app-bg-image', `url(${data.themeBg})`);
                         document.getElementById('bgImageInput').value = data.themeBg;
                     }
                     renderUI();
+                } else {
+                    // No cloud prefs yet, check local
+                    loadLocalLayout();
                 }
+            })
+            .catch(err => {
+                console.error("Failed to load cloud prefs, loading local.", err);
+                loadLocalLayout();
             });
-            */
-            renderUI(); // Fallback render
         }
 
         // --- INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', () => {
+            // Initial render before auth resolves
             renderUI();
             setupDropZones();
         });
