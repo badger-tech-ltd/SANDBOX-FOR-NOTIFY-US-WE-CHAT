@@ -263,8 +263,8 @@
 
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password" required>
-          <small>Must be at least 8 characters.</small>
+          <input type="password" id="password" placeholder="Create a password" autocomplete="new-password" required>
+          <small>Your password must meet Firebase security requirements.</small>
         </div>
 
         <div id="formMessage" class="message" role="status"></div>
@@ -351,13 +351,9 @@
       const email = emailInput.value.trim();
       const password = passwordInput.value;
 
-      // Validation
+      // Only check if fields are completely empty
       if (!fullName || !email || !password) {
         showMessage('Please fill in all fields.');
-        return;
-      }
-      if (password.length < 8) {
-        showMessage('Password must be at least 8 characters.');
         return;
       }
 
@@ -365,7 +361,7 @@
       submitBtn.textContent = 'Creating account...';
 
       try {
-        // Create Auth User
+        // Create Auth User - Firebase handles all password validation
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         
         // Update Profile with Full Name
@@ -389,7 +385,7 @@
         } else if (error.code === 'auth/invalid-email') {
           errorMsg = "Please enter a valid email address.";
         } else if (error.code === 'auth/weak-password') {
-          errorMsg = "Your password is too weak.";
+          errorMsg = "Your password is too weak. " + error.message;
         }
         
         showMessage(errorMsg);
