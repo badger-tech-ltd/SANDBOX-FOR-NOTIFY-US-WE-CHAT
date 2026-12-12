@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,17 +67,12 @@
       gap: 11px;
     }
 
-    .brand-icon {
+    .brand-logo {
       width: 43px;
       height: 43px;
       border-radius: 13px;
-      background: linear-gradient(145deg, #3488ff, #1453bc);
-      display: grid;
-      place-items: center;
-      color: white;
-      font-size: 23px;
-      font-weight: 800;
-      box-shadow: 0 5px 14px #2878ee35;
+      object-fit: cover;
+      box-shadow: 0 5px 14px rgba(40,120,238,0.2);
     }
 
     .brand-name {
@@ -347,6 +341,48 @@
       cursor: not-allowed;
     }
 
+    .btn-google {
+      width: 100%;
+      height: 53px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+      transition: background 0.2s;
+    }
+    
+    .btn-google:hover { background: #f8fafc; }
+    .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
+    
+    .btn-google img { width: 20px; height: 20px; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 20px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .divider::before { margin-right: 15px; }
+    .divider::after { margin-left: 15px; }
+
     .message {
       display: none;
       padding: 12px 14px;
@@ -499,7 +535,7 @@
 
   <header class="navbar">
     <a href="index.html" class="brand" aria-label="NotifyUs home">
-      <div class="brand-icon">N</div>
+      <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo" class="brand-logo">
       <div class="brand-name">Notify<span>Us</span></div>
     </a>
 
@@ -617,6 +653,13 @@
 
         </form>
 
+        <div class="divider">or</div>
+
+        <button type="button" id="googleBtn" class="btn-google">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+          Continue with Google
+        </button>
+
         <div class="signup-prompt">
           Don't have an account?
           <a href="signup.html">Create an account</a>
@@ -645,7 +688,9 @@
       getAuth,
       signInWithEmailAndPassword,
       sendPasswordResetEmail,
-      onAuthStateChanged
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
     // OFFICIAL NOTIFYUS FIREBASE CONFIGURATION
@@ -662,6 +707,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
 
     const loginForm = document.getElementById("loginForm");
     const emailInput = document.getElementById("email");
@@ -669,6 +715,7 @@
     const loginButton = document.getElementById("loginButton");
     const togglePassword = document.getElementById("togglePassword");
     const forgotPassword = document.getElementById("forgotPassword");
+    const googleBtn = document.getElementById("googleBtn");
     const messageBox = document.getElementById("message");
 
     document.getElementById("year").textContent =
@@ -693,52 +740,29 @@
 
     function getFirebaseError(error) {
       const errors = {
-        "auth/invalid-email":
-          "Please enter a valid email address.",
-
-        "auth/user-not-found":
-          "No account was found with this email address.",
-
-        "auth/wrong-password":
-          "Incorrect password. Please try again.",
-
-        "auth/invalid-credential":
-          "Incorrect email or password. Please check your details.",
-
-        "auth/user-disabled":
-          "This account has been disabled. Please contact support.",
-
-        "auth/too-many-requests":
-          "Too many unsuccessful attempts. Please try again later.",
-
-        "auth/network-request-failed":
-          "Network error. Check your internet connection.",
-
-        "auth/operation-not-allowed":
-          "Email and password sign-in is not enabled in Firebase.",
-
-        "auth/invalid-api-key":
-          "Firebase configuration error. Please contact support."
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/user-not-found": "No account was found with this email address.",
+        "auth/wrong-password": "Incorrect password. Please try again.",
+        "auth/invalid-credential": "Incorrect email or password. Please check your details.",
+        "auth/user-disabled": "This account has been disabled. Please contact support.",
+        "auth/too-many-requests": "Too many unsuccessful attempts. Please try again later.",
+        "auth/network-request-failed": "Network error. Check your internet connection.",
+        "auth/operation-not-allowed": "Email and password sign-in is not enabled in Firebase.",
+        "auth/invalid-api-key": "Firebase configuration error. Please contact support.",
+        "auth/account-exists-with-different-credential": "An account already exists with this email using a different sign-in method."
       };
 
-      return errors[error.code] ||
-        "Unable to sign in. " +
-        (error.message || "Please try again.");
+      return errors[error.code] || "Unable to sign in. " + (error.message || "Please try again.");
     }
 
     // SHOW / HIDE PASSWORD
     togglePassword.addEventListener("click", () => {
-      const isPassword =
-        passwordInput.type === "password";
-
-      passwordInput.type =
-        isPassword ? "text" : "password";
-
-      togglePassword.textContent =
-        isPassword ? "Hide" : "Show";
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      togglePassword.textContent = isPassword ? "Hide" : "Show";
     });
 
-    // SIGN IN
+    // EMAIL/PASSWORD SIGN IN
     loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearMessage();
@@ -754,22 +778,42 @@
       setLoading(true);
 
       try {
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
+        await signInWithEmailAndPassword(auth, email, password);
         showMessage("Login successful. Redirecting...", "success");
-
         window.location.replace("index.html");
 
       } catch (error) {
         console.error("NotifyUs login error:", error);
-
         showMessage(getFirebaseError(error));
-
         setLoading(false);
+      }
+    });
+
+    // GOOGLE SIGN IN
+    googleBtn.addEventListener("click", async () => {
+      clearMessage();
+      googleBtn.disabled = true;
+      googleBtn.innerHTML = '<span class="spinner" style="border-color:#2878ee70; border-top-color:#2878ee;"></span> Connecting...';
+
+      try {
+        await signInWithPopup(auth, googleProvider);
+        showMessage("Login successful. Redirecting...", "success");
+        window.location.replace("index.html");
+      } catch (error) {
+        console.error("Google Auth Error:", error);
+        
+        if (error.code === 'auth/popup-closed-by-user') {
+          // Silent fail if user just closed the popup
+          clearMessage();
+        } else {
+          showMessage(getFirebaseError(error));
+        }
+      } finally {
+        googleBtn.disabled = false;
+        googleBtn.innerHTML = `
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+          Continue with Google
+        `;
       }
     });
 
@@ -780,9 +824,7 @@
       const email = emailInput.value.trim();
 
       if (!email) {
-        showMessage(
-          "Enter your email address first, then click Forgot password."
-        );
+        showMessage("Enter your email address first, then click Forgot password.");
         emailInput.focus();
         return;
       }
@@ -791,26 +833,14 @@
 
       try {
         await sendPasswordResetEmail(auth, email);
-
-        showMessage(
-          "If an account exists for this email, a password reset email has been sent. Check your inbox and spam folder.",
-          "success"
-        );
-
+        showMessage("If an account exists for this email, a password reset email has been sent. Check your inbox and spam folder.", "success");
       } catch (error) {
         console.error("Password reset error:", error);
-
-        if (
-          error.code === "auth/user-not-found" ||
-          error.code === "auth/invalid-email"
-        ) {
-          showMessage(
-            "If an account exists for this email, a password reset email will be sent. Check your email address."
-          );
+        if (error.code === "auth/user-not-found" || error.code === "auth/invalid-email") {
+          showMessage("If an account exists for this email, a password reset email will be sent. Check your email address.");
         } else {
           showMessage(getFirebaseError(error));
         }
-
       } finally {
         forgotPassword.disabled = false;
       }
