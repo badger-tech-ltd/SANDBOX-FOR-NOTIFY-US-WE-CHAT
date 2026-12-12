@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
 
-  <title>Create Account | NotifyUsWeChat</title>
-  <meta name="description" content="Create your NotifyUsWeChat account and connect with people and organisations.">
+  <title>Create Account | Notify Us We Chat</title>
+  <meta name="description" content="Create your NotifyUsWeChat account, find in all ventures and connect with people and organisations.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -445,7 +445,7 @@
 
 <body>
 
-  <!-- NOTIFYUS BRAND -->
+  <!-- NOTIFY US BRAND -->
   <header class="header">
     <a href="index.html" class="brand">
       <img
@@ -465,7 +465,7 @@
 
     <section class="signup-card">
 
-      <div class="welcome-label">WELCOME TO NOTIFYUS</div>
+      <div class="welcome-label">WELCOME TO NOTIFY-US</div>
 
       <h2 class="card-title">Create your account</h2>
 
@@ -515,7 +515,7 @@
               class="password-input"
               placeholder="Create a password"
               autocomplete="new-password"
-              minlength="8"
+              minlength="6"
               required
             >
 
@@ -534,7 +534,7 @@
           </div>
 
           <small class="field-hint">
-            Use at least 8 characters.
+            Use at least 6 characters.
           </small>
         </div>
 
@@ -550,7 +550,7 @@
               class="password-input"
               placeholder="Enter your password again"
               autocomplete="new-password"
-              minlength="8"
+              minlength="6"
               required
             >
 
@@ -831,8 +831,8 @@
         return;
       }
 
-      if (password.length < 8) {
-        showMessage("Your password must contain at least 8 characters.");
+      if (password.length < 6) {
+        showMessage("Your password must contain at least 6 characters.");
         passwordInput.focus();
         return;
       }
