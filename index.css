@@ -231,3 +231,208 @@ img.logo { object-fit: cover; background: none; }
   .topbar { padding: 0 16px; }
   .brand img { height: 30px; }
 }
+
+
+/* --- HEADER --- */
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    min-height: var(--header-height);
+    background-color: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+    box-shadow: 0 1px 0 var(--border-color), 0 4px 12px rgba(0,0,0,0.02);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    gap: 15px;
+}
+
+body.header-hidden header {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Header Sections */
+.header-left {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.header-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 0 15px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.header-center::-webkit-scrollbar { display: none; }
+
+.header-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Brand */
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.brand-container:hover { opacity: 0.8; }
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--primary-blue);
+    border: 2px solid var(--white);
+    box-shadow: 0 2px 8px rgba(26, 115, 232, 0.2);
+}
+
+.fallback-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    font-size: 20px;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.brand-text h1 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin: 0;
+}
+
+.brand-text h1 span {
+    color: var(--primary-blue);
+    font-weight: 700;
+}
+
+.brand-text p {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin: 0;
+    margin-top: 2px;
+    letter-spacing: 0.2px;
+}
+
+/* Header Actions (Icons) */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.icon-btn:hover {
+    background-color: var(--border-color);
+    color: var(--primary-blue);
+    transform: translateY(-1px);
+}
+
+/* Badges */
+.badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background-color: var(--red-alert);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 10px;
+    border: 2px solid var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Visibility Button Specifics */
+.header-vis-btn.active {
+    color: var(--primary-blue);
+    background-color: rgba(26, 115, 232, 0.08);
+}
+
+/* Custom Top Nav Buttons */
+.top-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.top-btn:hover { 
+    color: var(--primary-blue); 
+    background: rgba(26, 115, 232, 0.05);
+}
+
+.top-btn i { font-size: 20px; }
+.top-btn span { font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+/* Responsive Header */
+@media (max-width: 768px) {
+    header { padding: 0 15px; }
+    .brand-text p { display: none; } /* Hide tagline on small screens */
+    .brand-logo { width: 36px; height: 36px; }
+    .brand-text h1 { font-size: 16px; }
+    .icon-btn { width: 38px; height: 38px; font-size: 20px; }
+    .header-center { padding: 0 5px; gap: 10px; }
+}
+
+@media (max-width: 480px) {
+    .brand-text h1 { font-size: 15px; }
+    .header-actions { gap: 2px; }
+}
