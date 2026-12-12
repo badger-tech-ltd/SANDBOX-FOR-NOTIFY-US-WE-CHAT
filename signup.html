@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#092b68">
   <title>Create Account | NotifyUs</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
     :root {
       --navy: #092b68;
@@ -18,42 +22,84 @@
       --white: #ffffff;
       --error: #a32318;
       --error-bg: #fff0ef;
+      --primary-blue: #1a73e8;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
+      font-family: 'Inter', sans-serif;
       min-height: 100vh;
-      padding: 25px 15px;
+      padding: 20px 15px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
       background:
         radial-gradient(circle at top left, #e4f2ff, transparent 40%),
         radial-gradient(circle at bottom right, #e1faf4, transparent 35%),
         var(--background);
-      font-family: Arial, Helvetica, sans-serif;
       color: var(--text);
     }
 
+    /* --- HEADER (Matching Index) --- */
+    .header-wrap {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 25px;
+      gap: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: var(--primary-blue);
+      border: 2px solid var(--white);
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.2);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-text h1 span {
+      color: var(--primary-blue);
+      font-weight: 700;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+    }
+
+    /* --- SIGNUP CARD --- */
     .signup-container {
       width: 100%;
       max-width: 450px;
-    }
-
-    .brand {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .brand img {
-      width: 250px;
-      max-width: 75%;
-      height: auto;
-      object-fit: contain;
     }
 
     .signup-card {
@@ -99,7 +145,9 @@
       margin-bottom: 8px;
     }
 
-    .form-group input {
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="password"] {
       width: 100%;
       min-height: 51px;
       padding: 0 14px;
@@ -124,6 +172,38 @@
       margin-top: 5px;
     }
 
+    /* Terms Checkbox */
+    .terms-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 15px;
+      margin-bottom: 20px;
+    }
+
+    .terms-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      cursor: pointer;
+      accent-color: var(--blue);
+    }
+
+    .terms-group label {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-weight: normal;
+      cursor: pointer;
+    }
+
+    .terms-group a {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .terms-group a:hover { text-decoration: underline; }
+
     .btn-primary {
       width: 100%;
       min-height: 51px;
@@ -134,7 +214,6 @@
       cursor: pointer;
       color: white;
       background: linear-gradient(100deg, var(--navy), #075da8);
-      margin-top: 10px;
       transition: opacity 0.2s;
     }
 
@@ -191,7 +270,7 @@
       border-radius: 10px;
       font-size: 13px;
       line-height: 1.5;
-      margin-top: 15px;
+      margin-bottom: 15px;
       text-align: center;
     }
 
@@ -222,21 +301,23 @@
     @media (max-width: 480px) {
       .signup-card { padding: 25px 20px; }
       h1 { font-size: 23px; }
-      .brand img { width: 210px; }
+      .header-wrap { max-width: 100%; }
     }
   </style>
 </head>
 
 <body>
 
-  <main class="signup-container">
+  <!-- HEADER -->
+  <a href="index.html" class="header-wrap">
+    <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo" class="brand-logo">
+    <div class="brand-text">
+      <h1>NotifyUs<span>WeChat</span></h1>
+      <p>Everything in one app</p>
+    </div>
+  </a>
 
-    <header class="brand">
-      <img
-        src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-        alt="NotifyUs Logo"
-      >
-    </header>
+  <main class="signup-container">
 
     <section class="signup-card">
 
@@ -265,6 +346,14 @@
           <label for="password">Password</label>
           <input type="password" id="password" placeholder="Create a password" autocomplete="new-password" required>
           <small>Your password must meet Firebase security requirements.</small>
+        </div>
+
+        <!-- Terms & Conditions -->
+        <div class="terms-group">
+          <input type="checkbox" id="acceptTerms" required>
+          <label for="acceptTerms">
+            I agree to the <a href="terms-and-conditions.html" target="_blank">Terms and Conditions</a> and Privacy Policy.
+          </label>
         </div>
 
         <div id="formMessage" class="message" role="status"></div>
@@ -301,7 +390,8 @@
       createUserWithEmailAndPassword, 
       updateProfile,
       GoogleAuthProvider,
-      signInWithPopup
+      signInWithPopup,
+      sendEmailVerification
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
     // Firebase Configuration
@@ -326,6 +416,7 @@
     const fullNameInput = document.getElementById('fullName');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
+    const acceptTermsInput = document.getElementById('acceptTerms');
     const submitBtn = document.getElementById('submitBtn');
     const googleBtn = document.getElementById('googleBtn');
     const messageBox = document.getElementById('formMessage');
@@ -351,9 +442,13 @@
       const email = emailInput.value.trim();
       const password = passwordInput.value;
 
-      // Only check if fields are completely empty
+      // Validation
       if (!fullName || !email || !password) {
         showMessage('Please fill in all fields.');
+        return;
+      }
+      if (!acceptTermsInput.checked) {
+        showMessage('You must agree to the Terms and Conditions.');
         return;
       }
 
@@ -361,7 +456,7 @@
       submitBtn.textContent = 'Creating account...';
 
       try {
-        // Create Auth User - Firebase handles all password validation
+        // Create Auth User
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         
         // Update Profile with Full Name
@@ -369,12 +464,15 @@
           displayName: fullName
         });
 
-        showMessage('Account created successfully! Redirecting...', 'success');
+        // Send Email Verification
+        await sendEmailVerification(userCredential.user);
+
+        showMessage('Account created! A verification link has been sent to your email. Please verify your email before logging in.', 'success');
         
-        // Redirect to index.html
+        // Redirect to login or index after a longer delay to let them read
         setTimeout(() => {
-          window.location.href = 'index.html';
-        }, 1500);
+          window.location.href = 'login.html'; // Redirect to login so they must verify
+        }, 4000);
 
       } catch (error) {
         console.error("Signup Error:", error);
@@ -389,7 +487,6 @@
         }
         
         showMessage(errorMsg);
-      } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Create Account';
       }
@@ -398,6 +495,12 @@
     // 2. Handle Google Sign-In
     googleBtn.addEventListener('click', async () => {
       clearMessage();
+
+      if (!acceptTermsInput.checked) {
+        showMessage('You must agree to the Terms and Conditions before continuing with Google.');
+        return;
+      }
+
       googleBtn.disabled = true;
       googleBtn.innerHTML = 'Connecting to Google...';
 
@@ -405,9 +508,9 @@
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
         
+        // Google accounts are already verified
         showMessage(`Welcome, ${user.displayName || 'User'}! Redirecting...`, 'success');
         
-        // Redirect to index.html
         setTimeout(() => {
           window.location.href = 'index.html';
         }, 1500);
@@ -423,7 +526,6 @@
         }
         
         showMessage(errorMsg);
-      } finally {
         googleBtn.disabled = false;
         googleBtn.innerHTML = `
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
