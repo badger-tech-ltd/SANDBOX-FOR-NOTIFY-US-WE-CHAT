@@ -370,13 +370,15 @@
       statusText.textContent = "Notify AI is ready.";
 
     } catch (error) {
-      console.error("Notify AI error:", error);
+  console.error("Notify AI error:", error);
 
-      loadingMessage.textContent =
-        "Sorry, I couldn't process your request. Please check your internet connection and try again.";
+  loadingMessage.textContent =
+    "Request failed.\n\n" +
+    "Error code: " + (error.code || "Unknown") +
+    "\n\nDetails: " + (error.message || error);
 
-      statusText.textContent = "Unable to complete the request.";
-    }
+  statusText.textContent = "AI request failed.";
+}
 
     sendBtn.disabled = false;
     promptInput.focus();
