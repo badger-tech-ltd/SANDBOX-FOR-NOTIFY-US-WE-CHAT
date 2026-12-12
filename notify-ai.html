@@ -496,15 +496,20 @@
         removeTypingIndicator();
         addMessage(answer || "I couldn't generate a response. Please try again.", "ai");
 
-      } catch (error) {
-        console.error("Notify AI error:", error);
-        removeTypingIndicator();
-        addMessage("Request failed. Please check your connection and try again.", "ai");
-      } finally {
-        sendBtn.disabled = false;
-        promptInput.focus();
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }
+   } catch (error) {
+  console.error("FULL NOTIFY AI ERROR:", error);
+
+  loadingMessage.textContent =
+    "ERROR CODE: " + (error.code || "Not available") +
+    "\n\nERROR MESSAGE: " + (error.message || String(error));
+
+  statusText.textContent = "AI request failed.";
+
+} finally {
+  sendBtn.disabled = false;
+  promptInput.focus();
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
     });
 
     promptInput.addEventListener("keydown", (event) => {
