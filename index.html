@@ -620,15 +620,39 @@
 <body>
 
     <!-- HEADER -->
-    <header id="topHeader" class="drop-zone">
+<header id="topHeader" class="drop-zone">
+    <div class="header-left">
         <div class="brand-container" onclick="window.location.href='notices.html'">
             <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-            <div class="brand-logo" style="display:none;">N</div>
+            <div class="brand-logo fallback-logo" style="display:none;">N</div>
             <div class="brand-text">
-                <h1>notify us we chat .com</h1>
+                <h1>NotifyUs<span>WeChat</span></h1>
                 <p>Everything in one app</p>
             </div>
         </div>
+    </div>
+
+    <div class="header-center drop-zone" id="topNavArea">
+        <!-- Container for user-added top buttons -->
+    </div>
+
+    <div class="header-right">
+        <div class="header-actions">
+            <button class="icon-btn" onclick="window.location.href='search.html'" aria-label="Search">
+                <i class="ph ph-magnifying-glass"></i>
+            </button>
+            
+            <button class="icon-btn bell-btn" onclick="window.location.href='notifications.html'" aria-label="Notifications">
+                <i class="ph ph-bell"></i>
+                <span class="badge" id="notifBadge">3</span>
+            </button>
+            
+            <button class="icon-btn header-vis-btn active" id="headerVisBtn" onclick="openModal('visibilityModal')" aria-label="Toggle Visibility">
+                <i class="ph ph-eye"></i>
+            </button>
+        </div>
+    </div>
+</header>
         
         <div class="header-actions">
             <div class="badge-container">
