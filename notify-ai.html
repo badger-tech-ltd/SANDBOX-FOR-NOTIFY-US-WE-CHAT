@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notify AI | NotifyUs</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      color: #111;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      height: 65px;
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: bold;
+      color: #111;
+    }
+
+    .brand span {
+      color: #4267e8;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-actions a {
+      color: #111;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 950px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 20px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin: 25px 0;
+    }
+
+    .welcome h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: #777;
+      font-size: 14px;
+    }
+
+    #chatMessages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px 5px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 14px 17px;
+      border-radius: 15px;
+      margin-bottom: 16px;
+      line-height: 1.6;
+      font-size: 15px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user-message {
+      background: #111;
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai-message {
+      background: white;
+      border: 1px solid #e7e7e7;
+      margin-right: auto;
+      border-bottom-left-radius: 4px;
+    }
+
+    .composer {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    #promptInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 15px;
+      min-height: 45px;
+      max-height: 150px;
+      padding: 12px;
+    }
+
+    #sendButton {
+      border: none;
+      background: #111;
+      color: white;
+      border-radius: 11px;
+      padding: 13px 20px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #sendButton:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .bottom-note {
+      text-align: center;
+      color: #999;
+      font-size: 11px;
+      padding: 12px 0 4px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #777;
+      padding: 8px 5px;
+      min-height: 28px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 12px;
+      }
+
+      .welcome h1 {
+        font-size: 24px;
+      }
+
+      .message {
+        max-width: 94%;
+      }
+
+      #sendButton {
+        padding: 12px 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">Notify<span>AI</span></div>
+
+    <div class="header-actions">
+      <a href="index.html">Home</a>
+      <a href="profile.html">Profile</a>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="welcome" id="welcome">
+      <h1>How can I help you today?</h1>
+      <p>Welcome to Notify AI. Ask anything and let's explore ideas together.</p>
+    </div>
+
+    <div id="chatMessages"></div>
+
+    <div class="status" id="status"></div>
+
+    <div class="composer">
+      <textarea
+        id="promptInput"
+        placeholder="Message Notify AI..."
+        rows="1"
+      ></textarea>
+
+      <button id="sendButton">Send</button>
+    </div>
+
+    <div class="bottom-note">
+      Notify AI can make mistakes. Verify important information.
+    </div>
+
+  </main>
+
+  <script type="module">
+
+    // ==========================================
+    // 1. FIREBASE IMPORTS
+    // ==========================================
+
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+
+    import {
+      initializeAppCheck,
+      ReCaptchaEnterpriseProvider
+    } from
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
+
+    import {
+      getAI,
+      getGenerativeModel,
+      GoogleAIBackend
+    } from
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js";
+
+
+    // ==========================================
+    // 2. YOUR EXISTING FIREBASE CONFIGURATION
+    // ==========================================
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",
+      authDomain: "notify-us-we-chat.firebaseapp.com",
+      databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+      projectId: "notify-us-we-chat",
+      storageBucket: "notify-us-we-chat.firebasestorage.app",
+      messagingSenderId: "791536387032",
+      appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+      measurementId: "G-0PL9C5GG1W"
+    };
+
+
+    // ==========================================
+    // 3. INITIALIZE FIREBASE
+    // ==========================================
+
+    const app = initializeApp(firebaseConfig);
+
+
+    // ==========================================
+    // 4. INITIALIZE APP CHECK
+    // ==========================================
+
+    const appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(
+        "6LdyBUYuAAAAAAm26zKZLzI6G1T-g--wfzqmRN6M"
+      ),
+      isTokenAutoRefreshEnabled: true
+    });
+
+
+    // ==========================================
+    // 5. INITIALIZE AUTHENTICATION
+    // ==========================================
+
+    const auth = getAuth(app);
+
+
+    // ==========================================
+    // 6. INITIALIZE FIREBASE AI LOGIC
+    // ==========================================
+
+    const ai = getAI(app, {
+      backend: new GoogleAIBackend()
+    });
+
+    const model = getGenerativeModel(ai, {
+      model: "gemini-4-hydrogen",
+      systemInstruction:
+        "You are Notify AI, an intelligent and helpful assistant inside the NotifyUs platform. Give clear, accurate, useful and well-organized answers."
+    });
+
+
+    // ==========================================
+    // 7. PAGE ELEMENTS
+    // ==========================================
+
+    const promptInput = document.getElementById("promptInput");
+    const sendButton = document.getElementById("sendButton");
+    const chatMessages = document.getElementById("chatMessages");
+    const welcome = document.getElementById("welcome");
+    const status = document.getElementById("status");
+
+    let chat;
+    let isSending = false;
+
+
+    // ==========================================
+    // 8. AUTHENTICATION CHECK
+    // ==========================================
+
+    onAuthStateChanged(auth, (user) => {
+
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      chat = model.startChat();
+
+      status.textContent = "Notify AI is ready.";
+
+    });
+
+
+    // ==========================================
+    // 9. DISPLAY MESSAGES
+    // ==========================================
+
+    function addMessage(text, sender) {
+
+      welcome.style.display = "none";
+
+      const message = document.createElement("div");
+
+      message.className =
+        sender === "user"
+          ? "message user-message"
+          : "message ai-message";
+
+      message.textContent = text;
+
+      chatMessages.appendChild(message);
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      return message;
+    }
+
+
+    // ==========================================
+    // 10. SEND PROMPT TO GEMINI
+    // ==========================================
+
+    async function sendPrompt() {
+
+      const prompt = promptInput.value.trim();
+
+      if (!prompt || isSending || !chat) {
+        return;
+      }
+
+      if (!auth.currentUser) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      isSending = true;
+
+      sendButton.disabled = true;
+
+      addMessage(prompt, "user");
+
+      promptInput.value = "";
+
+      status.textContent = "Notify AI is thinking...";
+
+      const responseMessage = addMessage(
+        "Generating response...",
+        "ai"
+      );
+
+      try {
+
+        const result = await chat.sendMessage(prompt);
+
+        const answer = result.response.text();
+
+        responseMessage.textContent =
+          answer || "I couldn't generate a response. Please try again.";
+
+        status.textContent = "Response generated.";
+
+      } catch (error) {
+
+        console.error("Notify AI error:", error);
+
+        responseMessage.textContent =
+          "Sorry, something went wrong. Please try again.";
+
+        status.textContent =
+          error.message || "Unable to connect to Notify AI.";
+
+      } finally {
+
+        isSending = false;
+
+        sendButton.disabled = false;
+
+        promptInput.focus();
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      }
+
+    }
+
+
+    // ==========================================
+    // 11. BUTTON AND KEYBOARD EVENTS
+    // ==========================================
+
+    sendButton.addEventListener("click", sendPrompt);
+
+    promptInput.addEventListener("keydown", (event) => {
+
+      if (event.key === "Enter" && !event.shiftKey) {
+
+        event.preventDefault();
+
+        sendPrompt();
+
+      }
+
+    });
+
+
+  </script>
+
+</body>
+</html>
