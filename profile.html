@@ -1,72 +1,80 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>My Profile | NotifyUs</title>
-    
-    <!-- Fonts -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Icons -->
+
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <!-- Cropper.js -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
     <style>
         :root {
-            /* Strict Black & White Palette */
-            --black: #000000;
-            --dark-gray: #222222;
-            --gray: #666666;
-            --light-gray: #E5E5E5;
-            --off-white: #F9F9F9;
-            --white: #FFFFFF;
-            --error-red: #d32f2f;
-            
+            --primary-blue: #1a73e8;
+            --bg-color: #f7f9fc;
+            --white: #ffffff;
+            --text-main: #0f1419;
+            --text-muted: #536471;
+            --border-color: #eff3f4;
+            --red-alert: #f23d3d;
             --radius-md: 12px;
             --radius-lg: 20px;
-            --radius-full: 9999px;
-            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --radius-full: 999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--off-white);
-            color: var(--black);
+            background-color: var(--bg-color);
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
-        /* --- HEADER --- */
         header {
             width: 100%;
             background-color: var(--white);
             display: flex;
             align-items: center;
             padding: 15px 20px;
-            border-bottom: 1px solid var(--light-gray);
+            box-shadow: 0 1px 0 var(--border-color);
             position: sticky;
             top: 0;
             z-index: 100;
         }
 
         .back-btn {
-            background: none; border: none; font-size: 24px; color: var(--black);
-            cursor: pointer; margin-right: 15px; display: flex; align-items: center;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
         }
 
-        .header-title { font-size: 18px; font-weight: 700; }
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
 
-        /* --- MAIN CONTENT --- */
         main {
             width: 100%;
             max-width: 600px;
@@ -76,13 +84,12 @@
             gap: 20px;
         }
 
-        /* Profile Card */
         .profile-card {
             background: var(--white);
             border-radius: var(--radius-lg);
             padding: 24px;
             box-shadow: var(--shadow-sm);
-            border: 1px solid var(--light-gray);
+            border: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -101,21 +108,29 @@
             object-fit: cover;
             border: 4px solid var(--white);
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            background-color: var(--black);
+            background-color: var(--border-color);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 36px;
             font-weight: 700;
-            color: var(--white);
+            color: var(--text-muted);
+            overflow: hidden;
+        }
+
+        .avatar-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
         }
 
         .edit-avatar-btn {
             position: absolute;
             bottom: 0;
             right: 0;
-            background: var(--black);
-            color: var(--white);
+            background: var(--primary-blue);
+            color: white;
             width: 34px;
             height: 34px;
             border-radius: 50%;
@@ -124,29 +139,33 @@
             justify-content: center;
             border: 3px solid var(--white);
             cursor: pointer;
-            transition: transform 0.2s, background 0.2s;
+            transition: transform 0.2s;
         }
 
-        .edit-avatar-btn:hover { transform: scale(1.1); background: var(--dark-gray); }
+        .edit-avatar-btn:hover {
+            transform: scale(1.1);
+        }
 
-        #fileInput { display: none; }
+        #fileInput {
+            display: none;
+        }
 
         .profile-name {
             font-size: 22px;
             font-weight: 800;
-            color: var(--black);
+            color: var(--text-main);
             margin-bottom: 4px;
         }
 
         .profile-nick {
             font-size: 15px;
-            color: var(--gray);
+            color: var(--text-muted);
             margin-bottom: 12px;
         }
 
         .profile-bio {
             font-size: 14px;
-            color: var(--black);
+            color: var(--text-main);
             line-height: 1.5;
             margin-bottom: 16px;
             max-width: 90%;
@@ -156,17 +175,21 @@
             display: flex;
             gap: 15px;
             font-size: 13px;
-            color: var(--gray);
+            color: var(--text-muted);
             margin-bottom: 20px;
             flex-wrap: wrap;
             justify-content: center;
         }
 
-        .profile-meta span { display: flex; align-items: center; gap: 4px; }
+        .profile-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
 
         .btn-edit-profile {
-            background: var(--black);
-            color: var(--white);
+            background: var(--primary-blue);
+            color: white;
             padding: 10px 24px;
             border-radius: var(--radius-full);
             font-size: 14px;
@@ -178,14 +201,15 @@
             gap: 6px;
         }
 
-        .btn-edit-profile:hover { background: var(--dark-gray); }
+        .btn-edit-profile:hover {
+            background: #1557b0;
+        }
 
-        /* Menu List */
         .menu-section {
             background: var(--white);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-sm);
-            border: 1px solid var(--light-gray);
+            border: 1px solid var(--border-color);
             overflow: hidden;
         }
 
@@ -193,18 +217,23 @@
             display: flex;
             align-items: center;
             padding: 16px 20px;
-            border-bottom: 1px solid var(--light-gray);
+            border-bottom: 1px solid var(--border-color);
             text-decoration: none;
-            color: var(--black);
+            color: var(--text-main);
             transition: background 0.2s;
         }
 
-        .menu-item:last-child { border-bottom: none; }
-        .menu-item:hover { background: var(--off-white); }
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background: #f8fafc;
+        }
 
         .menu-item i {
             font-size: 22px;
-            color: var(--black);
+            color: var(--text-muted);
             margin-right: 15px;
             width: 24px;
             text-align: center;
@@ -217,11 +246,10 @@
         }
 
         .menu-item-arrow {
-            color: var(--gray);
+            color: var(--border-color);
             font-size: 18px;
         }
 
-        /* Logout */
         .logout-container {
             margin-top: 10px;
             margin-bottom: 40px;
@@ -233,12 +261,12 @@
         .btn-logout {
             width: 100%;
             min-height: 50px;
-            border: 1px solid var(--error-red);
+            border: 1px solid var(--red-alert);
             border-radius: var(--radius-md);
             font-size: 15px;
             font-weight: 700;
             cursor: pointer;
-            color: var(--error-red);
+            color: var(--red-alert);
             background: transparent;
             transition: all 0.2s;
             display: flex;
@@ -248,239 +276,252 @@
         }
 
         .btn-logout:hover {
-            background: var(--error-red);
-            color: var(--white);
+            background: var(--red-alert);
+            color: white;
         }
 
-        /* --- CROPPING MODAL (Black & White) --- */
         .crop-modal {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.9); /* Very dark overlay */
+            inset: 0;
+            background: rgba(0,0,0,0.85);
             z-index: 1000;
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 20px;
-            backdrop-filter: blur(4px);
         }
 
-        .crop-modal.active { display: flex; }
-
-        .crop-header {
-            color: var(--white);
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            text-align: center;
+        .crop-modal.active {
+            display: flex;
         }
 
-        /* This container enforces the circular shape */
         .crop-container {
-            width: 320px;
-            height: 320px;
-            background: var(--black);
-            border-radius: 50%; /* Forces circle */
-            overflow: hidden; /* Clips the image inside */
-            position: relative;
-            border: 4px solid var(--white);
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
-            margin-bottom: 30px;
+            width: 100%;
+            max-width: 400px;
+            height: min(400px, 55vh);
+            background: #000;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 20px;
         }
 
-        .crop-container img { 
-            display: block; 
-            max-width: 100%; 
-            /* Removes default cropper background */
-            background-color: var(--black);
+        .crop-container img {
+            display: block;
+            max-width: 100%;
         }
 
-        /* Overriding Cropper.js default styles to be B&W */
-        .cropper-view-box {
-            outline: 2px solid var(--white);
-            outline-color: var(--white);
-            border-radius: 50%; /* Circle mask inside cropper */
-        }
-
-        .cropper-face {
-            background-color: transparent; /* Removes default blue background */
-        }
-
-        .cropper-line {
-            background-color: var(--white);
-        }
-
-        .cropper-point {
-            background-color: var(--white);
-            width: 6px;
-            height: 6px;
-        }
-
-        .cropper-modal {
-            background-color: var(--black);
-            opacity: 0.6;
-        }
-
-        /* Buttons */
         .crop-actions {
             display: flex;
-            gap: 15px;
+            gap: 10px;
             width: 100%;
-            max-width: 320px;
+            max-width: 400px;
         }
 
         .crop-btn {
             flex: 1;
             padding: 14px;
-            border-radius: var(--radius-full);
+            border-radius: var(--radius-md);
             border: none;
             font-weight: 600;
             font-size: 14px;
             cursor: pointer;
-            transition: all 0.2s;
+            min-height: 48px;
         }
 
-        .crop-btn.cancel { 
-            background: transparent; 
-            color: var(--white); 
-            border: 1px solid var(--white); 
+        .crop-btn.cancel {
+            background: #333;
+            color: white;
         }
-        
-        .crop-btn.cancel:hover { background: var(--white); color: var(--black); }
 
-        .crop-btn.save { 
-            background: var(--white); 
-            color: var(--black); 
+        .crop-btn.save {
+            background: var(--primary-blue);
+            color: white;
         }
-        
-        .crop-btn.save:hover { background: var(--light-gray); }
-        
-        .crop-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Spinner */
+        .crop-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         .spinner {
-            width: 16px; height: 16px;
-            border: 2px solid rgba(0,0,0,0.3);
-            border-top-color: var(--black);
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
-            display: inline-block;
             vertical-align: middle;
-            margin-right: 6px;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 14px;
+            }
+
+            .profile-card {
+                padding: 22px 16px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-    <!-- HEADER -->
     <header>
-        <button class="back-btn" onclick="window.location.href='index.html'">
+        <button class="back-btn" id="backBtn" aria-label="Go back">
             <i class="ph ph-arrow-left"></i>
         </button>
         <div class="header-title">My Profile</div>
     </header>
 
-    <!-- MAIN CONTENT -->
     <main>
-        <!-- Profile Card -->
         <section class="profile-card">
+
             <div class="avatar-container">
                 <div class="avatar-img" id="profileAvatar">U</div>
+
                 <label for="fileInput" class="edit-avatar-btn" title="Change Picture">
                     <i class="ph ph-pencil-simple"></i>
                 </label>
-                <input type="file" id="fileInput" accept="image/*">
+
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
             </div>
-            
+
             <div class="profile-name" id="displayName">Loading...</div>
             <div class="profile-nick" id="displayNick">@loading</div>
-            
+
             <div class="profile-bio" id="displayBio"></div>
-            
+
             <div class="profile-meta">
-                <span id="displayLocation" style="display:none;"><i class="ph ph-map-pin"></i> <span></span></span>
-                <span id="displayProfession" style="display:none;"><i class="ph ph-briefcase"></i> <span></span></span>
+                <span id="displayLocation" style="display:none;">
+                    <i class="ph ph-map-pin"></i>
+                    <span></span>
+                </span>
+
+                <span id="displayProfession" style="display:none;">
+                    <i class="ph ph-briefcase"></i>
+                    <span></span>
+                </span>
             </div>
 
             <a href="edit-complete-profile.html" class="btn-edit-profile">
                 <i class="ph ph-pencil-simple"></i> Edit Profile
             </a>
+
+            <div class="upload-hint">Tap the pencil icon to change your profile picture.</div>
+
         </section>
 
-        <!-- Menu List -->
         <section class="menu-section">
+
             <a href="edit-complete-profile.html" class="menu-item">
                 <i class="ph ph-user-circle"></i>
                 <div class="menu-item-text">Complete Profile Details</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
             <a href="permissions.html" class="menu-item">
                 <i class="ph ph-shield-check"></i>
                 <div class="menu-item-text">App Permissions</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
             <a href="account-settings.html" class="menu-item">
                 <i class="ph ph-gear"></i>
                 <div class="menu-item-text">Account Settings</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
             <a href="privacy-settings.html" class="menu-item">
                 <i class="ph ph-lock-key"></i>
                 <div class="menu-item-text">Privacy Settings</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
             <a href="notification-settings.html" class="menu-item">
                 <i class="ph ph-bell"></i>
                 <div class="menu-item-text">Notification Settings</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
             <a href="get-verified.html" class="menu-item">
                 <i class="ph ph-seal-check"></i>
                 <div class="menu-item-text">Get Verified</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
             <a href="switch-account.html" class="menu-item">
                 <i class="ph ph-arrows-left-right"></i>
                 <div class="menu-item-text">Switch Account</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
             <a href="support.html" class="menu-item">
                 <i class="ph ph-lifebuoy"></i>
                 <div class="menu-item-text">NotifyUs Support</div>
                 <i class="ph ph-caret-right menu-item-arrow"></i>
             </a>
+
         </section>
     </main>
 
-    <!-- Logout Section -->
     <div class="logout-container">
         <button class="btn-logout" id="logoutBtn">
             <i class="ph ph-sign-out"></i> Log Out
         </button>
     </div>
 
-    <!-- CROPPING MODAL -->
+    <!-- IMAGE CROPPING MODAL -->
     <div class="crop-modal" id="cropModal">
-        <div class="crop-header">Adjust Profile Picture</div>
+
         <div class="crop-container">
             <img id="cropImage" src="" alt="Crop preview">
         </div>
+
         <div class="crop-actions">
-            <button class="crop-btn cancel" onclick="closeCropModal()">Cancel</button>
-            <button class="crop-btn save" id="saveCropBtn" onclick="uploadCroppedImage()">Save</button>
+            <button class="crop-btn cancel" id="cancelCropBtn">Cancel</button>
+            <button class="crop-btn save" id="saveCropBtn">Save Picture</button>
         </div>
+
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-        // Firebase Config
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signOut,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+
+        // -----------------------------------------
+        // FIREBASE CONFIGURATION
+        // -----------------------------------------
+
         const firebaseConfig = {
-            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+            apiKey: "AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",
             authDomain: "notify-us-we-chat.firebaseapp.com",
             databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
             projectId: "notify-us-we-chat",
@@ -490,191 +531,451 @@
             measurementId: "G-0PL9C5GG1W"
         };
 
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Cloudinary Config
-        const CLOUDINARY_CLOUD_NAME = "dp81zzxlh"; 
-        const CLOUDINARY_UPLOAD_PRESET = "unsigned"; 
 
-        // DOM Elements
-        const profileAvatar = document.getElementById('profileAvatar');
-        const displayName = document.getElementById('displayName');
-        const displayNick = document.getElementById('displayNick');
-        const displayBio = document.getElementById('displayBio');
-        const displayLocation = document.getElementById('displayLocation');
-        const displayProfession = document.getElementById('displayProfession');
-        
-        const fileInput = document.getElementById('fileInput');
-        const cropModal = document.getElementById('cropModal');
-        const cropImage = document.getElementById('cropImage');
-        const saveCropBtn = document.getElementById('saveCropBtn');
-        const logoutBtn = document.getElementById('logoutBtn');
+        // -----------------------------------------
+        // CLOUDINARY CONFIGURATION
+        // -----------------------------------------
+
+        const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+        const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+
+
+        // -----------------------------------------
+        // DOM ELEMENTS
+        // -----------------------------------------
+
+        const profileAvatar = document.getElementById("profileAvatar");
+        const displayName = document.getElementById("displayName");
+        const displayNick = document.getElementById("displayNick");
+        const displayBio = document.getElementById("displayBio");
+
+        const displayLocation = document.getElementById("displayLocation");
+        const displayProfession = document.getElementById("displayProfession");
+
+        const fileInput = document.getElementById("fileInput");
+        const cropModal = document.getElementById("cropModal");
+        const cropImage = document.getElementById("cropImage");
+
+        const saveCropBtn = document.getElementById("saveCropBtn");
+        const cancelCropBtn = document.getElementById("cancelCropBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const backBtn = document.getElementById("backBtn");
+
+
+        // -----------------------------------------
+        // APPLICATION STATE
+        // -----------------------------------------
 
         let currentUser = null;
         let currentUserData = {};
         let cropper = null;
+        let isUploading = false;
 
-        // Utility: Get Initials
+
+        // -----------------------------------------
+        // UTILITY FUNCTIONS
+        // -----------------------------------------
+
         function getInitials(name) {
-            return (name || "U").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+            return (name || "U")
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(word => word[0])
+                .join("")
+                .toUpperCase();
         }
 
-        // 1. Load User Data from Firestore
+
+        function showAvatar(url, fallbackName = "U") {
+
+            profileAvatar.replaceChildren();
+
+            if (url) {
+                const img = document.createElement("img");
+                img.src = url;
+                img.alt = "Profile picture";
+
+                img.onerror = () => {
+                    profileAvatar.textContent = getInitials(fallbackName);
+                };
+
+                profileAvatar.appendChild(img);
+
+            } else {
+                profileAvatar.textContent = getInitials(fallbackName);
+            }
+        }
+
+
+        function showError(message) {
+            alert(message);
+        }
+
+
+        // -----------------------------------------
+        // LOAD USER PROFILE
+        // -----------------------------------------
+
         onAuthStateChanged(auth, async (user) => {
+
             if (!user) {
-                window.location.replace('login.html');
+                window.location.replace("login.html");
                 return;
             }
+
             currentUser = user;
-            
+
+            fileInput.disabled = false;
+
             try {
-                const docRef = doc(db, "users", user.uid);
-                const docSnap = await getDoc(docRef);
-                
-                if (docSnap.exists()) {
-                    currentUserData = docSnap.data();
-                }
-                
-                // Populate UI
-                const name = currentUserData.fullName || user.displayName || "User Name";
-                const nick = currentUserData.nickname ? `@${currentUserData.nickname}` : (user.email ? `@${user.email.split('@')[0]}` : "@user");
+
+                const userRef = doc(db, "users", user.uid);
+                const userSnapshot = await getDoc(userRef);
+
+                currentUserData = userSnapshot.exists()
+                    ? userSnapshot.data()
+                    : {};
+
+                const name =
+                    currentUserData.fullName ||
+                    user.displayName ||
+                    "User Name";
+
+                const nickname =
+                    currentUserData.nickname
+                        ? `@${currentUserData.nickname}`
+                        : user.email
+                            ? `@${user.email.split("@")[0]}`
+                            : "@user";
+
                 const bio = currentUserData.bio || "No bio added yet.";
                 const location = currentUserData.location || "";
                 const profession = currentUserData.profession || "";
 
                 displayName.textContent = name;
-                displayNick.textContent = nick;
+                displayNick.textContent = nickname;
                 displayBio.textContent = bio;
 
                 if (location) {
                     displayLocation.style.display = "flex";
-                    displayLocation.querySelector('span').textContent = location;
-                }
-                if (profession) {
-                    displayProfession.style.display = "flex";
-                    displayProfession.querySelector('span').textContent = profession;
+                    displayLocation.querySelector("span").textContent = location;
                 }
 
-                // Handle Avatar
-                const avatarUrl = currentUserData.photoURL || user.photoURL;
-                if (avatarUrl) {
-                    profileAvatar.innerHTML = `<img src="${avatarUrl}" alt="Profile" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-                } else {
-                    profileAvatar.textContent = getInitials(name);
+                if (profession) {
+                    displayProfession.style.display = "flex";
+                    displayProfession.querySelector("span").textContent = profession;
                 }
-                
+
+                const avatarUrl =
+                    currentUserData.photoURL ||
+                    user.photoURL;
+
+                showAvatar(avatarUrl, name);
+
             } catch (error) {
-                console.error("Error loading profile:", error);
+
+                console.error("Profile loading error:", error);
+
+                displayName.textContent =
+                    user.displayName || "User";
+
+                showAvatar(user.photoURL, user.displayName || "User");
+
+                showError(
+                    "We couldn't load all your profile information. Please refresh the page."
+                );
             }
         });
 
-        // 2. Image Selection & Cropping
-        fileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
+
+        // -----------------------------------------
+        // SELECT IMAGE
+        // -----------------------------------------
+
+        fileInput.addEventListener("change", (event) => {
+
+            const file = event.target.files?.[0];
+
             if (!file) return;
 
+            if (!currentUser) {
+                showError("Please wait for your profile to finish loading.");
+                fileInput.value = "";
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                showError("Please select a valid image.");
+                fileInput.value = "";
+                return;
+            }
+
             if (file.size > 5 * 1024 * 1024) {
-                alert("Image must be less than 5MB.");
+                showError("Image must be less than 5MB.");
+                fileInput.value = "";
                 return;
             }
 
             const reader = new FileReader();
-            reader.onload = (event) => {
-                cropImage.src = event.target.result;
-                cropModal.classList.add('active');
 
-                // Initialize Cropper.js specifically for a circular profile picture
-                if (cropper) cropper.destroy();
-                cropper = new Cropper(cropImage, {
-                    aspectRatio: 1, // 1:1 Square
-                    viewMode: 1, // Restrict crop box to canvas
-                    dragMode: 'move',
-                    autoCropArea: 1,
-                    restore: false,
-                    guides: false,
-                    center: false,
-                    highlight: false,
-                    cropBoxMovable: false,
-                    cropBoxResizable: false,
-                    toggleDragModeOnDblclick: false,
-                });
+            reader.onload = (e) => {
+
+                cropImage.onload = () => {
+
+                    cropModal.classList.add("active");
+
+                    if (cropper) {
+                        cropper.destroy();
+                        cropper = null;
+                    }
+
+                    cropper = new Cropper(cropImage, {
+                        aspectRatio: 1,
+                        viewMode: 1,
+                        background: false,
+                        autoCropArea: 0.85,
+                        responsive: true,
+                        movable: true,
+                        zoomable: true,
+                        rotatable: false,
+                        scalable: false
+                    });
+                };
+
+                cropImage.src = e.target.result;
             };
+
+            reader.onerror = () => {
+                showError("Unable to read this image. Please try another one.");
+                fileInput.value = "";
+            };
+
             reader.readAsDataURL(file);
         });
 
-        // Expose to window for the inline HTML onclick
-        window.closeCropModal = function() {
-            cropModal.classList.remove('active');
+
+        // -----------------------------------------
+        // CLOSE CROPPING MODAL
+        // -----------------------------------------
+
+        function closeCropModal() {
+
+            cropModal.classList.remove("active");
+
             if (cropper) {
                 cropper.destroy();
                 cropper = null;
             }
-            fileInput.value = '';
+
+            cropImage.src = "";
+            fileInput.value = "";
         }
 
-        window.uploadCroppedImage = async function() {
-            if (!cropper) return;
+
+        cancelCropBtn.addEventListener("click", closeCropModal);
+
+
+        // -----------------------------------------
+        // UPLOAD CROPPED IMAGE
+        // -----------------------------------------
+
+        async function uploadCroppedImage() {
+
+            if (!cropper || !currentUser || isUploading) {
+                return;
+            }
+
+            isUploading = true;
 
             saveCropBtn.disabled = true;
-            saveCropBtn.innerHTML = '<div class="spinner" style="border-color:rgba(0,0,0,0.2); border-top-color:#000;"></div> Uploading...';
+            cancelCropBtn.disabled = true;
 
-            // Get cropped canvas (400x400 for high quality)
-            const canvas = cropper.getCroppedCanvas({
-                width: 400,
-                height: 400,
-            });
+            saveCropBtn.innerHTML =
+                '<span class="spinner"></span> Uploading...';
 
-            canvas.toBlob(async (blob) => {
+            try {
+
+                // Create cropped image
+                const canvas = cropper.getCroppedCanvas({
+                    width: 400,
+                    height: 400,
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: "high"
+                });
+
+                if (!canvas) {
+                    throw new Error("Could not process the selected image.");
+                }
+
+
+                // Convert canvas to JPEG
+                const blob = await new Promise((resolve, reject) => {
+
+                    canvas.toBlob((result) => {
+
+                        if (result) {
+                            resolve(result);
+                        } else {
+                            reject(new Error("Image conversion failed."));
+                        }
+
+                    }, "image/jpeg", 0.9);
+                });
+
+
+                // Prepare Cloudinary upload
                 const formData = new FormData();
-                formData.append('file', blob);
-                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+                formData.append("file", blob, "profile-picture.jpg");
+                formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+
+                // Upload to Cloudinary
+                const cloudinaryResponse = await fetch(
+                    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+
+                const cloudinaryData = await cloudinaryResponse.json();
+
+
+                if (!cloudinaryResponse.ok) {
+
+                    throw new Error(
+                        cloudinaryData.error?.message ||
+                        `Cloudinary upload failed (${cloudinaryResponse.status}).`
+                    );
+                }
+
+
+                const newPhotoURL = cloudinaryData.secure_url;
+
+                if (!newPhotoURL) {
+                    throw new Error("Cloudinary did not return an image URL.");
+                }
+
+
+                // -----------------------------------------
+                // SAVE PHOTO URL TO FIRESTORE
+                // -----------------------------------------
+
+                const userRef = doc(db, "users", currentUser.uid);
+
+                await setDoc(
+                    userRef,
+                    {
+                        photoURL: newPhotoURL,
+                        photoUpdatedAt: new Date()
+                    },
+                    { merge: true }
+                );
+
+
+                // -----------------------------------------
+                // UPDATE FIREBASE AUTH PROFILE
+                // -----------------------------------------
 
                 try {
-                    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-                        method: 'POST',
-                        body: formData
-                    });
-                    
-                    const data = await response.json();
-                    
-                    if (data.secure_url) {
-                        const newPhotoURL = data.secure_url;
-                        
-                        // Update Firestore
-                        await updateDoc(doc(db, "users", currentUser.uid), { photoURL: newPhotoURL });
-                        currentUserData.photoURL = newPhotoURL;
 
-                        // Update UI
-                        profileAvatar.innerHTML = `<img src="${newPhotoURL}" alt="Profile" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-                        
-                        closeCropModal();
-                    } else {
-                        throw new Error("Upload failed");
-                    }
-                } catch (error) {
-                    console.error("Cloudinary Upload Error:", error);
-                    alert("Failed to upload image. Please try again.");
-                } finally {
-                    saveCropBtn.disabled = false;
-                    saveCropBtn.textContent = 'Save';
+                    await updateProfile(currentUser, {
+                        photoURL: newPhotoURL
+                    });
+
+                } catch (authError) {
+
+                    // Firestore is already updated.
+                    // Report this separately without losing the saved photo.
+                    console.warn(
+                        "Auth photo update failed:",
+                        authError
+                    );
                 }
-            }, 'image/jpeg', 0.9);
+
+
+                // Update local profile data
+                currentUserData.photoURL = newPhotoURL;
+
+
+                // Update displayed profile picture
+                showAvatar(
+                    newPhotoURL,
+                    currentUserData.fullName || currentUser.displayName || "User"
+                );
+
+
+                closeCropModal();
+
+                alert("Your profile picture has been updated successfully!");
+
+
+            } catch (error) {
+
+                console.error("Profile picture upload error:", error);
+
+                showError(
+                    "Failed to save your profile picture:\n\n" +
+                    error.message
+                );
+
+            } finally {
+
+                isUploading = false;
+
+                saveCropBtn.disabled = false;
+                cancelCropBtn.disabled = false;
+
+                saveCropBtn.textContent = "Save Picture";
+            }
         }
 
-        // 3. Logout
-        logoutBtn.addEventListener('click', async () => {
-            if(confirm("Are you sure you want to log out?")) {
-                try {
-                    await signOut(auth);
-                    window.location.replace('login.html');
-                } catch (error) {
-                    console.error("Logout error:", error);
-                    alert("Failed to log out.");
-                }
+
+        saveCropBtn.addEventListener("click", uploadCroppedImage);
+
+
+        // -----------------------------------------
+        // LOG OUT
+        // -----------------------------------------
+
+        logoutBtn.addEventListener("click", async () => {
+
+            if (!confirm("Are you sure you want to log out?")) {
+                return;
+            }
+
+            try {
+
+                await signOut(auth);
+
+                window.location.replace("login.html");
+
+            } catch (error) {
+
+                console.error("Logout error:", error);
+
+                showError("Failed to log out. Please try again.");
             }
         });
+
+
+        // -----------------------------------------
+        // BACK BUTTON
+        // -----------------------------------------
+
+        backBtn.addEventListener("click", () => {
+            window.location.href = "index.html";
+        });
+
     </script>
+
 </body>
 </html>
