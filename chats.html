@@ -1,108 +1,418 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chats | All-in-one.app</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
 <style>
-:root {
-  --blue:#1a73e8;--black:#111827;--gray:#6b7280;--line:#e5e7eb;
-  --bg:#f7f8fa;--white:#fff;--green:#16a34a;--red:#dc2626;
+:root{
+  --blue:#1a73e8;
+  --black:#111827;
+  --gray:#6b7280;
+  --line:#e5e7eb;
+  --bg:#f7f8fa;
+  --white:#fff;
+  --green:#16a34a;
+  --red:#dc2626;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Inter,sans-serif;background:var(--bg);color:var(--black);min-height:100vh;padding-bottom:75px}
+body{
+  font-family:Inter,sans-serif;
+  background:var(--bg);
+  color:var(--black);
+  min-height:100vh;
+  padding-bottom:75px;
+}
 button,input{font:inherit}
 button{cursor:pointer;border:0}
-header{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.search-area{padding:12px 16px;position:relative}
-.search-wrap{height:46px;background:#f1f3f5;border:1px solid var(--line);border-radius:30px;display:flex;align-items:center;padding:0 14px;gap:10px}
+header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:#ffffffed;
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.search-area{padding:12px 16px}
+.search-wrap{
+  height:46px;
+  background:#f1f3f5;
+  border:1px solid var(--line);
+  border-radius:30px;
+  display:flex;
+  align-items:center;
+  padding:0 14px;
+  gap:10px;
+}
 .search-wrap i{font-size:20px;color:var(--gray)}
-.search-wrap input{border:0;outline:0;background:transparent;width:100%;font-size:14px;color:var(--black)}
+.search-wrap input{
+  border:0;
+  outline:0;
+  background:transparent;
+  width:100%;
+  font-size:14px;
+  color:var(--black);
+}
 .tabs{display:flex;padding:0 16px 12px;gap:8px}
-.tab{flex:1;padding:10px;border-radius:10px;background:transparent;color:var(--gray);font-weight:700;font-size:13px}
+.tab{
+  flex:1;
+  padding:10px;
+  border-radius:10px;
+  background:transparent;
+  color:var(--gray);
+  font-weight:700;
+  font-size:13px;
+}
 .tab.active{background:#eef4ff;color:var(--blue)}
-.community-bar{height:58px;background:white;border-bottom:1px solid var(--line);display:none;align-items:center;justify-content:space-between;padding:0 16px}
+.community-bar{
+  height:58px;
+  background:white;
+  border-bottom:1px solid var(--line);
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 16px;
+}
 .community-bar.show{display:flex}
-.community-info{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
-.logo{width:34px;height:34px;border-radius:9px;background:#eef2f7;display:grid;place-items:center;overflow:hidden;font-weight:800;flex-shrink:0}
+.community-info{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  cursor:pointer;
+}
+.logo{
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  background:#eef2f7;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  font-weight:800;
+  flex-shrink:0;
+}
 .logo img,.avatar img{width:100%;height:100%;object-fit:cover}
-.community-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.community-name{
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
 .bar-actions{display:flex;align-items:center;gap:7px}
-.switch-btn,.dots-btn{background:#f3f4f6;border:1px solid var(--line);border-radius:22px;padding:8px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
-.dots-btn{width:36px;height:36px;justify-content:center;padding:0;font-size:20px}
+.switch-btn,.dots-btn{
+  background:#f3f4f6;
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:8px 12px;
+  font-size:12px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.dots-btn{
+  width:36px;
+  height:36px;
+  justify-content:center;
+  padding:0;
+  font-size:20px;
+}
 .menu-wrap{position:relative}
-.menu{position:absolute;right:0;top:44px;background:white;border:1px solid var(--line);box-shadow:0 8px 25px #0002;border-radius:12px;width:190px;padding:6px;display:none;z-index:40}
+.menu{
+  position:absolute;
+  right:0;
+  top:44px;
+  background:white;
+  border:1px solid var(--line);
+  box-shadow:0 8px 25px #0002;
+  border-radius:12px;
+  width:190px;
+  padding:6px;
+  display:none;
+  z-index:40;
+}
 .menu.show{display:block}
-.menu button{width:100%;text-align:left;padding:12px;border-radius:8px;background:white;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px}
+.menu button{
+  width:100%;
+  text-align:left;
+  padding:12px;
+  border-radius:8px;
+  background:white;
+  font-size:13px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
 .menu button:hover{background:#f3f4f6}
 main{max-width:650px;margin:auto;padding:16px}
-.section-heading{font-size:12px;color:var(--gray);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:8px 4px 10px}
+.section-heading{
+  font-size:12px;
+  color:var(--gray);
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  margin:8px 4px 10px;
+}
 .chat-list{display:flex;flex-direction:column;gap:8px}
-.chat-item{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:13px;padding:12px;cursor:pointer}
+.chat-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:12px;
+  cursor:pointer;
+}
 .chat-item:hover{border-color:#b7cdf7;background:#fbfdff}
-.avatar{width:48px;height:48px;border-radius:50%;background:#e8eef8;display:grid;place-items:center;overflow:hidden;flex-shrink:0;font-weight:800;color:#334155}
+.avatar{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:#e8eef8;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  flex-shrink:0;
+  font-weight:800;
+  color:#334155;
+}
 .avatar.group{border-radius:12px}
 .chat-details{min-width:0;flex:1}
-.chat-title-row{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.chat-name{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-title-row{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+}
+.chat-name{
+  font-size:14px;
+  font-weight:700;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
 .chat-time{font-size:10px;color:var(--gray);white-space:nowrap}
-.chat-preview{font-size:12px;color:var(--gray);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.empty{background:white;border:1px dashed #d1d5db;border-radius:14px;text-align:center;padding:35px 18px;color:var(--gray);font-size:13px;line-height:1.7}
+.chat-preview{
+  font-size:12px;
+  color:var(--gray);
+  margin-top:5px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.empty{
+  background:white;
+  border:1px dashed #d1d5db;
+  border-radius:14px;
+  text-align:center;
+  padding:35px 18px;
+  color:var(--gray);
+  font-size:13px;
+  line-height:1.7;
+}
 .empty i{font-size:35px;display:block;margin-bottom:8px;color:#9ca3af}
-.search-results{display:none;margin:0 16px 12px;background:white;border:1px solid var(--line);border-radius:14px;max-height:65vh;overflow:auto;box-shadow:0 8px 22px #0000000d}
+.search-results{
+  display:none;
+  margin:0 16px 12px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  max-height:65vh;
+  overflow:auto;
+  box-shadow:0 8px 22px #0000000d;
+}
 .search-results.show{display:block}
-.result-heading{font-size:11px;font-weight:800;color:var(--gray);padding:13px 13px 7px;text-transform:uppercase;letter-spacing:.5px}
-.result-row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-top:1px solid #f1f2f4;cursor:pointer}
+.result-heading{
+  font-size:11px;
+  font-weight:800;
+  color:var(--gray);
+  padding:13px 13px 7px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+.result-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 13px;
+  border-top:1px solid #f1f2f4;
+  cursor:pointer;
+}
 .result-row:hover{background:#f8fafc}
 .result-row .avatar{width:38px;height:38px;font-size:12px}
 .result-info{flex:1;min-width:0}
 .result-name{font-size:13px;font-weight:700}
-.result-sub{font-size:11px;color:var(--gray);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.result-action{font-size:11px;color:var(--blue);font-weight:800;white-space:nowrap}
-.modal{position:fixed;inset:0;background:#0008;z-index:100;display:none;align-items:flex-end;justify-content:center}
+.result-sub{
+  font-size:11px;
+  color:var(--gray);
+  margin-top:3px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.result-action{
+  font-size:11px;
+  color:var(--blue);
+  font-weight:800;
+  white-space:nowrap;
+}
+.modal{
+  position:fixed;
+  inset:0;
+  background:#0008;
+  z-index:100;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+}
 .modal.show{display:flex}
-.sheet{background:white;width:100%;max-width:620px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.sheet{
+  background:white;
+  width:100%;
+  max-width:620px;
+  max-height:90vh;
+  overflow:auto;
+  border-radius:20px 20px 0 0;
+  padding:20px;
+}
+.sheet-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
 .sheet-head h2{font-size:18px;font-weight:800}
-.close{width:34px;height:34px;border-radius:50%;background:#f1f2f4;font-size:19px}
+.close{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:#f1f2f4;
+  font-size:19px;
+}
 .field{margin-bottom:15px}
-.field label{display:block;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:7px}
-.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;outline:none;font-size:14px}
+.field label{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:var(--gray);
+  margin-bottom:7px;
+}
+.field input{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  outline:none;
+  font-size:14px;
+}
 .field input:focus{border-color:var(--blue)}
-.member-list{border:1px solid var(--line);border-radius:11px;max-height:330px;overflow:auto}
-.member{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f1f2f4;cursor:pointer}
+.member-list{
+  border:1px solid var(--line);
+  border-radius:11px;
+  max-height:330px;
+  overflow:auto;
+}
+.member{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-bottom:1px solid #f1f2f4;
+  cursor:pointer;
+}
 .member:last-child{border-bottom:0}
 .member input{width:17px;height:17px;accent-color:var(--blue)}
 .member .avatar{width:35px;height:35px;font-size:11px}
 .member-name{font-size:13px;font-weight:600}
 .member-email{font-size:11px;color:var(--gray);margin-top:3px}
-.primary{width:100%;padding:14px;background:var(--blue);color:white;border-radius:11px;font-weight:800;font-size:14px}
+.primary{
+  width:100%;
+  padding:14px;
+  background:var(--blue);
+  color:white;
+  border-radius:11px;
+  font-weight:800;
+  font-size:14px;
+}
 .primary:disabled{opacity:.55;cursor:not-allowed}
-.muted{font-size:12px;color:var(--gray);text-align:center;padding:18px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#ffffffed;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:30}
-.nav-item{color:var(--gray);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:21px;flex:1}
+.muted{
+  font-size:12px;
+  color:var(--gray);
+  text-align:center;
+  padding:18px;
+}
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:65px;
+  background:#ffffffed;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:30;
+}
+.nav-item{
+  color:var(--gray);
+  text-decoration:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  font-size:21px;
+  flex:1;
+}
 .nav-item span{font-size:10px;font-weight:700}
 .nav-item.active{color:var(--blue)}
-.spinner{display:inline-block;width:16px;height:16px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+.spinner{
+  display:inline-block;
+  width:16px;
+  height:16px;
+  border:2px solid #ffffff66;
+  border-top-color:white;
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  vertical-align:middle;
+}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(min-width:700px){main{padding-top:22px}.modal{align-items:center}.sheet{border-radius:18px}}
+@media(min-width:700px){
+  main{padding-top:22px}
+  .modal{align-items:center}
+  .sheet{border-radius:18px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
   <div class="search-area">
     <div class="search-wrap">
       <i class="ph ph-magnifying-glass"></i>
-      <input id="globalSearch" type="search" autocomplete="off"
+      <input
+        id="globalSearch"
+        type="search"
+        autocomplete="off"
         placeholder="Search people or communities..."
-        onfocus="showSearchResults()" oninput="handleSearch()">
+        onfocus="showSearchResults()"
+        oninput="handleSearch()">
     </div>
   </div>
+
   <div class="search-results" id="searchResults"></div>
+
   <div class="tabs">
     <button class="tab active" id="tabInbox" onclick="switchTab('inbox')">Inbox</button>
     <button class="tab" id="tabCommunity" onclick="switchTab('community')">Community</button>
@@ -114,16 +424,21 @@ main{max-width:650px;margin:auto;padding:16px}
     <div class="logo" id="activeCommLogo">C</div>
     <div class="community-name" id="activeCommName">Loading community...</div>
   </div>
+
   <div class="bar-actions">
     <button class="switch-btn" onclick="openSwitchModal()">
       <i class="ph ph-arrows-left-right"></i> Switch
     </button>
+
     <div class="menu-wrap">
-      <button class="dots-btn" id="dotsButton" onclick="toggleMenu(event)" aria-label="More options">
+      <button class="dots-btn" onclick="toggleMenu(event)" aria-label="More options">
         <i class="ph ph-dots-three-vertical"></i>
       </button>
+
       <div class="menu" id="moreMenu">
-        <button onclick="openAddGroupModal()"><i class="ph ph-users-three"></i> Add new group</button>
+        <button onclick="openAddGroupModal()">
+          <i class="ph ph-users-three"></i> Add new group
+        </button>
       </div>
     </div>
   </div>
@@ -132,22 +447,35 @@ main{max-width:650px;margin:auto;padding:16px}
 <main>
   <div id="pageHeading" class="section-heading">Recent conversations</div>
   <div class="chat-list" id="chatListContainer">
-    <div class="muted">Loading your chats...</div>
+    <div class="muted">Restoring your saved session...</div>
   </div>
 </main>
 
 <nav class="bottom-nav">
-  <a href="index.html" class="nav-item"><i class="ph ph-house"></i><span>Notices</span></a>
-  <a href="chats.html" class="nav-item active"><i class="ph ph-chat-circle"></i><span>Chats</span></a>
-  <a href="create.html" class="nav-item"><i class="ph ph-plus-circle"></i><span>Create</span></a>
-  <a href="posts.html" class="nav-item"><i class="ph ph-file-text"></i><span>Posts</span></a>
-  <a href="profile.html" class="nav-item"><i class="ph ph-user"></i><span>Profile</span></a>
+  <a href="index.html" class="nav-item">
+    <i class="ph ph-house"></i><span>Notices</span>
+  </a>
+  <a href="chats.html" class="nav-item active">
+    <i class="ph ph-chat-circle"></i><span>Chats</span>
+  </a>
+  <a href="create.html" class="nav-item">
+    <i class="ph ph-plus-circle"></i><span>Create</span>
+  </a>
+  <a href="posts.html" class="nav-item">
+    <i class="ph ph-file-text"></i><span>Posts</span>
+  </a>
+  <a href="profile.html" class="nav-item">
+    <i class="ph ph-user"></i><span>Profile</span>
+  </a>
 </nav>
 
 <!-- Switch community -->
 <div class="modal" id="switchModal" onclick="closeModal('switchModal')">
   <div class="sheet" onclick="event.stopPropagation()">
-    <div class="sheet-head"><h2>Switch community</h2><button class="close" onclick="closeModal('switchModal')">×</button></div>
+    <div class="sheet-head">
+      <h2>Switch community</h2>
+      <button class="close" onclick="closeModal('switchModal')">×</button>
+    </div>
     <div id="switchList"></div>
   </div>
 </div>
@@ -155,32 +483,45 @@ main{max-width:650px;margin:auto;padding:16px}
 <!-- Create group -->
 <div class="modal" id="groupModal" onclick="closeModal('groupModal')">
   <div class="sheet" onclick="event.stopPropagation()">
-    <div class="sheet-head"><h2>Add new group</h2><button class="close" onclick="closeModal('groupModal')">×</button></div>
+    <div class="sheet-head">
+      <h2>Add new group</h2>
+      <button class="close" onclick="closeModal('groupModal')">×</button>
+    </div>
+
     <div class="field">
       <label>Group name</label>
       <input id="groupName" maxlength="70" placeholder="Enter group name">
     </div>
+
     <div class="field">
       <label>Search community members</label>
       <input id="memberSearch" placeholder="Search members..." oninput="filterGroupMembers()">
     </div>
+
     <div class="field">
       <label>Select members</label>
-      <div class="member-list" id="groupMembersList"><div class="muted">Loading community members...</div></div>
+      <div class="member-list" id="groupMembersList">
+        <div class="muted">Loading community members...</div>
+      </div>
     </div>
-    <button class="primary" id="createGroupButton" onclick="createGroup()">Create group</button>
+
+    <button class="primary" id="createGroupButton" onclick="createGroup()">
+      Create group
+    </button>
   </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
-/* -------------------------------------------------------
-   FIREBASE
-------------------------------------------------------- */
+/* =========================================================
+   FIREBASE CONFIGURATION
+========================================================= */
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",
+  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
   authDomain: "notify-us-we-chat.firebaseapp.com",
   databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
   projectId: "notify-us-we-chat",
@@ -190,193 +531,404 @@ const firebaseConfig = {
   measurementId: "G-0PL9C5GG1W"
 };
 
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
 const auth = firebase.auth();
 const db = firebase.firestore();
 const FV = firebase.firestore.FieldValue;
 
+/* =========================================================
+   GENERAL HELPERS
+========================================================= */
+
 const $ = id => document.getElementById(id);
+
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
 }[c]));
-const initials = name => String(name || "?").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
-const photo = (url,name,group=false) => url
-  ? `<div class="avatar ${group?'group':''}"><img src="${esc(url)}" alt=""></div>`
-  : `<div class="avatar ${group?'group':''}">${esc(initials(name))}</div>`;
+
+const initials = name =>
+  String(name || "?")
+    .trim()
+    .split(/\s+/)
+    .slice(0,2)
+    .map(x => x[0] || "")
+    .join("")
+    .toUpperCase();
+
+const photo = (url,name,group=false) => {
+  if (url) {
+    return `
+      <div class="avatar ${group ? "group" : ""}">
+        <img src="${esc(url)}" alt="">
+      </div>`;
+  }
+
+  return `
+    <div class="avatar ${group ? "group" : ""}">
+      ${esc(initials(name))}
+    </div>`;
+};
+
 const timeText = value => {
   if (!value) return "";
+
   const d = value.toDate ? value.toDate() : new Date(value);
+
   if (isNaN(d.getTime())) return "";
+
   return d.toDateString() === new Date().toDateString()
     ? d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
     : d.toLocaleDateString([], {month:"short",day:"numeric"});
 };
 
-/* -------------------------------------------------------
-   STATE
-------------------------------------------------------- */
+/* =========================================================
+   APPLICATION STATE
+========================================================= */
+
 let currentUser = null;
 let userProfile = {};
+
 let activeCommunity = null;
 let userCommunities = [];
 let communityMembers = [];
 let allCommunities = [];
+
 let inboxChats = [];
 let communityGroups = [];
+
 let activeTab = "inbox";
+
 let unsubInbox = null;
 let unsubGroups = null;
+
 let searchTimer = null;
 let searchRequest = 0;
-let memberSearchTerm = "";
 
-/* -------------------------------------------------------
-   AUTH AND STARTUP
-------------------------------------------------------- */
-auth.onAuthStateChanged(async user => {
-  if (!user) {
-    location.replace("login.html");
-    return;
-  }
-  currentUser = user;
+let selectedGroupMembers = new Set();
+
+/* =========================================================
+   AUTHENTICATION
+
+   Firebase LOCAL persistence keeps the signed-in session
+   in the browser.
+
+   This page does NOT redirect to login.html.
+
+   It waits for Firebase to restore the saved session.
+========================================================= */
+
+async function initialiseAuthentication() {
+  $("chatListContainer").innerHTML =
+    `<div class="muted">Restoring your saved login session...</div>`;
 
   try {
-    const profileSnap = await db.collection("users").doc(user.uid).get();
-    userProfile = profileSnap.exists ? profileSnap.data() : {};
-    await loadUserCommunities();
-    await loadAllCommunities();
-    if (activeCommunity) {
-      await loadCommunityMembers();
-    }
-    switchTab("inbox");
-  } catch (error) {
-    console.error("Chats startup error:", error);
-    showError("Could not load your chat information.", error);
-  }
-});
+    // Preserve the locally persisted Firebase login session.
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-/* -------------------------------------------------------
+    auth.onAuthStateChanged(async user => {
+
+      if (!user) {
+        currentUser = null;
+
+        $("chatListContainer").innerHTML = `
+          <div class="empty">
+            <i class="ph ph-user-circle"></i>
+            No saved login session was found in this browser.
+            <br>
+            This page has not redirected you anywhere.
+            <br>
+            Sign in through the main application, then return here.
+          </div>`;
+        return;
+      }
+
+      currentUser = user;
+
+      try {
+        await startApplication();
+      } catch (error) {
+        console.error("Chats startup error:", error);
+        showError("Could not load your chat information.", error);
+      }
+    });
+
+  } catch (error) {
+    console.error("Authentication initialisation error:", error);
+
+    $("chatListContainer").innerHTML = `
+      <div class="empty">
+        <i class="ph ph-warning-circle"></i>
+        Could not restore your saved login session.
+        <br>
+        ${esc(error.message)}
+      </div>`;
+  }
+}
+
+/* =========================================================
+   APPLICATION STARTUP
+========================================================= */
+
+async function startApplication() {
+  $("chatListContainer").innerHTML =
+    `<div class="muted">Loading your chats...</div>`;
+
+  const profileSnap = await db
+    .collection("users")
+    .doc(currentUser.uid)
+    .get();
+
+  userProfile = profileSnap.exists ? profileSnap.data() : {};
+
+  await loadUserCommunities();
+  await loadAllCommunities();
+
+  if (activeCommunity) {
+    await loadCommunityMembers();
+  }
+
+  switchTab("inbox");
+}
+
+/* =========================================================
    ORGANISATION RESOLUTION
-   Supports document ID and the legacy organisation id field.
-------------------------------------------------------- */
+
+   Supports organisation document IDs and legacy internal IDs.
+========================================================= */
+
 async function resolveOrganisation(id) {
   if (!id) return null;
-  const direct = await db.collection("organisations").doc(id).get();
-  if (direct.exists) return {docId:direct.id,data:direct.data()};
 
-  const byInternalId = await db.collection("organisations")
-    .where("id","==",id).limit(1).get();
+  const direct = await db
+    .collection("organisations")
+    .doc(id)
+    .get();
+
+  if (direct.exists) {
+    return {
+      docId:direct.id,
+      data:direct.data()
+    };
+  }
+
+  const byInternalId = await db
+    .collection("organisations")
+    .where("id","==",id)
+    .limit(1)
+    .get();
 
   if (!byInternalId.empty) {
     const doc = byInternalId.docs[0];
-    return {docId:doc.id,data:doc.data()};
+
+    return {
+      docId:doc.id,
+      data:doc.data()
+    };
   }
+
   return null;
 }
 
-async function loadUserCommunities() {
-  const snap = await db.collection("memberships")
-    .where("userId","==",currentUser.uid).get();
+/* =========================================================
+   LOAD USER COMMUNITIES
+========================================================= */
 
-  const ids = [...new Set(snap.docs.map(d=>d.data().organisationId).filter(Boolean))];
-  const resolved = await Promise.all(ids.map(resolveOrganisation));
+async function loadUserCommunities() {
+  const snap = await db
+    .collection("memberships")
+    .where("userId","==",currentUser.uid)
+    .get();
+
+  const ids = [
+    ...new Set(
+      snap.docs
+        .map(doc => doc.data().organisationId)
+        .filter(Boolean)
+    )
+  ];
+
+  const resolved = await Promise.all(
+    ids.map(resolveOrganisation)
+  );
+
   userCommunities = resolved.filter(Boolean);
 
   const activeId = userProfile.activeCommunityId;
+
   activeCommunity = userCommunities.find(c =>
     c.docId === activeId || c.data.id === activeId
   ) || userCommunities[0] || null;
 
-  if (activeCommunity && userProfile.activeCommunityId !== activeCommunity.docId) {
-    await db.collection("users").doc(currentUser.uid).update({
-      activeCommunityId:activeCommunity.docId
-    });
+  if (
+    activeCommunity &&
+    userProfile.activeCommunityId !== activeCommunity.docId
+  ) {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .update({
+        activeCommunityId:activeCommunity.docId
+      });
+
     userProfile.activeCommunityId = activeCommunity.docId;
   }
 
   updateCommunityBar();
 }
 
+/* =========================================================
+   LOAD ALL REAL COMMUNITIES
+========================================================= */
+
 async function loadAllCommunities() {
-  // Load real organisation documents only. No synthetic communities are created.
-  const snap = await db.collection("organisations").limit(300).get();
-  allCommunities = snap.docs.map(doc=>({
-    docId:doc.id,
-    data:doc.data()
-  })).filter(c=>c.data && c.data.name);
+  const snap = await db
+    .collection("organisations")
+    .limit(300)
+    .get();
+
+  allCommunities = snap.docs
+    .map(doc => ({
+      docId:doc.id,
+      data:doc.data()
+    }))
+    .filter(c => c.data && c.data.name);
 }
+
+/* =========================================================
+   UPDATE ACTIVE COMMUNITY BAR
+========================================================= */
 
 function updateCommunityBar() {
   const bar = $("communityBar");
+
   if (!activeCommunity) {
     bar.classList.remove("show");
     $("activeCommName").textContent = "No community joined";
     $("activeCommLogo").textContent = "C";
     return;
   }
+
   bar.classList.add("show");
-  $("activeCommName").textContent = activeCommunity.data.name || "Community";
-  $("activeCommLogo").innerHTML = activeCommunity.data.logoUrl
-    ? `<img src="${esc(activeCommunity.data.logoUrl)}" alt="">`
-    : esc(initials(activeCommunity.data.name));
+
+  $("activeCommName").textContent =
+    activeCommunity.data.name || "Community";
+
+  $("activeCommLogo").innerHTML =
+    activeCommunity.data.logoUrl
+      ? `<img src="${esc(activeCommunity.data.logoUrl)}" alt="">`
+      : esc(initials(activeCommunity.data.name));
 }
 
-/* -------------------------------------------------------
-   COMMUNITY MEMBERS
-------------------------------------------------------- */
+/* =========================================================
+   LOAD COMMUNITY MEMBERS
+========================================================= */
+
 async function loadCommunityMembers() {
   communityMembers = [];
+
   if (!activeCommunity) return;
 
-  const ids = [...new Set([activeCommunity.docId,activeCommunity.data.id].filter(Boolean))];
+  const ids = [
+    ...new Set([
+      activeCommunity.docId,
+      activeCommunity.data.id
+    ].filter(Boolean))
+  ];
+
   let membershipDocs = [];
 
-  // Query both possible organisation identifiers for legacy compatibility.
   for (const id of ids) {
-    const snap = await db.collection("memberships")
-      .where("organisationId","==",id).get();
+    const snap = await db
+      .collection("memberships")
+      .where("organisationId","==",id)
+      .get();
+
     membershipDocs.push(...snap.docs);
   }
 
   const unique = new Map();
+
   membershipDocs.forEach(doc => {
     const data = doc.data();
-    if (data.userId) unique.set(data.userId,data);
+
+    if (data.userId) {
+      unique.set(data.userId,data);
+    }
   });
 
   const userIds = [...unique.keys()];
-  const profiles = await Promise.all(userIds.map(async uid => {
-    try {
-      const snap = await db.collection("users").doc(uid).get();
-      if (!snap.exists) return null;
-      return {uid,...snap.data()};
-    } catch (error) {
-      console.warn("Could not load community member",uid,error);
-      return null;
-    }
-  }));
 
-  communityMembers = profiles.filter(Boolean)
-    .filter(person=>person.uid !== currentUser.uid)
-    .sort((a,b)=>(a.fullName||"").localeCompare(b.fullName||""));
+  const profiles = await Promise.all(
+    userIds.map(async uid => {
+      try {
+        const snap = await db
+          .collection("users")
+          .doc(uid)
+          .get();
+
+        if (!snap.exists) return null;
+
+        return {
+          uid,
+          ...snap.data()
+        };
+
+      } catch (error) {
+        console.warn(
+          "Could not load community member:",
+          uid,
+          error
+        );
+
+        return null;
+      }
+    })
+  );
+
+  communityMembers = profiles
+    .filter(Boolean)
+    .filter(person => person.uid !== currentUser.uid)
+    .sort((a,b) =>
+      (a.fullName || a.nickname || "")
+        .localeCompare(b.fullName || b.nickname || "")
+    );
 }
 
-/* -------------------------------------------------------
+/* =========================================================
    TAB SWITCHING
-------------------------------------------------------- */
+========================================================= */
+
 window.switchTab = function(tab) {
   activeTab = tab;
+
   closeSearchResults();
   $("globalSearch").value = "";
 
-  if (unsubInbox) {unsubInbox();unsubInbox=null;}
-  if (unsubGroups) {unsubGroups();unsubGroups=null;}
+  if (unsubInbox) {
+    unsubInbox();
+    unsubInbox = null;
+  }
 
-  $("tabInbox").classList.toggle("active",tab==="inbox");
-  $("tabCommunity").classList.toggle("active",tab==="community");
-  $("communityBar").classList.toggle("show",tab==="community" && !!activeCommunity);
+  if (unsubGroups) {
+    unsubGroups();
+    unsubGroups = null;
+  }
 
-  if (tab==="inbox") {
+  $("tabInbox").classList.toggle("active",tab === "inbox");
+  $("tabCommunity").classList.toggle("active",tab === "community");
+
+  $("communityBar").classList.toggle(
+    "show",
+    tab === "community" && !!activeCommunity
+  );
+
+  if (tab === "inbox") {
     $("pageHeading").textContent = "Recent conversations";
     loadInbox();
   } else {
@@ -385,30 +937,46 @@ window.switchTab = function(tab) {
   }
 };
 
-/* -------------------------------------------------------
+/* =========================================================
    INBOX: DIRECT CONVERSATIONS
-------------------------------------------------------- */
+========================================================= */
+
 function loadInbox() {
   const container = $("chatListContainer");
-  container.innerHTML = `<div class="muted">Loading conversations...</div>`;
 
-  unsubInbox = db.collection("conversations")
+  container.innerHTML =
+    `<div class="muted">Loading conversations...</div>`;
+
+  unsubInbox = db
+    .collection("conversations")
     .where("participants","array-contains",currentUser.uid)
     .orderBy("updatedAt","desc")
     .limit(100)
     .onSnapshot(async snapshot => {
+
       const rows = [];
+
       for (const doc of snapshot.docs) {
         const conversation = doc.data();
-        const otherUid = (conversation.participants||[])
-          .find(uid=>uid!==currentUser.uid);
+
+        const otherUid = (conversation.participants || [])
+          .find(uid => uid !== currentUser.uid);
+
         if (!otherUid) continue;
 
-        let profile;
+        let profile = {};
+
         try {
-          const userDoc = await db.collection("users").doc(otherUid).get();
+          const userDoc = await db
+            .collection("users")
+            .doc(otherUid)
+            .get();
+
           profile = userDoc.exists ? userDoc.data() : {};
-        } catch (e) { profile = {}; }
+
+        } catch (error) {
+          console.warn("Could not load conversation profile",error);
+        }
 
         rows.push({
           id:doc.id,
@@ -418,38 +986,60 @@ function loadInbox() {
           updatedAt:conversation.updatedAt
         });
       }
+
       inboxChats = rows;
       renderChats(rows,false);
-    },error=>{
+
+    },error => {
       console.error("Inbox listener:",error);
       container.innerHTML = errorBox(error);
     });
 }
 
-/* -------------------------------------------------------
-   COMMUNITY: ONLY REAL GROUP DOCUMENTS
-------------------------------------------------------- */
+/* =========================================================
+   COMMUNITY GROUPS
+
+   Only real Firestore group documents are displayed.
+   No fake General group is created.
+========================================================= */
+
 function loadGroups() {
   const container = $("chatListContainer");
+
   if (!activeCommunity) {
-    container.innerHTML = `<div class="empty"><i class="ph ph-users"></i>Join a community to see its groups.</div>`;
+    container.innerHTML = `
+      <div class="empty">
+        <i class="ph ph-users"></i>
+        Join a community to see its groups.
+      </div>`;
+
     $("communityBar").classList.remove("show");
     return;
   }
 
   $("communityBar").classList.add("show");
-  container.innerHTML = `<div class="muted">Loading groups...</div>`;
 
-  const orgIds = [...new Set([activeCommunity.docId,activeCommunity.data.id].filter(Boolean))];
-  const query = db.collection("groups")
+  container.innerHTML =
+    `<div class="muted">Loading groups...</div>`;
+
+  const orgIds = [
+    ...new Set([
+      activeCommunity.docId,
+      activeCommunity.data.id
+    ].filter(Boolean))
+  ];
+
+  const query = db
+    .collection("groups")
     .where("organisationId","in",orgIds)
     .orderBy("updatedAt","desc")
     .limit(100);
 
-  unsubGroups = query.onSnapshot(snapshot=>{
-    // Important: no placeholder General group is inserted here.
-    communityGroups = snapshot.docs.map(doc=>{
-      const group=doc.data();
+  unsubGroups = query.onSnapshot(snapshot => {
+
+    communityGroups = snapshot.docs.map(doc => {
+      const group = doc.data();
+
       return {
         id:doc.id,
         name:group.name || "Unnamed group",
@@ -458,150 +1048,268 @@ function loadGroups() {
         updatedAt:group.updatedAt
       };
     });
+
     renderChats(communityGroups,true);
-  },error=>{
+
+  },error => {
     console.error("Groups listener:",error);
-    container.innerHTML=errorBox(error);
+    container.innerHTML = errorBox(error);
   });
 }
 
+/* =========================================================
+   RENDER CHAT LIST
+========================================================= */
+
 function renderChats(chats,isGroup) {
-  const container=$("chatListContainer");
+  const container = $("chatListContainer");
+
   if (!chats.length) {
-    container.innerHTML=`<div class="empty"><i class="ph ph-chat-circle-dots"></i>
-      ${isGroup?"No groups have been created in this community yet.":"No conversations yet."}
-      <br>${isGroup?"Use the three-dot menu to add a group.":"Search for a community member to start chatting."}</div>`;
+    container.innerHTML = `
+      <div class="empty">
+        <i class="ph ph-chat-circle-dots"></i>
+        ${
+          isGroup
+            ? "No groups have been created in this community yet."
+            : "No conversations yet."
+        }
+        <br>
+        ${
+          isGroup
+            ? "Use the three-dot menu to add a group."
+            : "Search for a community member to start chatting."
+        }
+      </div>`;
+
     return;
   }
 
-  container.innerHTML=chats.map(chat=>{
-    const url=isGroup
+  container.innerHTML = chats.map(chat => {
+
+    const url = isGroup
       ? `inbox.html?type=group&id=${encodeURIComponent(chat.id)}`
       : `inbox.html?type=direct&id=${encodeURIComponent(chat.id)}`;
-    return `<div class="chat-item" onclick="location.href='${url}'">
-      ${photo(chat.avatar,chat.name,isGroup)}
-      <div class="chat-details">
-        <div class="chat-title-row">
-          <div class="chat-name">${esc(chat.name)}</div>
-          <div class="chat-time">${esc(timeText(chat.updatedAt))}</div>
+
+    return `
+      <div class="chat-item" onclick="location.href='${url}'">
+        ${photo(chat.avatar,chat.name,isGroup)}
+
+        <div class="chat-details">
+          <div class="chat-title-row">
+            <div class="chat-name">${esc(chat.name)}</div>
+            <div class="chat-time">${esc(timeText(chat.updatedAt))}</div>
+          </div>
+
+          <div class="chat-preview">${esc(chat.preview)}</div>
         </div>
-        <div class="chat-preview">${esc(chat.preview)}</div>
-      </div>
-      <i class="ph ph-caret-right" style="color:#9ca3af"></i>
-    </div>`;
+
+        <i class="ph ph-caret-right" style="color:#9ca3af"></i>
+      </div>`;
   }).join("");
 }
 
+/* =========================================================
+   ERROR DISPLAY
+========================================================= */
+
 function errorBox(error) {
-  return `<div class="empty"><i class="ph ph-warning-circle"></i>
-    Unable to load this list.<br><small>${esc(error.message||"Please try again.")}</small></div>`;
+  return `
+    <div class="empty">
+      <i class="ph ph-warning-circle"></i>
+      Unable to load this list.
+      <br>
+      <small>${esc(error.message || "Please try again.")}</small>
+    </div>`;
 }
 
 function showError(message,error) {
   console.error(message,error);
-  $("chatListContainer").innerHTML=errorBox(error||{message});
+
+  $("chatListContainer").innerHTML =
+    errorBox(error || {message});
 }
 
-/* -------------------------------------------------------
+/* =========================================================
    GLOBAL SEARCH
-   - People are restricted to active community members.
-   - Communities come from real organisation documents.
-   - Blank search displays communities the user can join.
-------------------------------------------------------- */
+   1. Search people in the active community.
+   2. Search real organisations.
+   3. Join a community by clicking Join.
+========================================================= */
+
 window.showSearchResults = function() {
   renderSearchResults($("globalSearch").value.trim());
 };
 
 window.handleSearch = function() {
   clearTimeout(searchTimer);
-  const term=$("globalSearch").value.trim();
-  searchTimer=setTimeout(()=>renderSearchResults(term),250);
+
+  const term = $("globalSearch").value.trim();
+
+  searchTimer = setTimeout(() => {
+    renderSearchResults(term);
+  },250);
 };
 
 function closeSearchResults() {
   $("searchResults").classList.remove("show");
-  $("searchResults").innerHTML="";
+  $("searchResults").innerHTML = "";
 }
 
 async function renderSearchResults(term) {
-  const request=++searchRequest;
-  const panel=$("searchResults");
+  const request = ++searchRequest;
+  const panel = $("searchResults");
+
   panel.classList.add("show");
 
   if (!allCommunities.length) {
-    try { await loadAllCommunities(); } catch(e) { console.error(e); }
+    try {
+      await loadAllCommunities();
+    } catch (error) {
+      console.error(error);
+    }
   }
-  if (request!==searchRequest) return;
 
-  const normal=term.toLowerCase();
-  const people=activeCommunity
-    ? communityMembers.filter(person=>{
-        const name=(person.fullName||person.nickname||"").toLowerCase();
-        const email=(person.email||"").toLowerCase();
-        return term.length>=1 && (name.includes(normal)||email.includes(normal));
+  if (request !== searchRequest) return;
+
+  const normal = term.toLowerCase();
+
+  const people = activeCommunity
+    ? communityMembers.filter(person => {
+        const name = (
+          person.fullName || person.nickname || ""
+        ).toLowerCase();
+
+        const email = (person.email || "").toLowerCase();
+
+        return term.length >= 1 &&
+          (name.includes(normal) || email.includes(normal));
+
       }).slice(0,12)
     : [];
 
-  const joinedIds=new Set(userCommunities.map(c=>c.docId));
-  const communities=allCommunities.filter(c=>{
-    const name=(c.data.name||"").toLowerCase();
-    const description=(c.data.description||"").toLowerCase();
-    const matches=!term || name.includes(normal)||description.includes(normal);
+  const joinedIds = new Set(
+    userCommunities.map(c => c.docId)
+  );
+
+  const communities = allCommunities.filter(c => {
+    const name = (c.data.name || "").toLowerCase();
+
+    const description = (
+      c.data.description || ""
+    ).toLowerCase();
+
+    const matches = !term ||
+      name.includes(normal) ||
+      description.includes(normal);
+
     return matches && !joinedIds.has(c.docId);
+
   }).slice(0,20);
 
-  let html="";
+  let html = "";
 
   if (activeCommunity) {
-    html+=`<div class="result-heading">People in ${esc(activeCommunity.data.name)}</div>`;
+    html += `
+      <div class="result-heading">
+        People in ${esc(activeCommunity.data.name)}
+      </div>`;
+
     if (people.length) {
-      html+=people.map(person=>`
+      html += people.map(person => `
         <div class="result-row" onclick="startDirectChat('${esc(person.uid)}')">
-          ${photo(person.photoURL||person.profilePicture,person.fullName||person.nickname)}
+          ${photo(
+            person.photoURL || person.profilePicture,
+            person.fullName || person.nickname
+          )}
+
           <div class="result-info">
-            <div class="result-name">${esc(person.fullName||person.nickname||"Member")}</div>
-            <div class="result-sub">${esc(person.email||"Community member")}</div>
+            <div class="result-name">
+              ${esc(person.fullName || person.nickname || "Member")}
+            </div>
+
+            <div class="result-sub">
+              ${esc(person.email || "Community member")}
+            </div>
           </div>
+
           <div class="result-action">Message</div>
-        </div>`).join("");
+        </div>
+      `).join("");
+
     } else {
-      html+=`<div class="muted">${term.length?"No matching community members.":"Type a name to find someone to message."}</div>`;
+      html += `
+        <div class="muted">
+          ${
+            term.length
+              ? "No matching community members."
+              : "Type a name to find someone to message."
+          }
+        </div>`;
     }
+
   } else {
-    html+=`<div class="result-heading">People</div><div class="muted">Join a community to search and message its members.</div>`;
+    html += `
+      <div class="result-heading">People</div>
+      <div class="muted">
+        Join a community to search and message its members.
+      </div>`;
   }
 
-  html+=`<div class="result-heading">Communities to join</div>`;
+  html += `
+    <div class="result-heading">Communities to join</div>`;
+
   if (communities.length) {
-    html+=communities.map(c=>`
+    html += communities.map(c => `
       <div class="result-row" onclick="joinCommunity('${esc(c.docId)}')">
         ${photo(c.data.logoUrl,c.data.name,true)}
+
         <div class="result-info">
           <div class="result-name">${esc(c.data.name)}</div>
-          <div class="result-sub">${esc(c.data.description||"Community")}</div>
+
+          <div class="result-sub">
+            ${esc(c.data.description || "Community")}
+          </div>
         </div>
+
         <div class="result-action">Join</div>
-      </div>`).join("");
+      </div>
+    `).join("");
+
   } else {
-    html+=`<div class="muted">${term?"No matching communities to join.":"You have joined all communities currently listed."}</div>`;
+    html += `
+      <div class="muted">
+        ${
+          term
+            ? "No matching communities to join."
+            : "You have joined all communities currently listed."
+        }
+      </div>`;
   }
 
-  panel.innerHTML=html;
+  panel.innerHTML = html;
 }
 
-/* -------------------------------------------------------
+/* =========================================================
    START DIRECT CONVERSATION
-   Uses the same deterministic ID format as inbox.html.
-------------------------------------------------------- */
+========================================================= */
+
 window.startDirectChat = async function(otherUserId) {
-  if (!otherUserId || otherUserId===currentUser.uid) return;
+  if (!otherUserId || otherUserId === currentUser.uid) return;
+
   closeSearchResults();
 
-  const conversationId=[currentUser.uid,otherUserId].sort().join("_");
-  const ref=db.collection("conversations").doc(conversationId);
+  const conversationId = [
+    currentUser.uid,
+    otherUserId
+  ].sort().join("_");
+
+  const ref = db
+    .collection("conversations")
+    .doc(conversationId);
 
   try {
-    const existing=await ref.get();
+    const existing = await ref.get();
+
     if (!existing.exists) {
       await ref.set({
         type:"direct",
@@ -610,31 +1318,50 @@ window.startDirectChat = async function(otherUserId) {
         updatedAt:FV.serverTimestamp(),
         lastMessage:null
       });
+
     } else {
-      const participants=existing.data().participants||[];
-      if (!participants.includes(currentUser.uid)||!participants.includes(otherUserId)) {
-        throw new Error("This conversation has unexpected participants.");
+      const participants = existing.data().participants || [];
+
+      if (
+        !participants.includes(currentUser.uid) ||
+        !participants.includes(otherUserId)
+      ) {
+        throw new Error(
+          "This conversation has unexpected participants."
+        );
       }
     }
-    location.href=`inbox.html?type=direct&id=${encodeURIComponent(conversationId)}`;
-  } catch(error) {
+
+    location.href =
+      `inbox.html?type=direct&id=${encodeURIComponent(conversationId)}`;
+
+  } catch (error) {
     console.error("Could not open direct chat:",error);
-    alert("Could not open this conversation: "+error.message);
+
+    alert(
+      "Could not open this conversation: " + error.message
+    );
   }
 };
 
-/* -------------------------------------------------------
+/* =========================================================
    JOIN COMMUNITY
-   A membership record is created only after the user clicks Join.
-------------------------------------------------------- */
+========================================================= */
+
 window.joinCommunity = async function(orgDocId) {
-  const community=allCommunities.find(c=>c.docId===orgDocId);
+  const community = allCommunities.find(
+    c => c.docId === orgDocId
+  );
+
   if (!community) {
     alert("This community could not be found.");
     return;
   }
 
-  const alreadyJoined=userCommunities.some(c=>c.docId===orgDocId);
+  const alreadyJoined = userCommunities.some(
+    c => c.docId === orgDocId
+  );
+
   if (alreadyJoined) {
     await switchActiveCommunity(orgDocId);
     closeSearchResults();
@@ -642,10 +1369,12 @@ window.joinCommunity = async function(orgDocId) {
   }
 
   try {
-    const existing=await db.collection("memberships")
+    const existing = await db
+      .collection("memberships")
       .where("userId","==",currentUser.uid)
       .where("organisationId","==",orgDocId)
-      .limit(1).get();
+      .limit(1)
+      .get();
 
     if (existing.empty) {
       await db.collection("memberships").add({
@@ -655,77 +1384,136 @@ window.joinCommunity = async function(orgDocId) {
       });
     }
 
-    // Refresh actual membership data, then activate the joined community.
     await loadUserCommunities();
     await loadCommunityMembers();
+
     await switchActiveCommunity(orgDocId);
+
     closeSearchResults();
-    $("globalSearch").value="";
-    alert("You have joined "+(community.data.name||"the community")+".");
-  } catch(error) {
+    $("globalSearch").value = "";
+
+    alert(
+      "You have joined " +
+      (community.data.name || "the community") +
+      "."
+    );
+
+  } catch (error) {
     console.error("Community join failed:",error);
-    alert("Could not join this community: "+error.message);
+
+    alert(
+      "Could not join this community: " + error.message
+    );
   }
 };
 
-/* -------------------------------------------------------
+/* =========================================================
    SWITCH COMMUNITY
-------------------------------------------------------- */
+========================================================= */
+
 window.openSwitchModal = function() {
   $("moreMenu").classList.remove("show");
-  const list=$("switchList");
+
+  const list = $("switchList");
+
   if (!userCommunities.length) {
-    list.innerHTML=`<div class="muted">You have not joined any communities yet. Search above to find one.</div>`;
+    list.innerHTML = `
+      <div class="muted">
+        You have not joined any communities yet.
+        Search above to find one.
+      </div>`;
+
   } else {
-    list.innerHTML=userCommunities.map(c=>`
-      <div class="result-row" onclick="switchActiveCommunity('${esc(c.docId)}')">
+    list.innerHTML = userCommunities.map(c => `
+      <div class="result-row"
+           onclick="switchActiveCommunity('${esc(c.docId)}')">
+
         ${photo(c.data.logoUrl,c.data.name,true)}
-        <div class="result-info"><div class="result-name">${esc(c.data.name)}</div></div>
-        ${activeCommunity&&activeCommunity.docId===c.docId
-          ? '<i class="ph ph-check-circle" style="color:var(--green);font-size:20px"></i>'
-          : '<span class="result-action">Switch</span>'}
-      </div>`).join("");
+
+        <div class="result-info">
+          <div class="result-name">${esc(c.data.name)}</div>
+        </div>
+
+        ${
+          activeCommunity && activeCommunity.docId === c.docId
+            ? '<i class="ph ph-check-circle" style="color:var(--green);font-size:20px"></i>'
+            : '<span class="result-action">Switch</span>'
+        }
+      </div>
+    `).join("");
   }
+
   $("switchModal").classList.add("show");
 };
 
 window.switchActiveCommunity = async function(docId) {
-  const selected=userCommunities.find(c=>c.docId===docId);
+  const selected = userCommunities.find(
+    c => c.docId === docId
+  );
+
   if (!selected) {
     alert("You are not a member of that community.");
     return;
   }
 
   try {
-    await db.collection("users").doc(currentUser.uid).update({
-      activeCommunityId:selected.docId
-    });
-    activeCommunity=selected;
-    userProfile.activeCommunityId=selected.docId;
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .update({
+        activeCommunityId:selected.docId
+      });
+
+    activeCommunity = selected;
+    userProfile.activeCommunityId = selected.docId;
+
     updateCommunityBar();
+
     await loadCommunityMembers();
+
     closeModal("switchModal");
-    if (activeTab==="community") {
-      if (unsubGroups) {unsubGroups();unsubGroups=null;}
+
+    if (activeTab === "community") {
+      if (unsubGroups) {
+        unsubGroups();
+        unsubGroups = null;
+      }
+
       loadGroups();
     }
-  } catch(error) {
+
+    // Refresh search results if the search panel is open.
+    if ($("searchResults").classList.contains("show")) {
+      renderSearchResults($("globalSearch").value.trim());
+    }
+
+  } catch (error) {
     console.error("Community switch failed:",error);
-    alert("Could not switch community: "+error.message);
+
+    alert(
+      "Could not switch community: " + error.message
+    );
   }
 };
 
-/* -------------------------------------------------------
-   THREE-DOT MENU AND GROUP CREATION
-------------------------------------------------------- */
+/* =========================================================
+   THREE-DOT MENU
+========================================================= */
+
 window.toggleMenu = function(event) {
   event.stopPropagation();
+
   $("moreMenu").classList.toggle("show");
 };
 
-document.addEventListener("click",event=>{
-  if (!event.target.closest(".menu-wrap")) $("moreMenu").classList.remove("show");
+document.addEventListener("click",event => {
+  if (!event.target.closest(".menu-wrap")) {
+    $("moreMenu").classList.remove("show");
+  }
 });
+
+/* =========================================================
+   ADD NEW GROUP
+========================================================= */
 
 window.openAddGroupModal = async function() {
   $("moreMenu").classList.remove("show");
@@ -735,45 +1523,98 @@ window.openAddGroupModal = async function() {
     return;
   }
 
-  $("groupName").value="";
-  $("memberSearch").value="";
+  $("groupName").value = "";
+  $("memberSearch").value = "";
+
+  selectedGroupMembers.clear();
+
   $("groupModal").classList.add("show");
-  $("groupMembersList").innerHTML=`<div class="muted">Loading community members...</div>`;
+
+  $("groupMembersList").innerHTML =
+    `<div class="muted">Loading community members...</div>`;
 
   try {
     await loadCommunityMembers();
     renderGroupMembers();
-  } catch(error) {
+
+  } catch (error) {
     console.error("Member loading failed:",error);
-    $("groupMembersList").innerHTML=errorBox(error);
+
+    $("groupMembersList").innerHTML = errorBox(error);
   }
 };
 
+/* =========================================================
+   RENDER GROUP MEMBERS
+
+   Selections are kept in a Set, so filtering does not
+   remove previously selected members.
+========================================================= */
+
 function renderGroupMembers() {
-  const term=($("memberSearch").value||"").trim().toLowerCase();
-  const people=communityMembers.filter(person=>{
-    const name=(person.fullName||person.nickname||"").toLowerCase();
-    const email=(person.email||"").toLowerCase();
-    return !term||name.includes(term)||email.includes(term);
+  const term = (
+    $("memberSearch").value || ""
+  ).trim().toLowerCase();
+
+  const people = communityMembers.filter(person => {
+    const name = (
+      person.fullName || person.nickname || ""
+    ).toLowerCase();
+
+    const email = (person.email || "").toLowerCase();
+
+    return !term ||
+      name.includes(term) ||
+      email.includes(term);
   });
 
   if (!people.length) {
-    $("groupMembersList").innerHTML=`<div class="muted">No matching members found.</div>`;
+    $("groupMembersList").innerHTML =
+      `<div class="muted">No matching members found.</div>`;
     return;
   }
 
-  $("groupMembersList").innerHTML=people.map(person=>`
+  $("groupMembersList").innerHTML = people.map(person => `
     <label class="member">
-      <input type="checkbox" value="${esc(person.uid)}">
-      ${photo(person.photoURL||person.profilePicture,person.fullName||person.nickname)}
+      <input
+        type="checkbox"
+        value="${esc(person.uid)}"
+        ${selectedGroupMembers.has(person.uid) ? "checked" : ""}
+        onchange="toggleGroupMember('${esc(person.uid)}',this.checked)">
+
+      ${photo(
+        person.photoURL || person.profilePicture,
+        person.fullName || person.nickname
+      )}
+
       <div class="result-info">
-        <div class="member-name">${esc(person.fullName||person.nickname||"Member")}</div>
-        <div class="member-email">${esc(person.email||"Community member")}</div>
+        <div class="member-name">
+          ${esc(person.fullName || person.nickname || "Member")}
+        </div>
+
+        <div class="member-email">
+          ${esc(person.email || "Community member")}
+        </div>
       </div>
-    </label>`).join("");
+    </label>
+  `).join("");
 }
 
-window.filterGroupMembers = renderGroupMembers;
+window.toggleGroupMember = function(uid,checked) {
+  if (checked) {
+    selectedGroupMembers.add(uid);
+  } else {
+    selectedGroupMembers.delete(uid);
+  }
+};
+
+window.filterGroupMembers = function() {
+  renderGroupMembers();
+};
+
+/* =========================================================
+   CREATE GROUP
+========================================================= */
 
 window.createGroup = async function() {
   if (!activeCommunity) {
@@ -781,36 +1622,41 @@ window.createGroup = async function() {
     return;
   }
 
-  const name=$("groupName").value.trim();
+  const name = $("groupName").value.trim();
+
   if (!name) {
     alert("Enter a group name.");
     $("groupName").focus();
     return;
   }
 
-  const selected=[...$("groupMembersList").querySelectorAll("input:checked")]
-    .map(input=>input.value);
+  const selected = [...selectedGroupMembers];
 
-  // The creator is always included in the group.
-  if (!selected.includes(currentUser.uid)) selected.push(currentUser.uid);
+  // The creator must always be a group member.
+  if (!selected.includes(currentUser.uid)) {
+    selected.push(currentUser.uid);
+  }
 
-  if (selected.length<2) {
+  if (selected.length < 2) {
     alert("Select at least one other community member.");
     return;
   }
 
-  if (selected.length>400) {
+  if (selected.length > 400) {
     alert("Please create a smaller group. You can select up to 400 members.");
     return;
   }
 
-  const button=$("createGroupButton");
-  button.disabled=true;
-  button.innerHTML='<span class="spinner"></span> Creating group...';
+  const button = $("createGroupButton");
+
+  button.disabled = true;
+  button.innerHTML =
+    '<span class="spinner"></span> Creating group...';
 
   try {
-    const groupRef=db.collection("groups").doc();
-    const batch=db.batch();
+    const groupRef = db.collection("groups").doc();
+
+    const batch = db.batch();
 
     batch.set(groupRef,{
       id:groupRef.id,
@@ -823,49 +1669,73 @@ window.createGroup = async function() {
       lastMessage:"Group created."
     });
 
-    selected.forEach(uid=>{
-      batch.set(groupRef.collection("members").doc(uid),{
-        userId:uid,
-        role:uid===currentUser.uid?"admin":"member",
-        joinedAt:FV.serverTimestamp()
-      });
+    selected.forEach(uid => {
+      batch.set(
+        groupRef.collection("members").doc(uid),
+        {
+          userId:uid,
+          role:uid === currentUser.uid ? "admin" : "member",
+          joinedAt:FV.serverTimestamp()
+        }
+      );
     });
 
     await batch.commit();
+
     closeModal("groupModal");
-    location.href=`inbox.html?type=group&id=${encodeURIComponent(groupRef.id)}`;
-  } catch(error) {
+
+    location.href =
+      `inbox.html?type=group&id=${encodeURIComponent(groupRef.id)}`;
+
+  } catch (error) {
     console.error("Group creation failed:",error);
-    alert("Could not create the group: "+error.message);
+
+    alert(
+      "Could not create the group: " + error.message
+    );
+
   } finally {
-    button.disabled=false;
-    button.textContent="Create group";
+    button.disabled = false;
+    button.textContent = "Create group";
   }
 };
 
-/* -------------------------------------------------------
+/* =========================================================
    MODAL HELPERS
-------------------------------------------------------- */
+========================================================= */
+
 window.closeModal = function(id) {
   $(id).classList.remove("show");
 };
 
-document.addEventListener("keydown",event=>{
-  if (event.key==="Escape") {
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape") {
     closeModal("switchModal");
     closeModal("groupModal");
     closeSearchResults();
+
     $("moreMenu").classList.remove("show");
   }
 });
 
-document.addEventListener("click",event=>{
-  const panel=$("searchResults");
-  const search=$("globalSearch");
-  if (!panel.contains(event.target)&&!search.contains(event.target)) {
+document.addEventListener("click",event => {
+  const panel = $("searchResults");
+  const search = $("globalSearch");
+
+  if (
+    !panel.contains(event.target) &&
+    !search.contains(event.target)
+  ) {
     closeSearchResults();
   }
 });
+
+/* =========================================================
+   START
+========================================================= */
+
+initialiseAuthentication();
+
 </script>
 </body>
 </html>
