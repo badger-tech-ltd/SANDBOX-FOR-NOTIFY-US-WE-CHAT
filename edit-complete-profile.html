@@ -397,7 +397,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, verifyBeforeUpdateEmail, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
         // Firebase Config
         const firebaseConfig = {
@@ -444,6 +444,7 @@
         let newPhotoUrl = null;
         let isNicknameValid = false;
         let nicknameTimer = null;
+        let originalNickname = "";
 
         // Helpers
         function showMessage(text, type = 'error') {
@@ -457,7 +458,6 @@
         }
 
         function setSaveBtnState() {
-            // Only enable save if required fields are present and nickname is valid
             const hasRequired = fullNameInput.value.trim() && nicknameInput.value.trim() && emailInput.value.trim();
             saveBtn.disabled = !(hasRequired && isNicknameValid);
         }
@@ -483,6 +483,7 @@
                 const name = currentUserData.fullName || user.displayName || "";
                 fullNameInput.value = name;
                 nicknameInput.value = currentUserData.nickname || "";
+                originalNickname = currentUserData.nickname || "";
                 bioInput.value = currentUserData.bio || "";
                 countryInput.value = currentUserData.country || "";
                 locationInput.value = currentUserData.location || "";
@@ -503,9 +504,9 @@
                     photoPreview.style.backgroundColor = "var(--black)";
                 }
 
-                // If they already have a nickname, validate it
-                if (currentUserData.nickname) {
-                    checkNickname(currentUserData.nickname, true);
+                // If they already have a nickname, validate it against the usernames collection
+                if (originalNickname) {
+                    checkNickname(originalNickname, true);
                 }
 
             } catch (error) {
@@ -514,18 +515,19 @@
             }
         });
 
-        // 2. Nickname Uniqueness Check
+        // 2. Nickname Uniqueness Check (Using 'usernames' collection)
         async function checkNickname(nickname, isInitial = false) {
+            const cleanNick = nickname.trim().toLowerCase();
+            
             if (!isInitial) {
-                nickname = nickname.trim().toLowerCase();
-                if (nickname.length < 3) {
+                if (cleanNick.length < 3) {
                     nicknameStatus.textContent = "Must be at least 3 characters.";
                     nicknameStatus.className = "nickname-status taken";
                     isNicknameValid = false;
                     setSaveBtnState();
                     return;
                 }
-                if (!/^[a-z0-9_]+$/.test(nickname)) {
+                if (!/^[a-z0-9_]+$/.test(cleanNick)) {
                     nicknameStatus.textContent = "Use only letters, numbers, and underscores.";
                     nicknameStatus.className = "nickname-status taken";
                     isNicknameValid = false;
@@ -534,26 +536,34 @@
                 }
             }
 
+            // If it's the same as their original nickname, it's valid.
+            if (cleanNick === originalNickname.toLowerCase()) {
+                nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This is your current nickname.';
+                nicknameStatus.className = "nickname-status available";
+                isNicknameValid = true;
+                setSaveBtnState();
+                return;
+            }
+
             nicknameStatus.textContent = "Checking availability...";
             nicknameStatus.className = "nickname-status checking";
 
             try {
-                const usersRef = collection(db, "users");
-                const q = query(usersRef, where("nicknameLower", "==", nickname.toLowerCase()));
-                const querySnapshot = await getDocs(q);
+                // Query the specific document in the 'usernames' collection
+                const usernameDocRef = doc(db, "usernames", cleanNick);
+                const docSnap = await getDoc(usernameDocRef);
 
-                // Check if any other user has this nickname
-                let isTaken = false;
-                querySnapshot.forEach((doc) => {
-                    if (doc.id !== currentUser.uid) {
-                        isTaken = true;
+                if (docSnap.exists()) {
+                    // Check if it belongs to the current user (edge case)
+                    if (docSnap.data().uid === currentUser.uid) {
+                        nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This is your current nickname.';
+                        nicknameStatus.className = "nickname-status available";
+                        isNicknameValid = true;
+                    } else {
+                        nicknameStatus.innerHTML = '<i class="ph ph-x-circle"></i> This nickname is already taken.';
+                        nicknameStatus.className = "nickname-status taken";
+                        isNicknameValid = false;
                     }
-                });
-
-                if (isTaken) {
-                    nicknameStatus.innerHTML = '<i class="ph ph-x-circle"></i> This nickname is already taken.';
-                    nicknameStatus.className = "nickname-status taken";
-                    isNicknameValid = false;
                 } else {
                     nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This nickname is available.';
                     nicknameStatus.className = "nickname-status available";
@@ -585,7 +595,6 @@
             }
         });
 
-        // Enable save button on other inputs
         [fullNameInput, emailInput].forEach(el => el.addEventListener('input', setSaveBtnState));
 
         // 3. Handle Photo Upload to Cloudinary
@@ -593,7 +602,6 @@
             const file = e.target.files[0];
             if (!file) return;
 
-            // Show preview while uploading
             const reader = new FileReader();
             reader.onload = (event) => {
                 photoPreview.innerHTML = `<img src="${event.target.result}" style="width:100%;height:100%;border-radius:50%;object-fit:cover; opacity:0.6;">`;
@@ -674,15 +682,30 @@
                     languages: languagesInput.value.trim(),
                     website: websiteInput.value.trim(),
                     profileVisibility: visibilityInput.value,
-                    updatedAt: new Date()
+                    updatedAt: serverTimestamp()
                 };
 
                 if (newPhotoUrl) {
                     dataToSave.photoURL = newPhotoUrl;
                 }
 
-                // Save to Firestore
+                // Save to Firestore 'users' collection
                 await setDoc(doc(db, "users", currentUser.uid), dataToSave, { merge: true });
+
+                // Handle Nickname reservation in 'usernames' collection
+                if (newNickname.toLowerCase() !== originalNickname.toLowerCase()) {
+                    // Create new username document
+                    await setDoc(doc(db, "usernames", newNickname.toLowerCase()), {
+                        uid: currentUser.uid,
+                        nickname: newNickname,
+                        createdAt: serverTimestamp()
+                    });
+
+                    // Delete old username document if it existed
+                    if (originalNickname) {
+                        await deleteDoc(doc(db, "usernames", originalNickname.toLowerCase()));
+                    }
+                }
 
                 // Update Auth Profile if name changed
                 if (newFullName !== currentUser.displayName) {
