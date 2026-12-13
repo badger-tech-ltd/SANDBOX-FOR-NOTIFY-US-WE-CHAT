@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chats | NotifyUs</title>
+    <title>Chats | All-in-one.app</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,7 +120,7 @@
         /* --- MAIN CONTENT --- */
         main {
             flex: 1; padding: 16px;
-            margin-top: 115px; /* Adjusted based on active tab */
+            margin-top: 115px;
             margin-bottom: var(--bottom-nav-height);
             display: flex; justify-content: center; width: 100%;
         }
@@ -128,14 +128,17 @@
 
         .content-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 12px; }
 
-        /* Add Group Button */
-        .add-group-btn {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            background: var(--black); color: var(--white); padding: 12px;
+        /* Action Buttons */
+        .action-row { display: flex; gap: 10px; margin-bottom: 8px; }
+        .action-btn {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: var(--white); color: var(--black); padding: 12px;
             border-radius: var(--radius-md); font-weight: 600; font-size: 14px;
-            margin-bottom: 8px; transition: background 0.2s;
+            border: 1px solid var(--light-gray); transition: background 0.2s;
         }
-        .add-group-btn:hover { background: var(--dark-gray); }
+        .action-btn:hover { background: var(--off-white); }
+        .action-btn.primary { background: var(--black); color: var(--white); border-color: var(--black); }
+        .action-btn.primary:hover { background: var(--dark-gray); }
 
         /* Chat List */
         .chat-list { display: flex; flex-direction: column; gap: 8px; }
@@ -155,9 +158,14 @@
             background: var(--black); color: var(--white);
             display: flex; align-items: center; justify-content: center;
             font-weight: 700; font-size: 16px; flex-shrink: 0;
-            overflow: hidden;
+            overflow: hidden; position: relative;
         }
         .chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .online-dot {
+            position: absolute; bottom: 0; right: 0; width: 12px; height: 12px;
+            background: #2e7d32; border: 2px solid var(--white); border-radius: 50%;
+        }
         
         .chat-details { display: flex; flex-direction: column; min-width: 0; flex: 1; }
         .chat-name-row { display: flex; justify-content: space-between; align-items: center; }
@@ -165,6 +173,7 @@
         .chat-time { font-size: 11px; color: var(--gray); }
         
         .chat-preview { font-size: 13px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .chat-preview .sender-prefix { font-weight: 600; color: var(--dark-gray); }
 
         .unread-badge {
             background: var(--primary-blue); color: var(--white);
@@ -173,7 +182,6 @@
             margin-left: 8px;
         }
 
-        /* Three Dot Menu */
         .chat-options-btn {
             background: transparent; border: none; font-size: 20px; color: var(--gray);
             padding: 8px; border-radius: 50%; cursor: pointer;
@@ -221,7 +229,7 @@
         
         /* Member Selection List */
         .member-select-list {
-            max-height: 200px; overflow-y: auto; border: 1px solid var(--light-gray);
+            max-height: 250px; overflow-y: auto; border: 1px solid var(--light-gray);
             border-radius: var(--radius-md); margin-bottom: 16px; display: flex; flex-direction: column;
         }
         .member-select-item {
@@ -283,6 +291,10 @@
         
         .hidden { display: none !important; }
         .official-icon { color: var(--primary-blue); font-size: 16px; }
+        
+        /* Spinner */
+        .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -303,7 +315,7 @@
 
     <!-- ACTIVE COMMUNITY BAR -->
     <section class="community-bar" id="communityBar">
-        <div class="active-community">
+        <div class="active-community" onclick="openSwitchModal()">
             <div class="community-logo" id="activeCommLogo">C</div>
             <span class="community-name" id="activeCommName">Loading...</span>
         </div>
@@ -314,8 +326,21 @@
 
     <!-- MAIN CONTENT -->
     <main id="mainContent">
-        <div class="content-container" id="chatListContainer">
-            <!-- Content injected via JS -->
+        <div class="content-container">
+            <!-- Action Buttons -->
+            <div class="action-row" id="actionRow">
+                <button class="action-btn primary" onclick="openNewMessageModal()">
+                    <i class="ph ph-pencil-simple"></i> New Message
+                </button>
+                <button class="action-btn" onclick="openAddGroupModal()">
+                    <i class="ph ph-users-three"></i> New Group
+                </button>
+            </div>
+
+            <!-- Chat List Container -->
+            <div class="chat-list" id="chatListContainer">
+                <div style="text-align:center; padding:20px;">Loading conversations...</div>
+            </div>
         </div>
     </main>
 
@@ -350,6 +375,23 @@
     </nav>
 
     <!-- ================= MODALS ================= -->
+
+    <!-- New Message Modal (People Directory) -->
+    <div class="modal-overlay" id="newMessageModal" onclick="closeModal('newMessageModal')">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <h2>New Message</h2>
+                <button class="close-btn" onclick="closeModal('newMessageModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Search for a person</label>
+                <input type="text" id="userSearchInput" placeholder="Name or email..." onkeyup="searchUsers()">
+            </div>
+            <div class="member-select-list" id="userSearchResults">
+                <div style="text-align:center; padding:20px; color:var(--gray); font-size:13px;">Type to search registered users...</div>
+            </div>
+        </div>
+    </div>
 
     <!-- Switch Community Modal -->
     <div class="modal-overlay" id="switchModal" onclick="closeModal('switchModal')">
@@ -425,7 +467,7 @@
         const FieldValue = firebase.firestore.FieldValue;
         
         // Enable offline persistence
-        db.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn(err));
+        db.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn("Persistence error:", err));
 
         const $ = (id) => document.getElementById(id);
 
@@ -443,18 +485,25 @@
         };
 
         // ==========================================
-        // 2. STATE
+        // 2. STATE & CACHE
         // ==========================================
         let currentUser = null;
         let userProfile = {};
-        let activeCommunity = null;
+        let activeCommunity = null; // { docId, data }
         let userCommunities = [];
-        let activeTab = 'inbox'; // 'inbox' or 'community'
+        let activeTab = 'inbox'; 
         let membersList = []; 
         let cropper = null;
         let searchTimeout = null;
-        let allInboxChats = []; // Cache for inbox search
-        let allCommunityGroups = []; // Cache for community search
+        
+        // Real-time listener unsubscribes
+        let unsubConversations = null;
+        let unsubGroups = null;
+
+        // Chat data caches
+        let cachedInboxChats = [];
+        let cachedCommunityGroups = [];
+        let userProfileCache = {}; // Cache for user data to prevent excessive reads
 
         // ==========================================
         // 3. INITIALIZATION
@@ -465,16 +514,41 @@
 
             try {
                 const snap = await db.collection("users").doc(user.uid).get();
-                if (snap.exists) userProfile = snap.data();
-            } catch (err) { console.error(err); }
+                if (snap.exists) {
+                    userProfile = snap.data();
+                    userProfileCache[user.uid] = userProfile;
+                }
+            } catch (err) { console.error("Error loading user profile:", err); }
 
             await loadCommunityContext();
-            switchTab('inbox'); // Default tab
+            switchTab('inbox'); 
         });
 
         // ==========================================
-        // 4. COMMUNITY CONTEXT
+        // 4. ORGANISATION RESOLUTION & COMMUNITY CONTEXT
         // ==========================================
+        
+        // Resolves the organisation document safely handling the legacy ID mismatch
+        async function resolveOrganisation(orgIdParam) {
+            if (!orgIdParam) return null;
+            
+            // 1. Try direct document lookup
+            const docRef = db.collection("organisations").doc(orgIdParam);
+            const docSnap = await docRef.get();
+            if (docSnap.exists) {
+                return { docId: docSnap.id, data: docSnap.data() };
+            }
+
+            // 2. Fallback: Query by internal 'id' field
+            const querySnap = await db.collection("organisations").where("id", "==", orgIdParam).limit(1).get();
+            if (!querySnap.empty) {
+                const legacyDoc = querySnap.docs[0];
+                return { docId: legacyDoc.id, data: legacyDoc.data() };
+            }
+
+            return null; // Not found
+        }
+
         async function loadCommunityContext() {
             try {
                 const msSnap = await db.collection("memberships").where("userId", "==", currentUser.uid).get();
@@ -484,24 +558,31 @@
                     return;
                 }
 
-                const promises = msSnap.docs.map(d => d.data().organisationId).map(async (orgId) => {
-                    const orgDoc = await db.collection("organisations").doc(orgId).get();
-                    return orgDoc.exists ? { id: orgDoc.id, ...orgDoc.data() } : null;
-                });
+                const orgPromises = msSnap.docs.map(d => resolveOrganisation(d.data().organisationId));
+                const resolvedOrgs = await Promise.all(orgPromises);
                 
-                const resolvedOrgs = await Promise.all(promises);
                 userCommunities = resolvedOrgs.filter(o => o !== null);
 
+                // Determine active community
                 let targetOrgId = userProfile.activeCommunityId;
-                if (!targetOrgId || !userCommunities.find(m => m.id === targetOrgId)) {
-                    targetOrgId = userCommunities[0].id;
-                    await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: targetOrgId });
-                    userProfile.activeCommunityId = targetOrgId;
+                let foundActive = userCommunities.find(c => 
+                    c.docId === targetOrgId || c.data.id === targetOrgId
+                );
+
+                if (!foundActive && userCommunities.length > 0) {
+                    foundActive = userCommunities[0];
+                    // Save the canonical docId back to user profile for consistency
+                    await db.collection("users").doc(currentUser.uid).update({ 
+                        activeCommunityId: foundActive.docId 
+                    });
+                    userProfile.activeCommunityId = foundActive.docId;
                 }
 
-                activeCommunity = userCommunities.find(o => o.id === targetOrgId);
-                updateActiveCommunityUI();
-                fetchCommunityMembers(); 
+                if (foundActive) {
+                    activeCommunity = foundActive;
+                    updateActiveCommunityUI();
+                    fetchCommunityMembers(); 
+                }
 
             } catch (err) {
                 console.error("Community load failed:", err);
@@ -510,173 +591,315 @@
 
         function updateActiveCommunityUI() {
             if (!activeCommunity) return;
-            $("activeCommName").textContent = activeCommunity.name;
-            $("activeCommLogo").innerHTML = activeCommunity.logoUrl 
-                ? `<img src="${esc(activeCommunity.logoUrl)}">` 
-                : initials(activeCommunity.name);
+            $("activeCommName").textContent = activeCommunity.data.name;
+            $("activeCommLogo").innerHTML = activeCommunity.data.logoUrl 
+                ? `<img src="${esc(activeCommunity.data.logoUrl)}">` 
+                : initials(activeCommunity.data.name);
         }
 
         async function fetchCommunityMembers() {
             if (!activeCommunity) return;
             try {
-                const snap = await db.collection("memberships").where("organisationId", "==", activeCommunity.id).get();
+                const snap = await db.collection("memberships")
+                    .where("organisationId", "in", [activeCommunity.docId, activeCommunity.data.id])
+                    .get();
+                
                 const promises = snap.docs.map(async (doc) => {
                     const data = doc.data();
-                    const userDoc = await db.collection("users").doc(data.userId).get();
-                    return userDoc.exists ? { uid: data.userId, ...userDoc.data() } : null;
+                    if (!userProfileCache[data.userId]) {
+                        const userDoc = await db.collection("users").doc(data.userId).get();
+                        if (userDoc.exists) userProfileCache[data.userId] = userDoc.data();
+                    }
+                    return userProfileCache[data.userId] ? { uid: data.userId, ...userProfileCache[data.userId] } : null;
                 });
+                
                 membersList = (await Promise.all(promises)).filter(m => m !== null);
-            } catch (e) { console.error(e); }
+            } catch (e) { console.error("Error fetching members:", e); }
         }
 
         // ==========================================
-        // 5. TAB SWITCHING & RENDERING
+        // 5. TAB SWITCHING & REAL-TIME DATA FETCHING
         // ==========================================
         window.switchTab = function(tab) {
             activeTab = tab;
             
+            // Clean up old listeners
+            if (unsubConversations) { unsubConversations(); unsubConversations = null; }
+            if (unsubGroups) { unsubGroups(); unsubGroups = null; }
+
             if (tab === 'inbox') {
                 $("tabInbox").classList.add('active');
                 $("tabCommunity").classList.remove('active');
                 $("communityBar").classList.remove('show');
                 $("mainContent").classList.remove('show-community');
-                renderInbox();
+                loadRealInbox();
             } else {
                 $("tabInbox").classList.remove('active');
                 $("tabCommunity").classList.add('active');
                 $("communityBar").classList.add('show');
                 $("mainContent").classList.add('show-community');
-                renderCommunity();
+                loadRealCommunity();
             }
-            $("globalSearch").value = ""; // Clear search on tab switch
+            $("globalSearch").value = ""; 
         };
 
-        async function renderInbox() {
+        // --- LOAD INBOX (Direct Messages) ---
+        function loadRealInbox() {
             const container = $("chatListContainer");
-            container.innerHTML = `<div style="text-align:center; padding:20px;">Loading inbox...</div>`;
-            
-            try {
-                // In a full implementation, this would query a 'userInbox' or 'conversations' collection
-                // For now, we simulate fetching direct messages by querying messages where user is a recipient
-                
-                // Note: To keep this demo functional without a complex backend schema for personal chats,
-                // we are simulating fetching recent personal chats.
-                // You should replace this with a proper query like:
-                // db.collection("userInbox").doc(currentUser.uid).collection("chats").orderBy("updatedAt", "desc")
+            container.innerHTML = `<div style="text-align:center; padding:20px;">Loading personal chats...</div>`;
 
-                allInboxChats = []; // Reset cache
+            // Listen to conversations where the current user is a participant
+            unsubConversations = db.collection("conversations")
+                .where("participants", "array-contains", currentUser.uid)
+                .orderBy("updatedAt", "desc")
+                .limit(50)
+                .onSnapshot(async (snapshot) => {
+                    container.innerHTML = "";
+                    cachedInboxChats = [];
 
-                // Render empty state since personal chat structure isn't fully defined yet
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <i class="ph ph-chat-circle"></i>
-                        <p>No personal chats yet.</p>
-                        <p style="margin-top:8px; font-size:13px;">Use the search bar above to find people and start chatting.</p>
-                    </div>
-                `;
+                    if (snapshot.empty) {
+                        renderEmptyState(container, "No personal chats yet.", "Start a new message to begin.");
+                        return;
+                    }
 
-            } catch (e) { console.error(e); }
+                    for (const doc of snapshot.docs) {
+                        const conv = doc.data();
+                        const otherUserId = conv.participants.find(id => id !== currentUser.uid);
+                        
+                        // Fetch other user's profile if not cached
+                        if (!userProfileCache[otherUserId]) {
+                            try {
+                                const userDoc = await db.collection("users").doc(otherUserId).get();
+                                if (userDoc.exists) userProfileCache[otherUserId] = userDoc.data();
+                            } catch (e) { console.warn("Could not fetch user:", otherUserId); }
+                        }
+                        
+                        const otherUser = userProfileCache[otherUserId] || { fullName: "Unknown User" };
+                        
+                        const chat = {
+                            id: doc.id,
+                            type: 'direct',
+                            name: otherUser.fullName,
+                            avatar: otherUser.photoURL,
+                            lastMessage: conv.lastMessage || "No messages yet",
+                            updatedAt: conv.updatedAt,
+                            unreadCount: 0 // In production, calculate via a separate count collection or logic
+                        };
+                        
+                        cachedInboxChats.push(chat);
+                    }
+
+                    renderChatList(container, cachedInboxChats);
+                }, (error) => {
+                    console.error("Inbox listener failed:", error);
+                    container.innerHTML = `<div style="text-align:center; color:var(--error-red); padding:20px;">Failed to load inbox.<br><small>${esc(error.message)}</small></div>`;
+                });
         }
 
-        async function renderCommunity() {
+        // --- LOAD COMMUNITY (Groups) ---
+        function loadRealCommunity() {
             const container = $("chatListContainer");
-            
             if (!activeCommunity) {
-                container.innerHTML = `<div class="empty-state"><p>Please join a community to see groups.</p></div>`;
+                renderEmptyState(container, "No Community Selected", "Please join or select a community.");
                 return;
             }
 
+            container.innerHTML = `<div style="text-align:center; padding:20px;">Loading groups...</div>`;
+
+            unsubGroups = db.collection("groups")
+                .where("organisationId", "in", [activeCommunity.docId, activeCommunity.data.id])
+                .orderBy("updatedAt", "desc")
+                .limit(50)
+                .onSnapshot((snapshot) => {
+                    container.innerHTML = "";
+                    cachedCommunityGroups = [];
+
+                    // Check for General Group (Or create if missing logic is outside this UI scope)
+                    const hasGeneral = snapshot.docs.find(d => d.data().type === 'general');
+                    if (!hasGeneral) {
+                        cachedCommunityGroups.push({
+                            id: `general_${activeCommunity.docId}`,
+                            type: 'group',
+                            name: "GENERAL GROUP",
+                            avatar: activeCommunity.data.logoUrl,
+                            lastMessage: "Welcome to the community!",
+                            updatedAt: new Date(),
+                            isOfficial: true
+                        });
+                    }
+
+                    snapshot.forEach(doc => {
+                        const group = doc.data();
+                        cachedCommunityGroups.push({
+                            id: doc.id,
+                            type: 'group',
+                            name: group.name,
+                            avatar: group.logoUrl,
+                            lastMessage: group.lastMessage || "No messages yet",
+                            updatedAt: group.updatedAt,
+                            isOfficial: group.type === 'general'
+                        });
+                    });
+
+                    renderChatList(container, cachedCommunityGroups);
+                }, (error) => {
+                    console.error("Community listener failed:", error);
+                    container.innerHTML = `<div style="text-align:center; color:var(--error-red); padding:20px;">Failed to load groups.<br><small>${esc(error.message)}</small></div>`;
+                });
+        }
+
+        // ==========================================
+        // 6. RENDERING UI
+        // ==========================================
+        function renderEmptyState(container, title, subtitle) {
             container.innerHTML = `
-                <button class="add-group-btn" onclick="openAddGroupModal()">
-                    <i class="ph ph-plus-circle"></i> Add New Group
-                </button>
-                <div id="groupsList" class="chat-list">
-                    <div style="text-align:center; padding:20px;">Loading groups...</div>
+                <div class="empty-state">
+                    <i class="ph ph-chat-circle"></i>
+                    <p style="font-weight:600; color:var(--black); margin-bottom:4px;">${esc(title)}</p>
+                    <p style="font-size:13px;">${esc(subtitle)}</p>
                 </div>
             `;
-
-            try {
-                const snap = await db.collection("groups").where("communityId", "==", activeCommunity.id).get();
-                
-                allCommunityGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                
-                // Ensure General Group exists (logic handled in DB ideally, simulated here)
-                const hasGeneral = allCommunityGroups.find(g => g.type === 'general');
-                if (!hasGeneral) {
-                    allCommunityGroups.unshift({
-                        id: `general_${activeCommunity.id}`,
-                        name: "GENERAL GROUP",
-                        type: "general",
-                        logoUrl: activeCommunity.logoUrl,
-                        lastMessage: "Welcome to the community!",
-                        updatedAt: new Date()
-                    });
-                }
-
-                // Sort by updated time
-                allCommunityGroups.sort((a, b) => {
-                    const tA = a.updatedAt?.toDate?.() || new Date(0);
-                    const tB = b.updatedAt?.toDate?.() || new Date(0);
-                    return tB - tA;
-                });
-
-                renderGroupsList(allCommunityGroups);
-
-            } catch (e) {
-                console.error(e);
-                $("groupsList").innerHTML = `<div style="text-align:center; color:var(--error-red);">Failed to load groups.</div>`;
-            }
         }
 
-        function renderGroupsList(groups) {
-            const listEl = $("groupsList");
-            if (groups.length === 0) {
-                listEl.innerHTML = `<div class="empty-state"><p>No groups found.</p></div>`;
+        function renderChatList(container, chats) {
+            if (chats.length === 0) {
+                renderEmptyState(container, "No conversations found.", "Search or start a new chat.");
                 return;
             }
 
-            listEl.innerHTML = groups.map(g => {
-                const avatar = g.logoUrl ? `<img src="${esc(g.logoUrl)}">` : initials(g.name);
-                const isOfficial = g.type === 'general'; // Example logic
-                const officialIcon = isOfficial ? `<i class="ph-fill ph-seal-check official-icon"></i>` : '';
+            container.innerHTML = chats.map(c => {
+                const avatar = c.avatar 
+                    ? `<img src="${esc(c.avatar)}">` 
+                    : initials(c.name);
+                const officialIcon = c.isOfficial ? `<i class="ph-fill ph-seal-check official-icon"></i>` : '';
                 
+                // Build the correct routing URL based on type
+                const url = c.type === 'group' 
+                    ? `inbox.html?type=group&id=${c.id}`
+                    : `inbox.html?type=direct&id=${c.id}`;
+
                 return `
                     <div class="chat-item">
-                        <!-- Clicking redirects to inbox.html with parameters -->
-                        <div class="chat-info" onclick="window.location.href='inbox.html?type=group&groupId=${g.id}'">
+                        <div class="chat-info" onclick="window.location.href='${url}'">
                             <div class="chat-avatar">${avatar}</div>
                             <div class="chat-details">
                                 <div class="chat-name-row">
-                                    <span class="chat-name">${esc(g.name)} ${officialIcon}</span>
-                                    <span class="chat-time">${fmtTime(g.updatedAt)}</span>
+                                    <span class="chat-name">${esc(c.name)} ${officialIcon}</span>
+                                    <span class="chat-time">${fmtTime(c.updatedAt)}</span>
                                 </div>
-                                <div class="chat-preview">${esc(g.lastMessage || 'No messages yet')}</div>
+                                <div class="chat-preview">
+                                    ${esc(c.lastMessage)}
+                                </div>
                             </div>
                         </div>
-                        <button class="chat-options-btn" onclick="event.stopPropagation(); window.location.href='group-details.html?groupId=${g.id}'">
-                            <i class="ph ph-dots-three-vertical"></i>
-                        </button>
                     </div>
                 `;
             }).join('');
         }
 
         // ==========================================
-        // 6. MODALS & INTERACTIONS
+        // 7. NEW MESSAGE (Direct Chat Creation)
         // ==========================================
-        window.closeModal = function(id) { $(id).classList.remove("active"); };
+        window.openNewMessageModal = function() {
+            $("userSearchInput").value = "";
+            $("userSearchResults").innerHTML = `<div style="text-align:center; padding:20px; color:var(--gray); font-size:13px;">Type to search registered users...</div>`;
+            $("newMessageModal").classList.add("active");
+        };
 
+        window.searchUsers = function() {
+            clearTimeout(searchTimeout);
+            const term = $("userSearchInput").value.trim().toLowerCase();
+            const resultsContainer = $("userSearchResults");
+
+            if (term.length < 2) {
+                resultsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--gray); font-size:13px;">Type at least 2 characters...</div>`;
+                return;
+            }
+
+            resultsContainer.innerHTML = `<div style="text-align:center; padding:20px;">Searching...</div>`;
+
+            searchTimeout = setTimeout(async () => {
+                try {
+                    // Note: For production scalability with millions of users, use Algolia/Typesense.
+                    // This prefix search works for moderately sized collections.
+                    const end = term + '\uf8ff';
+                    const snap = await db.collection("users")
+                        .orderBy("fullName")
+                        .startAt(term)
+                        .endAt(end)
+                        .limit(10)
+                        .get();
+
+                    if (snap.empty) {
+                        resultsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--gray);">No users found.</div>`;
+                        return;
+                    }
+
+                    resultsContainer.innerHTML = snap.docs
+                        .filter(doc => doc.id !== currentUser.uid) // Cannot message yourself
+                        .map(doc => {
+                            const u = doc.data();
+                            const avatar = u.photoURL ? `<img src="${esc(u.photoURL)}">` : initials(u.fullName);
+                            return `
+                                <div class="member-select-item" onclick="startDirectChat('${doc.id}')">
+                                    <div class="member-avatar">${avatar}</div>
+                                    <div style="display:flex; flex-direction:column;">
+                                        <span style="font-size:14px; font-weight:600; color:var(--black);">${esc(u.fullName)}</span>
+                                        <span style="font-size:12px; color:var(--gray);">${esc(u.email || '')}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') || `<div style="text-align:center; padding:20px; color:var(--gray);">No results.</div>`;
+
+                } catch (e) {
+                    console.error(e);
+                    resultsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--error-red);">Search failed.</div>`;
+                }
+            }, 400);
+        };
+
+        window.startDirectChat = async function(otherUserId) {
+            closeModal('newMessageModal');
+            // Deterministic Conversation ID
+            const convId = [currentUser.uid, otherUserId].sort().join("_");
+            
+            try {
+                const convRef = db.collection("conversations").doc(convId);
+                const doc = await convRef.get();
+                
+                if (!doc.exists) {
+                    // Create new conversation
+                    await convRef.set({
+                        type: 'direct',
+                        participants: [currentUser.uid, otherUserId],
+                        createdAt: FieldValue.serverTimestamp(),
+                        updatedAt: FieldValue.serverTimestamp(),
+                        lastMessage: null
+                    });
+                }
+                
+                // Route to inbox
+                window.location.href = `inbox.html?type=direct&id=${convId}`;
+            } catch (e) {
+                console.error(e);
+                alert("Failed to start conversation.");
+            }
+        };
+
+        // ==========================================
+        // 8. SWITCH COMMUNITY
+        // ==========================================
         window.openSwitchModal = function() {
             const list = $("switchListContainer");
             list.innerHTML = userCommunities.map(c => {
-                const isActive = c.id === activeCommunity.id;
-                const logo = c.logoUrl ? `<img src="${esc(c.logoUrl)}">` : initials(c.name);
+                const isActive = c.docId === activeCommunity.docId;
+                const logo = c.data.logoUrl ? `<img src="${esc(c.data.logoUrl)}">` : initials(c.data.name);
                 return `
-                    <div class="chat-item" style="border-color: ${isActive ? 'var(--black)' : 'var(--light-gray)'};" onclick="switchActiveCommunity('${c.id}')">
+                    <div class="chat-item" style="border-color: ${isActive ? 'var(--black)' : 'var(--light-gray)'};" onclick="switchActiveCommunity('${c.docId}')">
                         <div class="chat-info">
                             <div class="chat-avatar" style="border-radius:8px;">${logo}</div>
                             <div class="chat-details">
-                                <span class="chat-name">${esc(c.name)}</span>
+                                <span class="chat-name">${esc(c.data.name)}</span>
                             </div>
                         </div>
                         ${isActive ? '<i class="ph ph-check-circle" style="font-size:20px;"></i>' : ''}
@@ -686,27 +909,28 @@
             $("switchModal").classList.add("active");
         };
 
-        window.switchActiveCommunity = async function(orgId) {
+        window.switchActiveCommunity = async function(docId) {
             closeModal('switchModal');
-            if (orgId === activeCommunity.id) return;
+            if (docId === activeCommunity.docId) return;
             
-            await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: orgId });
-            userProfile.activeCommunityId = orgId;
-            activeCommunity = userCommunities.find(c => c.id === orgId);
+            await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: docId });
+            userProfile.activeCommunityId = docId;
+            activeCommunity = userCommunities.find(c => c.docId === docId);
             
             updateActiveCommunityUI();
             fetchCommunityMembers();
-            renderCommunity();
+            loadRealCommunity();
         };
 
-        // Add Group Logic
+        // ==========================================
+        // 9. CREATE GROUP (Production Transactions)
+        // ==========================================
         window.openAddGroupModal = function() {
             $("newGroupName").value = "";
             $("cropImage").src = "";
             $("cropImage").style.display = "none";
             $("cropPlaceholder").style.display = "block";
             
-            // Render member selection
             const list = $("memberSelectList");
             list.innerHTML = membersList.map(m => {
                 const avatar = m.photoURL ? `<img src="${esc(m.photoURL)}">` : initials(m.fullName);
@@ -717,15 +941,12 @@
                         <span style="font-size:14px; font-weight:500;">${esc(m.fullName)}</span>
                     </label>
                 `;
-            }).join('');
+            }).join('') || `<div style="text-align:center; padding:20px; color:var(--gray);">No members found.</div>`;
 
             $("addGroupModal").classList.add("active");
         };
 
-        // Group Logo Upload & Crop
-        $("cropContainer").addEventListener('click', () => {
-            $("groupLogoInput").click();
-        });
+        $("cropContainer").addEventListener('click', () => { $("groupLogoInput").click(); });
 
         $("groupLogoInput").addEventListener('change', (e) => {
             const file = e.target.files[0];
@@ -739,9 +960,7 @@
                 if (cropper) cropper.destroy();
                 cropper = new Cropper($("cropImage"), {
                     aspectRatio: 1, viewMode: 1, dragMode: 'move',
-                    autoCropArea: 1, restore: false, guides: false,
-                    center: false, highlight: false, cropBoxMovable: false,
-                    cropBoxResizable: false
+                    autoCropArea: 1, restore: false, guides: false
                 });
             };
             reader.readAsDataURL(file);
@@ -754,53 +973,60 @@
             const selectedCheckboxes = $("memberSelectList").querySelectorAll('input[type="checkbox"]:checked');
             const selectedUids = Array.from(selectedCheckboxes).map(cb => cb.value);
             
-            // Include creator
-            if (!selectedUids.includes(currentUser.uid)) {
-                selectedUids.push(currentUser.uid);
-            }
-
+            if (!selectedUids.includes(currentUser.uid)) selectedUids.push(currentUser.uid);
             if (selectedUids.length === 0) { alert("Select at least one member."); return; }
 
             const btn = $("createGroupBtn");
             btn.disabled = true;
-            btn.innerHTML = `<div class="spinner" style="width:16px;height:16px;border-width:2px;"></div> Creating...`;
+            btn.innerHTML = `<div class="spinner"></div> Creating...`;
 
             try {
                 let logoUrl = null;
-
-                // Upload cropped image if exists
                 if (cropper) {
                     const canvas = cropper.getCroppedCanvas({ width: 200, height: 200 });
                     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
-                    
+                    // Use your actual Cloudinary config here
                     const formData = new FormData();
                     formData.append('file', blob);
-                    formData.append('upload_preset', 'unsigned'); // Ensure this matches your Cloudinary preset
-
-                    const res = await fetch(`https://api.cloudinary.com/v1_1/dp81zzxlh/image/upload`, {
-                        method: 'POST', body: formData
-                    });
+                    formData.append('upload_preset', 'unsigned'); 
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/dp81zzxlh/image/upload`, { method: 'POST', body: formData });
                     const data = await res.json();
                     if (data.secure_url) logoUrl = data.secure_url;
                 }
 
-                // Save Group to Firestore
-                const groupId = db.collection("groups").doc().id;
-                await db.collection("groups").doc(groupId).set({
-                    id: groupId,
-                    communityId: activeCommunity.id,
+                const newGroupRef = db.collection("groups").doc();
+                
+                // Batch write to ensure all records are created together
+                const batch = db.batch();
+                
+                // 1. Create Group Document
+                batch.set(newGroupRef, {
+                    id: newGroupRef.id,
+                    organisationId: activeCommunity.docId,
                     name: name,
                     logoUrl: logoUrl,
                     type: "custom",
-                    members: selectedUids,
                     creatorId: currentUser.uid,
                     createdAt: FieldValue.serverTimestamp(),
                     updatedAt: FieldValue.serverTimestamp(),
                     lastMessage: "Group created."
                 });
 
+                // 2. Create Member Documents
+                selectedUids.forEach(uid => {
+                    const memberRef = newGroupRef.collection("members").doc(uid);
+                    batch.set(memberRef, {
+                        userId: uid,
+                        role: uid === currentUser.uid ? 'admin' : 'member',
+                        joinedAt: FieldValue.serverTimestamp()
+                    });
+                });
+
+                await batch.commit();
                 closeModal('addGroupModal');
-                renderCommunity();
+                
+                // Route to the new group immediately
+                window.location.href = `inbox.html?type=group&id=${newGroupRef.id}`;
 
             } catch (err) {
                 console.error(err);
@@ -812,34 +1038,39 @@
         };
 
         // ==========================================
-        // 7. SEARCH LOGIC
+        // 10. SEARCH (Local Filtering for loaded data)
         // ==========================================
         window.handleSearch = function() {
             clearTimeout(searchTimeout);
             const term = $("globalSearch").value.trim().toLowerCase();
             
             searchTimeout = setTimeout(() => {
-                if (activeTab === 'community') {
+                const container = $("chatListContainer");
+                if (activeTab === 'inbox') {
                     if (term === "") {
-                        renderGroupsList(allCommunityGroups);
+                        renderChatList(container, cachedInboxChats);
                     } else {
-                        const filtered = allCommunityGroups.filter(g => 
+                        const filtered = cachedInboxChats.filter(c => 
+                            c.name.toLowerCase().includes(term) || 
+                            (c.lastMessage && c.lastMessage.toLowerCase().includes(term))
+                        );
+                        renderChatList(container, filtered);
+                    }
+                } else {
+                    if (term === "") {
+                        renderChatList(container, cachedCommunityGroups);
+                    } else {
+                        const filtered = cachedCommunityGroups.filter(g => 
                             g.name.toLowerCase().includes(term) || 
                             (g.lastMessage && g.lastMessage.toLowerCase().includes(term))
                         );
-                        renderGroupsList(filtered);
-                    }
-                } else {
-                    // Inbox search logic
-                    if (term === "") {
-                        renderInbox();
-                    } else {
-                        // Filter allInboxChats
-                        // renderInboxList(filtered)
+                        renderChatList(container, filtered);
                     }
                 }
             }, 300);
         };
+
+        window.closeModal = function(id) { $(id).classList.remove("active"); };
 
     </script>
 </body>
