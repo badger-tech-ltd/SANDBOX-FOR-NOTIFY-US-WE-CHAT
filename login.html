@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,7 +51,6 @@
     }
 
     /* BRAND HEADER */
-
     .header {
       width: 100%;
       max-width: 460px;
@@ -70,42 +68,42 @@
       height: 46px;
       object-fit: cover;
       border-radius: 50%;
+      /* Removed color filter to keep brand identity */
     }
 
     .brand-text h1 {
       font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.7px;
-      color: #111111;
+      color: var(--black);
     }
 
     .brand-text h1 span {
-      color: #2878ee;
+      color: var(--black); /* Forced B&W */
     }
 
     .brand-text p {
       margin-top: 3px;
-      color: #777777;
+      color: var(--muted);
       font-size: 11px;
     }
 
     /* MAIN CARD */
-
     .login-container {
       width: 100%;
       max-width: 460px;
     }
 
     .login-card {
-      background: #ffffff;
-      border: 1px solid #e8e8e8;
+      background: var(--white);
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 36px;
       box-shadow: 0 8px 35px rgba(0, 0, 0, 0.035);
     }
 
     .welcome-label {
-      color: #555555;
+      color: var(--muted);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1.5px;
@@ -114,7 +112,7 @@
     }
 
     .card-title {
-      color: #111111;
+      color: var(--black);
       font-size: 27px;
       font-weight: 800;
       letter-spacing: -1px;
@@ -123,7 +121,7 @@
     }
 
     .description {
-      color: #777777;
+      color: var(--muted);
       font-size: 13px;
       line-height: 1.7;
       text-align: center;
@@ -131,7 +129,6 @@
     }
 
     /* FORM */
-
     .form-group {
       margin-bottom: 19px;
     }
@@ -140,7 +137,7 @@
       display: block;
       font-size: 13px;
       font-weight: 700;
-      color: #222222;
+      color: var(--dark);
       margin-bottom: 8px;
     }
 
@@ -154,15 +151,15 @@
       padding: 0 15px;
       border: 1px solid var(--border);
       border-radius: 9px;
-      background: #ffffff;
-      color: #111111;
+      background: var(--white);
+      color: var(--black);
       font-size: 14px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .form-group input:focus {
-      border-color: #222222;
+      border-color: var(--black);
       box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
     }
 
@@ -181,7 +178,7 @@
       transform: translateY(-50%);
       border: none;
       background: transparent;
-      color: #444444;
+      color: var(--dark);
       cursor: pointer;
       width: 36px;
       height: 36px;
@@ -191,7 +188,7 @@
     }
 
     .password-toggle:hover {
-      background: #f2f2f2;
+      background: var(--background);
     }
 
     .password-toggle svg {
@@ -205,7 +202,6 @@
     }
 
     /* FORGOT PASSWORD */
-
     .forgot-password {
       display: flex;
       justify-content: flex-end;
@@ -214,7 +210,7 @@
     }
 
     .forgot-password a {
-      color: #333333;
+      color: var(--dark);
       font-size: 12px;
       font-weight: 700;
       text-decoration: underline;
@@ -222,7 +218,6 @@
     }
 
     /* MESSAGE */
-
     .message {
       display: none;
       padding: 12px 14px;
@@ -232,37 +227,33 @@
       line-height: 1.6;
     }
 
-    .message.show {
-      display: block;
-    }
-
+    .message.show { display: block; }
+    
     .message.error {
-      color: #a32318;
+      color: var(--black);
       background: #fff2f0;
       border: 1px solid #f5d2ce;
     }
 
     .message.success {
-      color: #176b43;
-      background: #edf8f1;
-      border: 1px solid #ccebd7;
+      color: var(--white);
+      background: var(--black);
     }
 
     .message.info {
-      color: #333333;
+      color: var(--dark);
       background: #f3f3f3;
       border: 1px solid #e4e4e4;
     }
 
     /* PRIMARY BUTTON */
-
     .btn-primary {
       width: 100%;
       min-height: 53px;
       border: none;
       border-radius: 9px;
-      background: #111111;
-      color: #ffffff;
+      background: var(--black);
+      color: var(--white);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -280,13 +271,12 @@
     }
 
     /* GOOGLE BUTTON */
-
     .divider {
       display: flex;
       align-items: center;
       gap: 13px;
       margin: 23px 0;
-      color: #888888;
+      color: var(--muted);
       font-size: 12px;
     }
 
@@ -295,16 +285,16 @@
       content: "";
       flex: 1;
       height: 1px;
-      background: #e7e7e7;
+      background: var(--border);
     }
 
     .btn-google {
       width: 100%;
       min-height: 51px;
-      border: 1px solid #dddddd;
+      border: 1px solid var(--border);
       border-radius: 9px;
-      background: #ffffff;
-      color: #222222;
+      background: var(--white);
+      color: var(--dark);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -315,7 +305,7 @@
     }
 
     .btn-google:hover:not(:disabled) {
-      background: #f8f8f8;
+      background: var(--background);
     }
 
     .btn-google:disabled {
@@ -329,41 +319,43 @@
     }
 
     /* SIGNUP LINK */
-
     .signup-link {
       margin-top: 24px;
       text-align: center;
-      color: #777777;
+      color: var(--muted);
       font-size: 12px;
     }
 
     .signup-link a {
-      color: #111111;
+      color: var(--black);
       font-weight: 800;
       text-decoration: underline;
     }
 
     /* FOOTER */
-
     .footer {
       margin-top: 24px;
       text-align: center;
-      color: #999999;
+      color: var(--muted);
       font-size: 11px;
     }
 
     /* LOADING */
-
     .spinner {
       width: 17px;
       height: 17px;
-      border: 2px solid #ffffff55;
-      border-top-color: #ffffff;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: var(--white);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
       display: inline-block;
       vertical-align: middle;
       margin-right: 8px;
+    }
+    
+    .btn-google .spinner {
+      border-color: rgba(0,0,0,0.2);
+      border-top-color: var(--black);
     }
 
     @keyframes spin {
@@ -373,34 +365,15 @@
     button:focus-visible,
     input:focus-visible,
     a:focus-visible {
-      outline: 2px solid #222222;
+      outline: 2px solid var(--black);
       outline-offset: 3px;
     }
 
     @media (max-width: 480px) {
-      body {
-        padding: 22px 14px;
-      }
-
-      .login-card {
-        padding: 27px 21px;
-      }
-
-      .card-title {
-        font-size: 24px;
-      }
-
-      .brand-logo {
-        width: 42px;
-        height: 42px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
+      body { padding: 22px 14px; }
+      .login-card { padding: 27px 21px; }
+      .card-title { font-size: 24px; }
+      .brand-logo { width: 42px; height: 42px; }
     }
   </style>
 </head>
@@ -408,148 +381,78 @@
 <body>
 
   <!-- NOTIFY US BRAND -->
-
   <header class="header">
     <a href="index.html" class="brand">
-
-      <img
-        src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-        alt="NotifyUs logo"
-        class="brand-logo"
-      >
-
+      <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs logo" class="brand-logo">
       <div class="brand-text">
         <h1>NotifyUs<span>WeChat</span></h1>
         <p>Everything in one app</p>
       </div>
-
     </a>
   </header>
 
   <main class="login-container">
-
     <section class="login-card">
-
       <div class="welcome-label">WELCOME BACK</div>
-
       <h2 class="card-title">Sign in to your account</h2>
-
       <p class="description">
         Welcome back! Sign in to continue connecting with people and organisations.
       </p>
 
       <form id="loginForm" novalidate>
-
         <!-- EMAIL -->
-
         <div class="form-group">
           <label for="email">Email address</label>
-
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="you@example.com"
-            autocomplete="email"
-            maxlength="254"
-            required
-          >
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
         </div>
 
         <!-- PASSWORD -->
-
         <div class="form-group">
-
           <label for="password">Password</label>
-
           <div class="input-wrap">
-
-            <input
-              type="password"
-              id="password"
-              name="password"
-              class="password-input"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            >
-
-            <button
-              type="button"
-              class="password-toggle"
-              id="togglePassword"
-              aria-label="Show password"
-              aria-pressed="false"
-            >
-
+            <input type="password" id="password" name="password" class="password-input" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
-
             </button>
-
           </div>
-
         </div>
 
         <!-- FORGOT PASSWORD -->
-
         <div class="forgot-password">
           <a href="#" id="forgotPassword">Forgot password?</a>
         </div>
 
         <!-- MESSAGE -->
-
-        <div
-          id="formMessage"
-          class="message"
-          role="status"
-          aria-live="polite"
-        ></div>
+        <div id="formMessage" class="message" role="status" aria-live="polite"></div>
 
         <!-- SIGN IN -->
-
-        <button type="submit" id="loginBtn" class="btn-primary">
-          Sign In
-        </button>
-
+        <button type="submit" id="loginBtn" class="btn-primary">Sign In</button>
       </form>
 
       <div class="divider">OR</div>
 
       <!-- GOOGLE SIGN IN -->
-
       <button type="button" id="googleBtn" class="btn-google">
-
-        <img
-          src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-          alt=""
-        >
-
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
         Continue with Google
-
       </button>
 
       <p class="signup-link">
         Don't have an account?
         <a href="signup.html">Create account</a>
       </p>
-
     </section>
 
     <footer class="footer">
       © <span id="year"></span> NotifyUsWeChat. All rights reserved.
     </footer>
-
   </main>
 
   <script type="module">
-
-    import {
-      initializeApp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
       getAuth,
       signInWithEmailAndPassword,
@@ -558,13 +461,12 @@
       sendEmailVerification,
       sendPasswordResetEmail,
       reload,
-      signOut
+      signOut,
+      setPersistence,
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-
     // FIREBASE CONFIGURATION
-    // Same configuration as signup.html
-
     const firebaseConfig = {
       apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
       authDomain: "notify-us-we-chat.firebaseapp.com",
@@ -576,378 +478,191 @@
       measurementId: "G-0PL9C5GG1W"
     };
 
-
     // INITIALIZE FIREBASE
-
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const googleProvider = new GoogleAuthProvider();
 
-
     // ELEMENTS
-
     const loginForm = document.getElementById("loginForm");
-
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
-
     const loginBtn = document.getElementById("loginBtn");
     const googleBtn = document.getElementById("googleBtn");
-
     const messageBox = document.getElementById("formMessage");
     const forgotPassword = document.getElementById("forgotPassword");
-
+    const togglePassword = document.getElementById("togglePassword");
 
     // YEAR
-
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
-
+    document.getElementById("year").textContent = new Date().getFullYear();
 
     // MESSAGE HANDLING
-
     function showMessage(message, type = "error") {
-
       messageBox.textContent = message;
       messageBox.className = "message show " + type;
-
     }
 
     function clearMessage() {
-
       messageBox.textContent = "";
       messageBox.className = "message";
-
     }
 
-
     // BUTTON LOADING
-
     function setLoading(button, loading, originalText) {
-
       button.disabled = loading;
-
       button.innerHTML = loading
         ? '<span class="spinner"></span>Please wait...'
         : originalText;
-
     }
 
-
     // PASSWORD VISIBILITY
-
-    const togglePassword = document.getElementById("togglePassword");
-
     togglePassword.addEventListener("click", () => {
-
       const show = passwordInput.type === "password";
-
       passwordInput.type = show ? "text" : "password";
-
-      togglePassword.setAttribute(
-        "aria-pressed",
-        String(show)
-      );
-
-      togglePassword.setAttribute(
-        "aria-label",
-        show ? "Hide password" : "Show password"
-      );
-
+      togglePassword.setAttribute("aria-pressed", String(show));
+      togglePassword.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      
       togglePassword.innerHTML = show
-
         ? `<svg viewBox="0 0 24 24" aria-hidden="true">
              <path d="M3 3l18 18"/>
              <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
              <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1"/>
              <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
            </svg>`
-
         : `<svg viewBox="0 0 24 24" aria-hidden="true">
              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
              <circle cx="12" cy="12" r="3"/>
            </svg>`;
-
     });
 
-
     // FIREBASE ERROR MESSAGES
-
     function getErrorMessage(error) {
-
       const errors = {
-
-        "auth/invalid-email":
-          "Please enter a valid email address.",
-
-        "auth/invalid-credential":
-          "Incorrect email or password. Please try again.",
-
-        "auth/user-not-found":
-          "No account was found with this email address.",
-
-        "auth/wrong-password":
-          "Incorrect email or password. Please try again.",
-
-        "auth/user-disabled":
-          "This account has been disabled. Please contact support.",
-
-        "auth/too-many-requests":
-          "Too many attempts. Please wait and try again.",
-
-        "auth/network-request-failed":
-          "Network error. Please check your internet connection.",
-
-        "auth/unauthorized-domain":
-          "This website domain is not authorised in Firebase Authentication.",
-
-        "auth/popup-closed-by-user":
-          "Google sign-in was cancelled.",
-
-        "auth/popup-blocked":
-          "Your browser blocked the Google sign-in popup. Please allow popups and try again."
-
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/invalid-credential": "Incorrect email or password. Please try again.",
+        "auth/user-not-found": "No account was found with this email address.",
+        "auth/wrong-password": "Incorrect email or password. Please try again.",
+        "auth/user-disabled": "This account has been disabled. Please contact support.",
+        "auth/too-many-requests": "Too many attempts. Please wait and try again.",
+        "auth/network-request-failed": "Network error. Please check your internet connection.",
+        "auth/unauthorized-domain": "This website domain is not authorised in Firebase Authentication.",
+        "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+        "auth/popup-blocked": "Your browser blocked the Google sign-in popup. Please allow popups and try again."
       };
-
-      return errors[error.code] ||
-        "Unable to sign in. Please try again.";
-
+      return errors[error.code] || "Unable to sign in. Please try again.";
     }
 
-
     // EMAIL AND PASSWORD LOGIN
-
     loginForm.addEventListener("submit", async (event) => {
-
       event.preventDefault();
-
       clearMessage();
 
       const email = emailInput.value.trim();
       const password = passwordInput.value;
 
       if (!email || !password) {
-
         showMessage("Please enter your email address and password.");
         return;
-
       }
 
       setLoading(loginBtn, true, "Sign In");
-
       let signedInUser = null;
 
       try {
+        // SET PERSISTENCE TO LOCAL (PERSISTENT SESSION)
+        await setPersistence(auth, browserLocalPersistence);
 
         // SIGN IN WITH FIREBASE
-
-        const credential = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
+        const credential = await signInWithEmailAndPassword(auth, email, password);
         signedInUser = credential.user;
 
-
-        // REFRESH USER INFORMATION FROM FIREBASE
-
+        // REFRESH USER INFORMATION
         await reload(signedInUser);
 
-
         // CHECK EMAIL VERIFICATION
-
         if (!signedInUser.emailVerified) {
-
-          // SEND ANOTHER VERIFICATION EMAIL
-
           try {
-
             await sendEmailVerification(signedInUser);
-
             showMessage(
               "Your email address has not been verified yet. A new verification link has been sent to " +
-              signedInUser.email +
-              ". Open your email, click the verification link, then return here to sign in.",
+              signedInUser.email + ". Open your email, click the verification link, then return here to sign in.",
               "info"
             );
-
           } catch (verificationError) {
-
-            console.error(
-              "Verification email error:",
-              verificationError
-            );
-
+            console.error("Verification email error:", verificationError);
             showMessage(
-              "Your email address has not been verified yet. Please check your email inbox (including the spam or junk folder) for the verification email we sent. Click the verification link, then return here and sign in again.",
-    "info"
+              "Your email address has not been verified yet. Please check your email inbox (including spam) for the verification link.",
+              "info"
             );
-
           }
-
-          // DO NOT ALLOW UNVERIFIED ACCESS
-
           await signOut(auth);
-
           setLoading(loginBtn, false, "Sign In");
-
           return;
-
         }
-
 
         // VERIFIED USER: ALLOW ACCESS
-
-        showMessage(
-          "Email verified successfully. Welcome back! Redirecting...",
-          "success"
-        );
-
+        showMessage("Email verified successfully. Welcome back! Redirecting...", "success");
         window.location.href = "index.html";
 
-
       } catch (error) {
-
         console.error("Login error:", error);
-
-        // SIGN OUT IF LOGIN PROCESS FAILS AFTER AUTHENTICATION
-
         if (signedInUser && auth.currentUser) {
-
-          try {
-
-            await signOut(auth);
-
-          } catch (signOutError) {
-
-            console.error("Sign-out error:", signOutError);
-
-          }
-
+          try { await signOut(auth); } catch (e) { console.error(e); }
         }
-
         showMessage(getErrorMessage(error));
-
         setLoading(loginBtn, false, "Sign In");
-
       }
-
     });
 
-
     // FORGOT PASSWORD
-
     forgotPassword.addEventListener("click", async (event) => {
-
       event.preventDefault();
-
       clearMessage();
-
       const email = emailInput.value.trim();
 
       if (!email) {
-
-        showMessage(
-          "Please enter your email address first, then click Forgot password."
-        );
-
+        showMessage("Please enter your email address first, then click Forgot password.");
         emailInput.focus();
-
         return;
-
       }
 
       try {
-
         await sendPasswordResetEmail(auth, email);
-
-        showMessage(
-          "If an account exists with this email, a password reset link will be sent. Check your inbox.",
-          "success"
-        );
-
+        showMessage("If an account exists with this email, a password reset link will be sent. Check your inbox.", "success");
       } catch (error) {
-
         console.error("Password reset error:", error);
-
         showMessage(getErrorMessage(error));
-
       }
-
     });
-
 
     // GOOGLE SIGN IN
-
     googleBtn.addEventListener("click", async () => {
-
       clearMessage();
-
-      setLoading(
-        googleBtn,
-        true,
-        "Continue with Google"
-      );
+      setLoading(googleBtn, true, "Continue with Google");
 
       try {
+        // SET PERSISTENCE TO LOCAL
+        await setPersistence(auth, browserLocalPersistence);
 
-        const result = await signInWithPopup(
-          auth,
-          googleProvider
-        );
-
+        const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
 
-        // GOOGLE PROVIDES VERIFIED EMAIL ADDRESSES
-        // FOR ITS NORMAL EMAIL-VERIFIED ACCOUNTS.
-
         if (!user.emailVerified) {
-
           await signOut(auth);
-
-          showMessage(
-            "Your Google account email could not be verified. Please use a verified Google account.",
-            "error"
-          );
-
-          setLoading(
-            googleBtn,
-            false,
-            "Continue with Google"
-          );
-
+          showMessage("Your Google account email could not be verified.", "error");
+          setLoading(googleBtn, false, "Continue with Google");
           return;
-
         }
 
-        showMessage(
-          "Welcome back, " +
-          (user.displayName || "User") +
-          "! Redirecting...",
-          "success"
-        );
-
+        showMessage("Welcome back, " + (user.displayName || "User") + "! Redirecting...", "success");
         window.location.href = "index.html";
 
-
       } catch (error) {
-
         console.error("Google login error:", error);
-
         showMessage(getErrorMessage(error));
-
-        setLoading(
-          googleBtn,
-          false,
-          "Continue with Google"
-        );
-
+        setLoading(googleBtn, false, "Continue with Google");
       }
-
     });
-
   </script>
-
 </body>
 </html>
