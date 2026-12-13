@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chat | NotifyUs</title>
+    <title>Inbox | All-in-one.app</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,6 @@
             --radius-lg: 20px;
             --radius-full: 9999px;
             --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
-            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
             
             --header-height: 65px;
             --topics-height: 50px;
@@ -216,6 +215,22 @@
             animation: spin 1s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Error State */
+        .error-state {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--white); z-index: 999;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; text-align: center;
+        }
+        .error-state.show { display: flex; }
+        .error-state i { font-size: 64px; color: var(--error-red); margin-bottom: 20px; }
+        .error-state h2 { font-size: 20px; margin-bottom: 10px; }
+        .error-state p { color: var(--gray); font-size: 14px; margin-bottom: 20px; max-width: 400px; }
+        .btn-back {
+            padding: 12px 24px; background: var(--black); color: var(--white);
+            border-radius: var(--radius-md); font-weight: 600; text-decoration: none;
+        }
     </style>
 </head>
 <body>
@@ -226,16 +241,23 @@
         <span>Opening conversation...</span>
     </div>
 
+    <!-- Error Screen -->
+    <div class="error-state" id="errorState">
+        <i class="ph ph-warning-circle"></i>
+        <h2>Unable to open chat</h2>
+        <p id="errorMessage">You do not have permission to view this conversation, or it no longer exists.</p>
+        <a href="chats.html" class="btn-back">Return to Chats</a>
+    </div>
+
     <!-- HEADER -->
-    <header>
+    <header id="chatHeader" style="display: none;">
         <div class="header-left">
-            <!-- Returns to chats.html -->
             <a href="chats.html" class="back-btn"><i class="ph ph-arrow-left"></i></a>
             <div class="chat-avatar" id="headerAvatar">G</div>
             <div class="chat-info">
                 <div class="chat-name" id="headerName">Loading...</div>
                 <div class="chat-status" id="headerStatus">
-                    <span id="statusText">Group</span>
+                    <span id="statusText">Loading...</span>
                 </div>
             </div>
         </div>
@@ -248,17 +270,16 @@
 
     <!-- TOPICS BAR (Only for Groups with Topics) -->
     <div class="topics-bar" id="topicsBar">
-        <div class="topic-pill active" data-topic="general" onclick="switchTopic('general', this)">General</div>
         <!-- Topics injected dynamically -->
     </div>
 
     <!-- MESSAGES AREA -->
-    <div class="messages-container" id="messagesContainer">
+    <div class="messages-container" id="messagesContainer" style="display: none;">
         <!-- Messages injected via JS -->
     </div>
 
     <!-- COMPOSER -->
-    <div class="composer-container">
+    <div class="composer-container" id="composerContainer" style="display: none;">
         <!-- Official Identity Switcher -->
         <div class="identity-selector" id="identitySelectorContainer" style="display: none;">
             <span>Sending as:</span>
@@ -328,10 +349,11 @@
         let userProfile = {};
         let activeCommunity = null;
         let chatContext = {
-            type: null, // 'group' or 'personal'
-            id: null,   // groupId or otherUserId
+            type: null, // 'direct' or 'group'
+            id: null,   // conversationId or groupId
             name: '',
-            logoUrl: null
+            logoUrl: null,
+            participants: [] // For direct chats
         };
         
         let activeTopic = 'general';
@@ -341,112 +363,190 @@
         // URL Parameters
         const urlParams = new URLSearchParams(window.location.search);
         const paramType = urlParams.get('type');
-        const paramGroupId = urlParams.get('groupId');
-        const paramUserId = urlParams.get('userId');
+        const paramId = urlParams.get('id');
 
         // ==========================================
-        // 3. INITIALIZATION
+        // 3. INITIALIZATION & SECURITY
         // ==========================================
         auth.onAuthStateChanged(async (user) => {
             if (!user) { window.location.replace("login.html"); return; }
             currentUser = user;
 
+            // Validate URL params
+            if (!paramType || !paramId) {
+                showError("Invalid conversation link. Missing parameters.");
+                return;
+            }
+
             try {
                 const snap = await db.collection("users").doc(user.uid).get();
                 if (snap.exists) userProfile = snap.data();
-            } catch (err) { console.error(err); }
+            } catch (err) { console.error("Profile load error:", err); }
 
-            if (paramType === 'group' && paramGroupId) {
-                await initGroupChat(paramGroupId);
-            } else if (paramType === 'personal' && paramUserId) {
-                await initPersonalChat(paramUserId);
+            if (paramType === 'direct') {
+                await initDirectChat(paramId);
+            } else if (paramType === 'group') {
+                await initGroupChat(paramId);
             } else {
-                alert("Invalid chat selection. Returning to chats.");
-                window.location.replace("chats.html");
+                showError("Unknown conversation type.");
             }
         });
+
+        function showError(msg) {
+            $("loadingOverlay").style.display = "none";
+            $("errorState").classList.add("show");
+            if (msg) $("errorMessage").textContent = msg;
+        }
+
+        function hideLoadersAndShowChat() {
+            $("loadingOverlay").style.display = "none";
+            $("chatHeader").style.display = "flex";
+            $("messagesContainer").style.display = "flex";
+            $("composerContainer").style.display = "block";
+        }
 
         // ==========================================
         // 4. CHAT INITIALIZATION
         // ==========================================
+        async function initDirectChat(convId) {
+            try {
+                const convDoc = await db.collection("conversations").doc(convId).get();
+                if (!convDoc.exists) throw new Error("Conversation not found.");
+                
+                const convData = convDoc.data();
+                
+                // SECURITY CHECK: Ensure current user is a participant
+                if (!convData.participants || !convData.participants.includes(currentUser.uid)) {
+                    throw new Error("You are not a participant in this conversation.");
+                }
+
+                // Find the other user
+                const otherUserId = convData.participants.find(id => id !== currentUser.uid);
+                const otherUserDoc = await db.collection("users").doc(otherUserId).get();
+                
+                if (!otherUserDoc.exists) throw new Error("The other user no longer exists.");
+                const otherUser = otherUserDoc.data();
+
+                chatContext = {
+                    type: 'direct',
+                    id: convId,
+                    name: otherUser.fullName || "Unknown User",
+                    logoUrl: otherUser.photoURL,
+                    participants: convData.participants
+                };
+
+                // Update Header UI
+                $("headerName").textContent = chatContext.name;
+                $("headerAvatar").innerHTML = chatContext.logoUrl 
+                    ? `<img src="${esc(chatContext.logoUrl)}">` 
+                    : initials(chatContext.name);
+                $("statusText").textContent = "Direct Message";
+
+                // Setup Official Identity (Check if either user is part of an active community)
+                await loadActiveCommunityForIdentity(otherUser.uid);
+
+                hideLoadersAndShowChat();
+                listenToMessages();
+
+            } catch (err) {
+                console.error(err);
+                showError(err.message);
+            }
+        }
+
         async function initGroupChat(groupId) {
             try {
-                // Fetch Group Data
                 const groupDoc = await db.collection("groups").doc(groupId).get();
-                
-                if (!groupDoc.exists) throw new Error("Group not found");
+                if (!groupDoc.exists) throw new Error("Group not found.");
                 
                 const groupData = groupDoc.data();
+
+                // SECURITY CHECK: Ensure user is a member via subcollection
+                const memberDoc = await db.collection("groups").doc(groupId).collection("members").doc(currentUser.uid).get();
+                if (!memberDoc.exists) {
+                    throw new Error("You are not a member of this group.");
+                }
+
                 chatContext = {
                     type: 'group',
                     id: groupId,
                     name: groupData.name,
-                    logoUrl: groupData.logoUrl
+                    logoUrl: groupData.logoUrl,
+                    organisationId: groupData.organisationId
                 };
-
-                // Fetch Community Data for Official Roles
-                if (groupData.communityId) {
-                    const orgDoc = await db.collection("organisations").doc(groupData.communityId).get();
-                    if (orgDoc.exists) activeCommunity = { id: orgDoc.id, ...orgDoc.data() };
-                }
 
                 // Update Header UI
                 $("headerName").textContent = groupData.name;
                 $("headerAvatar").innerHTML = groupData.logoUrl 
                     ? `<img src="${esc(groupData.logoUrl)}">` 
                     : initials(groupData.name);
+                $("statusText").textContent = "Group Chat";
 
-                // Setup Topics if they exist
+                // Setup Topics
                 if (groupData.topics && Array.isArray(groupData.topics) && groupData.topics.length > 0) {
                     setupTopics(groupData.topics);
+                } else {
+                    // Default topic
+                    activeTopic = 'general';
                 }
 
-                // Setup Official Identity Switcher
-                setupIdentitySwitcher();
+                // Load Community for Official Roles
+                if (groupData.organisationId) {
+                    await loadActiveCommunityForIdentity(null, groupData.organisationId);
+                }
 
-                // Hide loader & start listener
-                $("loadingOverlay").style.display = "none";
+                hideLoadersAndShowChat();
                 listenToMessages();
 
             } catch (err) {
                 console.error(err);
-                alert("Error loading group: " + err.message);
-                window.location.replace("chats.html");
+                showError(err.message);
             }
         }
 
-        async function initPersonalChat(otherUserId) {
+        // ==========================================
+        // 5. ORGANISATION & IDENTITY
+        // ==========================================
+        async function loadActiveCommunityForIdentity(targetUserId = null, directOrgId = null) {
             try {
-                const userDoc = await db.collection("users").doc(otherUserId).get();
-                if (!userDoc.exists) throw new Error("User not found");
+                let orgIdToResolve = directOrgId;
+
+                // If no direct org ID, find user's active community
+                if (!orgIdToResolve) {
+                    const userSnap = await db.collection("users").doc(currentUser.uid).get();
+                    if (userSnap.exists && userSnap.data().activeCommunityId) {
+                        orgIdToResolve = userSnap.data().activeCommunityId;
+                    }
+                }
+
+                if (!orgIdToResolve) return;
+
+                // Resolve legacy org ID issue
+                const orgQuery = await db.collection("organisations").where("id", "==", orgIdToResolve).limit(1).get();
+                const orgDoc = !orgQuery.empty ? orgQuery.docs[0] : await db.collection("organisations").doc(orgIdToResolve).get();
                 
-                const otherUser = userDoc.data();
-                chatContext = {
-                    type: 'personal',
-                    id: otherUserId,
-                    name: otherUser.fullName || "Unknown User",
-                    logoUrl: otherUser.photoURL
-                };
+                if (!orgDoc || !orgDoc.exists) return;
+                activeCommunity = { id: orgDoc.id, ...orgDoc.data() };
 
-                $("headerName").textContent = chatContext.name;
-                $("headerAvatar").innerHTML = chatContext.logoUrl 
-                    ? `<img src="${esc(chatContext.logoUrl)}">` 
-                    : initials(chatContext.name);
-                $("statusText").textContent = "Online"; // Placeholder
+                // Setup Identity Switcher
+                const roles = userProfile.roles?.[activeCommunity.id] || [];
+                if (roles.length > 0) {
+                    const container = $("identitySelectorContainer");
+                    const select = $("identitySelect");
+                    container.style.display = "flex";
 
-                $("loadingOverlay").style.display = "none";
-                listenToMessages();
-
-            } catch (err) {
-                console.error(err);
-                alert("Error loading chat.");
-                window.location.replace("chats.html");
+                    roles.forEach(role => {
+                        const opt = document.createElement('option');
+                        opt.value = role;
+                        opt.textContent = `${role} (${activeCommunity.name})`;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                console.warn("Failed to load identity context:", e);
             }
         }
 
-        // ==========================================
-        // 5. TOPICS & IDENTITY
-        // ==========================================
         function setupTopics(topics) {
             const bar = $("topicsBar");
             bar.classList.add("show");
@@ -457,6 +557,7 @@
                     ${esc(t.name)}
                 </div>
             `).join('');
+            activeTopic = 'general';
         }
 
         window.switchTopic = function(topicId, el) {
@@ -468,26 +569,6 @@
             listenToMessages(); // Re-subscribe with new topic
         };
 
-        function setupIdentitySwitcher() {
-            if (!activeCommunity) return;
-            
-            // Check if user has roles in this community
-            const roles = userProfile.roles?.[activeCommunity.id] || [];
-            if (roles.length === 0) return;
-
-            const container = $("identitySelectorContainer");
-            const select = $("identitySelect");
-            container.style.display = "flex";
-
-            // Add roles to select
-            roles.forEach(role => {
-                const opt = document.createElement('option');
-                opt.value = role; // e.g. "Guild Prime Minister"
-                opt.textContent = `${role} (${activeCommunity.name})`;
-                select.appendChild(opt);
-            });
-        }
-
         // ==========================================
         // 6. REAL-TIME MESSAGES
         // ==========================================
@@ -495,9 +576,9 @@
             if (unsubscribeMessages) unsubscribeMessages();
 
             const container = $("messagesContainer");
+            container.innerHTML = `<div style="text-align:center; padding:20px; font-size:13px; color:var(--gray);">Loading messages...</div>`;
             let query;
 
-            // Build Firestore Query based on context
             if (chatContext.type === 'group') {
                 query = db.collection("messages")
                     .where("groupId", "==", chatContext.id)
@@ -505,20 +586,26 @@
                     .orderBy("createdAt", "asc")
                     .limit(100);
             } else {
-                // Personal chat: check if current user is sender or receiver
-                const chatId = [currentUser.uid, chatContext.id].sort().join("_");
+                // Direct chat
                 query = db.collection("messages")
-                    .where("chatId", "==", chatId)
+                    .where("conversationId", "==", chatContext.id)
                     .orderBy("createdAt", "asc")
                     .limit(100);
             }
 
             unsubscribeMessages = query.onSnapshot((snapshot) => {
+                // Only clear on initial load or topic switch
+                if (container.innerHTML.includes("Loading messages...") || snapshot.metadata.fromCache) {
+                    container.innerHTML = '';
+                    lastMessageDateStr = null;
+                }
+
                 snapshot.docChanges().forEach((change) => {
                     if (change.type === "added") {
                         const msg = change.doc.data();
                         renderMessage(msg, change.doc.id);
                     }
+                    // Note: For production, handle 'modified' (edits/reads) and 'removed' (deletes) here
                 });
                 scrollToBottom();
             }, (error) => {
@@ -547,7 +634,7 @@
 
             const officialBadge = msg.isOfficial ? `<span class="official-badge"><i class="ph ph-seal-check"></i> ${esc(msg.senderRole)}</span>` : '';
             const senderName = (!isOutgoing && chatContext.type === 'group') 
-                ? `<div class="sender-name">${esc(msg.senderName)}</div>` : '';
+                ? `<div class="sender-name">${esc(msg.senderName || 'Unknown')}</div>` : '';
 
             const html = `
                 <div class="message-row ${isOutgoing ? 'outgoing' : 'incoming'}" id="msg-${id}">
@@ -594,10 +681,9 @@
             if (!text) return;
 
             const identitySelect = $("identitySelect");
-            const selectedIdentity = identitySelect ? identitySelect.value : 'personal';
+            const selectedIdentity = (identitySelect && identitySelect.style.display !== 'none') ? identitySelect.value : 'personal';
             const isOfficial = selectedIdentity !== 'personal';
 
-            // Prepare Message Payload
             const msgData = {
                 text: text,
                 senderId: currentUser.uid,
@@ -610,10 +696,10 @@
             if (chatContext.type === 'group') {
                 msgData.groupId = chatContext.id;
                 msgData.topicId = activeTopic;
-                msgData.communityId = activeCommunity?.id || null;
+                msgData.organisationId = chatContext.organisationId || null;
             } else {
-                msgData.chatId = [currentUser.uid, chatContext.id].sort().join("_");
-                msgData.recipients = [currentUser.uid, chatContext.id];
+                msgData.conversationId = chatContext.id;
+                msgData.participants = chatContext.participants;
             }
 
             // Clear UI instantly
@@ -622,16 +708,31 @@
             sendBtn.disabled = true;
 
             try {
-                // Add to Firestore
-                await db.collection("messages").add(msgData);
+                const batch = db.batch();
                 
-                // Update Group/Conversation lastMessage metadata
+                // 1. Add message
+                const msgRef = db.collection("messages").doc();
+                batch.set(msgRef, msgData);
+                
+                // 2. Update Metadata (Last message)
                 if (chatContext.type === 'group') {
-                    await db.collection("groups").doc(chatContext.id).update({
+                    const groupRef = db.collection("groups").doc(chatContext.id);
+                    batch.update(groupRef, {
                         lastMessage: isOfficial ? `[Official] ${text}` : text,
+                        lastMessageAt: FieldValue.serverTimestamp(),
                         updatedAt: FieldValue.serverTimestamp()
                     });
+                } else {
+                    const convRef = db.collection("conversations").doc(chatContext.id);
+                    batch.update(convRef, {
+                        lastMessage: text,
+                        lastMessageAt: FieldValue.serverTimestamp(),
+                        updatedAt: FieldValue.serverTimestamp(),
+                        lastMessageSenderId: currentUser.uid
+                    });
                 }
+
+                await batch.commit();
 
             } catch (err) {
                 console.error("Failed to send message:", err);
