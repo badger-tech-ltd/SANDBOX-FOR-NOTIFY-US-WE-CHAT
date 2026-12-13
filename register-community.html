@@ -123,6 +123,53 @@
         }
         .section-title i { color: var(--black); font-size: 20px; }
 
+        /* New Org Type List (Outside Container) */
+        .org-type-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .org-type-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+        .org-type-card:hover {
+            background: var(--off-white);
+            border-color: var(--black);
+            transform: translateY(-2px);
+        }
+        .org-type-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--black);
+            margin-bottom: 4px;
+        }
+        .org-type-card p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        .org-type-card i {
+            font-size: 20px;
+            color: var(--gray);
+        }
+
+        /* Guide Text */
+        .guide-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -147,27 +194,6 @@
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
             border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
         }
-
-        /* Org Type Selector */
-        .org-search-wrapper { position: relative; margin-bottom: 15px; }
-        .org-search-wrapper i {
-            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
-            color: var(--gray); font-size: 20px;
-        }
-        .org-search-wrapper input { padding-left: 45px; }
-
-        .category-list {
-            max-height: 250px; overflow-y: auto; border: 1px solid var(--light-gray);
-            border-radius: var(--radius-md); background: var(--off-white);
-        }
-        .category-item {
-            padding: 15px; border-bottom: 1px solid var(--light-gray);
-            cursor: pointer; transition: background 0.2s;
-        }
-        .category-item:last-child { border-bottom: none; }
-        .category-item:hover { background: var(--white); }
-        .category-item h4 { font-size: 15px; font-weight: 700; color: var(--black); margin-bottom: 4px; }
-        .category-item p { font-size: 12px; color: var(--gray); }
 
         /* Save Button */
         .btn-save {
@@ -195,7 +221,6 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .helper-text { font-size: 11px; color: var(--gray); margin-top: 4px; display: block; }
     </style>
 </head>
 <body>
@@ -211,7 +236,7 @@
         <button class="back-btn" onclick="window.location.href='index.html'">
             <i class="ph ph-arrow-left"></i>
         </button>
-        <div class="header-title">Register Organisation/community</div>
+        <div class="header-title">Register Organisation/Community</div>
     </header>
 
     <!-- MAIN CONTENT -->
@@ -238,23 +263,24 @@
         <!-- REGISTRATION FORM -->
         <div class="registration-form" id="registrationForm">
             
-            <!-- Phase 1: Select Type -->
-            <section class="form-section" id="typeSelectionSection">
-                <div class="section-title"><i class="ph ph-buildings"></i> What are you creating?</div>
-                <div class="form-group">
-                    <div class="org-search-wrapper">
-                        <i class="ph ph-magnifying-glass"></i>
-                        <input type="text" id="orgSearch" placeholder="Search universities, ministries, NGOs, companies...">
-                    </div>
-                    <div class="category-list" id="categoryList">
-                        <!-- Categories injected via JS -->
-                    </div>
+            <!-- Phase 1: Select Type (Now outside a container) -->
+            <div id="typeSelectionSection">
+                <p class="guide-text">What are you creating? Select one to continue.</p>
+                <div class="org-type-list" id="orgTypeList">
+                    <!-- Organisation types injected via JS -->
                 </div>
-            </section>
+            </div>
 
             <!-- Phase 2: Detailed Form (Hidden until type selected) -->
             <div id="detailedFormSection" style="display: none; flex-direction: column; gap: 20px;">
                 
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <button type="button" class="back-btn" id="backToTypesBtn" style="margin-right: 0; font-size: 20px;">
+                        <i class="ph ph-arrow-left"></i>
+                    </button>
+                    <span style="font-size: 14px; font-weight: 600; color: var(--gray);" id="selectedTypeDisplay"></span>
+                </div>
+
                 <!-- 1. Identity -->
                 <section class="form-section">
                     <div class="section-title"><i class="ph ph-info"></i> Organisation Identity</div>
@@ -413,9 +439,9 @@
         
         const typeSelectionSection = document.getElementById('typeSelectionSection');
         const detailedFormSection = document.getElementById('detailedFormSection');
-        
-        const orgSearch = document.getElementById('orgSearch');
-        const categoryList = document.getElementById('categoryList');
+        const orgTypeList = document.getElementById('orgTypeList');
+        const backToTypesBtn = document.getElementById('backToTypesBtn');
+        const selectedTypeDisplay = document.getElementById('selectedTypeDisplay');
         
         const submitBtn = document.getElementById('submitBtn');
         const formMessage = document.getElementById('formMessage');
@@ -457,45 +483,34 @@
         }
         populateCountries();
 
-        function renderCategories(filter = "") {
-            categoryList.innerHTML = '';
-            const filtered = organisationCategories.filter(c => 
-                c.title.toLowerCase().includes(filter.toLowerCase()) || 
-                c.desc.toLowerCase().includes(filter.toLowerCase())
-            );
-
-            if (filtered.length === 0) {
-                categoryList.innerHTML = '<div style="padding:15px; text-align:center; color:var(--gray);">No results found.</div>';
-                return;
-            }
-
-            filtered.forEach(cat => {
+        function renderOrgTypes() {
+            orgTypeList.innerHTML = '';
+            organisationCategories.forEach(cat => {
                 const div = document.createElement('div');
-                div.className = 'category-item';
+                div.className = 'org-type-card';
                 div.innerHTML = `
-                    <h4>${cat.title}</h4>
-                    <p>${cat.desc}</p>
+                    <div>
+                        <h4>${cat.title}</h4>
+                        <p>${cat.desc}</p>
+                    </div>
+                    <i class="ph ph-caret-right"></i>
                 `;
                 div.onclick = () => {
                     selectedCategory = cat.title;
-                    orgSearch.value = cat.title;
-                    categoryList.style.display = 'none';
+                    selectedTypeDisplay.textContent = "Creating: " + cat.title;
                     typeSelectionSection.style.display = 'none';
                     detailedFormSection.style.display = 'flex';
                 };
-                categoryList.appendChild(div);
+                orgTypeList.appendChild(div);
             });
         }
 
-        renderCategories();
+        renderOrgTypes();
 
-        orgSearch.addEventListener('input', (e) => {
-            categoryList.style.display = 'block';
-            renderCategories(e.target.value);
-        });
-
-        orgSearch.addEventListener('focus', () => {
-            categoryList.style.display = 'block';
+        backToTypesBtn.addEventListener('click', () => {
+            detailedFormSection.style.display = 'none';
+            typeSelectionSection.style.display = 'block';
+            selectedCategory = null;
         });
 
         function showMessage(text, type = 'error') {
