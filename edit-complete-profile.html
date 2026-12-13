@@ -486,7 +486,7 @@
         let originalNickname = "";
         let selectedInterests = [];
         let cropper = null;
-        let emailIsPending = false;
+        let pendingNewEmail = "";
 
         const availableInterests = [
             "Education", "Business", "Technology", "Politics & Governance",
@@ -494,200 +494,32 @@
             "Religion", "Professional Development", "Community Development"
         ];
 
-        // Comprehensive list with codes and expected lengths (excluding country code)
+        // Comprehensive list with codes and expected lengths
         const countryData = [
-            { name: "Afghanistan", code: "+93", len: 9 },
-            { name: "Albania", code: "+355", len: 9 },
-            { name: "Algeria", code: "+213", len: 9 },
-            { name: "Andorra", code: "+376", len: 6 },
-            { name: "Angola", code: "+244", len: 9 },
-            { name: "Argentina", code: "+54", len: 10 },
-            { name: "Armenia", code: "+374", len: 8 },
-            { name: "Australia", code: "+61", len: 9 },
-            { name: "Austria", code: "+43", len: 10 },
-            { name: "Azerbaijan", code: "+994", len: 9 },
-            { name: "Bahamas", code: "+1", len: 10 },
-            { name: "Bahrain", code: "+973", len: 8 },
-            { name: "Bangladesh", code: "+880", len: 10 },
-            { name: "Barbados", code: "+1", len: 10 },
-            { name: "Belarus", code: "+375", len: 9 },
-            { name: "Belgium", code: "+32", len: 9 },
-            { name: "Belize", code: "+501", len: 7 },
-            { name: "Benin", code: "+229", len: 8 },
-            { name: "Bhutan", code: "+975", len: 8 },
-            { name: "Bolivia", code: "+591", len: 8 },
-            { name: "Bosnia and Herzegovina", code: "+387", len: 8 },
-            { name: "Botswana", code: "+267", len: 7 },
-            { name: "Brazil", code: "+55", len: 10 },
-            { name: "Brunei", code: "+673", len: 7 },
-            { name: "Bulgaria", code: "+359", len: 8 },
-            { name: "Burkina Faso", code: "+226", len: 8 },
-            { name: "Burundi", code: "+257", len: 8 },
-            { name: "Cambodia", code: "+855", len: 8 },
-            { name: "Cameroon", code: "+237", len: 8 },
-            { name: "Canada", code: "+1", len: 10 },
-            { name: "Central African Republic", code: "+236", len: 8 },
-            { name: "Chad", code: "+235", len: 8 },
-            { name: "Chile", code: "+56", len: 9 },
-            { name: "China", code: "+86", len: 11 },
-            { name: "Colombia", code: "+57", len: 10 },
-            { name: "Comoros", code: "+269", len: 7 },
-            { name: "Congo", code: "+242", len: 9 },
-            { name: "Costa Rica", code: "+506", len: 8 },
-            { name: "Croatia", code: "+385", len: 8 },
-            { name: "Cuba", code: "+53", len: 8 },
-            { name: "Cyprus", code: "+357", len: 8 },
-            { name: "Czechia", code: "+420", len: 9 },
-            { name: "Denmark", code: "+45", len: 8 },
-            { name: "Djibouti", code: "+253", len: 8 },
-            { name: "Dominica", code: "+1", len: 10 },
-            { name: "Dominican Republic", code: "+1", len: 10 },
-            { name: "Ecuador", code: "+593", len: 9 },
-            { name: "Egypt", code: "+20", len: 10 },
-            { name: "El Salvador", code: "+503", len: 8 },
-            { name: "Equatorial Guinea", code: "+240", len: 9 },
-            { name: "Eritrea", code: "+291", len: 7 },
-            { name: "Estonia", code: "+372", len: 8 },
-            { name: "Eswatini", code: "+268", len: 8 },
-            { name: "Ethiopia", code: "+251", len: 9 },
-            { name: "Fiji", code: "+679", len: 7 },
-            { name: "Finland", code: "+358", len: 9 },
-            { name: "France", code: "+33", len: 9 },
-            { name: "Gabon", code: "+241", len: 8 },
-            { name: "Gambia", code: "+220", len: 7 },
-            { name: "Georgia", code: "+995", len: 9 },
-            { name: "Germany", code: "+49", len: 10 },
-            { name: "Ghana", code: "+233", len: 9 },
-            { name: "Greece", code: "+30", len: 10 },
-            { name: "Grenada", code: "+1", len: 10 },
-            { name: "Guatemala", code: "+502", len: 8 },
-            { name: "Guinea", code: "+224", len: 8 },
-            { name: "Guinea-Bissau", code: "+245", len: 7 },
-            { name: "Guyana", code: "+592", len: 7 },
-            { name: "Haiti", code: "+509", len: 8 },
-            { name: "Honduras", code: "+504", len: 8 },
-            { name: "Hungary", code: "+36", len: 9 },
-            { name: "Iceland", code: "+354", len: 7 },
-            { name: "India", code: "+91", len: 10 },
-            { name: "Indonesia", code: "+62", len: 10 },
-            { name: "Iran", code: "+98", len: 10 },
-            { name: "Iraq", code: "+964", len: 10 },
-            { name: "Ireland", code: "+353", len: 9 },
-            { name: "Israel", code: "+972", len: 9 },
-            { name: "Italy", code: "+39", len: 10 },
-            { name: "Jamaica", code: "+1", len: 10 },
-            { name: "Japan", code: "+81", len: 10 },
-            { name: "Jordan", code: "+962", len: 9 },
-            { name: "Kazakhstan", code: "+7", len: 10 },
-            { name: "Kenya", code: "+254", len: 9 },
-            { name: "Kiribati", code: "+686", len: 8 },
-            { name: "Kuwait", code: "+965", len: 8 },
-            { name: "Kyrgyzstan", code: "+996", len: 9 },
-            { name: "Laos", code: "+856", len: 9 },
-            { name: "Latvia", code: "+371", len: 8 },
-            { name: "Lebanon", code: "+961", len: 8 },
-            { name: "Lesotho", code: "+266", len: 8 },
-            { name: "Liberia", code: "+231", len: 8 },
-            { name: "Libya", code: "+218", len: 9 },
-            { name: "Liechtenstein", code: "+423", len: 7 },
-            { name: "Lithuania", code: "+370", len: 8 },
-            { name: "Luxembourg", code: "+352", len: 9 },
-            { name: "Madagascar", code: "+261", len: 9 },
-            { name: "Malawi", code: "+265", len: 9 },
-            { name: "Malaysia", code: "+60", len: 9 },
-            { name: "Maldives", code: "+960", len: 7 },
-            { name: "Mali", code: "+223", len: 8 },
-            { name: "Malta", code: "+356", len: 8 },
-            { name: "Marshall Islands", code: "+692", len: 7 },
-            { name: "Mauritania", code: "+222", len: 8 },
-            { name: "Mauritius", code: "+230", len: 8 },
-            { name: "Mexico", code: "+52", len: 10 },
-            { name: "Micronesia", code: "+691", len: 7 },
-            { name: "Moldova", code: "+373", len: 8 },
-            { name: "Monaco", code: "+377", len: 8 },
-            { name: "Mongolia", code: "+976", len: 8 },
-            { name: "Montenegro", code: "+382", len: 8 },
-            { name: "Morocco", code: "+212", len: 9 },
-            { name: "Mozambique", code: "+258", len: 9 },
-            { name: "Myanmar", code: "+95", len: 8 },
-            { name: "Namibia", code: "+264", len: 9 },
-            { name: "Nauru", code: "+674", len: 7 },
-            { name: "Nepal", code: "+977", len: 10 },
-            { name: "Netherlands", code: "+31", len: 9 },
-            { name: "New Zealand", code: "+64", len: 9 },
-            { name: "Nicaragua", code: "+505", len: 8 },
-            { name: "Niger", code: "+227", len: 8 },
-            { name: "Nigeria", code: "+234", len: 10 },
-            { name: "North Korea", code: "+850", len: 10 },
-            { name: "North Macedonia", code: "+389", len: 8 },
-            { name: "Norway", code: "+47", len: 8 },
+            { name: "Afghanistan", code: "+93", len: 9 }, { name: "Albania", code: "+355", len: 9 }, { name: "Algeria", code: "+213", len: 9 }, { name: "Andorra", code: "+376", len: 6 }, { name: "Angola", code: "+244", len: 9 }, { name: "Argentina", code: "+54", len: 10 }, { name: "Armenia", code: "+374", len: 8 }, { name: "Australia", code: "+61", len: 9 }, { name: "Austria", code: "+43", len: 10 }, { name: "Azerbaijan", code: "+994", len: 9 },
+            { name: "Bahamas", code: "+1", len: 10 }, { name: "Bahrain", code: "+973", len: 8 }, { name: "Bangladesh", code: "+880", len: 10 }, { name: "Barbados", code: "+1", len: 10 }, { name: "Belarus", code: "+375", len: 9 }, { name: "Belgium", code: "+32", len: 9 }, { name: "Belize", code: "+501", len: 7 }, { name: "Benin", code: "+229", len: 8 }, { name: "Bhutan", code: "+975", len: 8 }, { name: "Bolivia", code: "+591", len: 8 }, { name: "Bosnia and Herzegovina", code: "+387", len: 8 }, { name: "Botswana", code: "+267", len: 7 }, { name: "Brazil", code: "+55", len: 10 }, { name: "Brunei", code: "+673", len: 7 }, { name: "Bulgaria", code: "+359", len: 8 }, { name: "Burkina Faso", code: "+226", len: 8 }, { name: "Burundi", code: "+257", len: 8 },
+            { name: "Cambodia", code: "+855", len: 8 }, { name: "Cameroon", code: "+237", len: 8 }, { name: "Canada", code: "+1", len: 10 }, { name: "Central African Republic", code: "+236", len: 8 }, { name: "Chad", code: "+235", len: 8 }, { name: "Chile", code: "+56", len: 9 }, { name: "China", code: "+86", len: 11 }, { name: "Colombia", code: "+57", len: 10 }, { name: "Comoros", code: "+269", len: 7 }, { name: "Congo", code: "+242", len: 9 }, { name: "Costa Rica", code: "+506", len: 8 }, { name: "Croatia", code: "+385", len: 8 }, { name: "Cuba", code: "+53", len: 8 }, { name: "Cyprus", code: "+357", len: 8 }, { name: "Czechia", code: "+420", len: 9 },
+            { name: "Denmark", code: "+45", len: 8 }, { name: "Djibouti", code: "+253", len: 8 }, { name: "Dominica", code: "+1", len: 10 }, { name: "Dominican Republic", code: "+1", len: 10 },
+            { name: "Ecuador", code: "+593", len: 9 }, { name: "Egypt", code: "+20", len: 10 }, { name: "El Salvador", code: "+503", len: 8 }, { name: "Equatorial Guinea", code: "+240", len: 9 }, { name: "Eritrea", code: "+291", len: 7 }, { name: "Estonia", code: "+372", len: 8 }, { name: "Eswatini", code: "+268", len: 8 }, { name: "Ethiopia", code: "+251", len: 9 },
+            { name: "Fiji", code: "+679", len: 7 }, { name: "Finland", code: "+358", len: 9 }, { name: "France", code: "+33", len: 9 },
+            { name: "Gabon", code: "+241", len: 8 }, { name: "Gambia", code: "+220", len: 7 }, { name: "Georgia", code: "+995", len: 9 }, { name: "Germany", code: "+49", len: 10 }, { name: "Ghana", code: "+233", len: 9 }, { name: "Greece", code: "+30", len: 10 }, { name: "Grenada", code: "+1", len: 10 }, { name: "Guatemala", code: "+502", len: 8 }, { name: "Guinea", code: "+224", len: 8 }, { name: "Guinea-Bissau", code: "+245", len: 7 }, { name: "Guyana", code: "+592", len: 7 },
+            { name: "Haiti", code: "+509", len: 8 }, { name: "Honduras", code: "+504", len: 8 }, { name: "Hungary", code: "+36", len: 9 },
+            { name: "Iceland", code: "+354", len: 7 }, { name: "India", code: "+91", len: 10 }, { name: "Indonesia", code: "+62", len: 10 }, { name: "Iran", code: "+98", len: 10 }, { name: "Iraq", code: "+964", len: 10 }, { name: "Ireland", code: "+353", len: 9 }, { name: "Israel", code: "+972", len: 9 }, { name: "Italy", code: "+39", len: 10 },
+            { name: "Jamaica", code: "+1", len: 10 }, { name: "Japan", code: "+81", len: 10 }, { name: "Jordan", code: "+962", len: 9 },
+            { name: "Kazakhstan", code: "+7", len: 10 }, { name: "Kenya", code: "+254", len: 9 }, { name: "Kiribati", code: "+686", len: 8 }, { name: "Kuwait", code: "+965", len: 8 }, { name: "Kyrgyzstan", code: "+996", len: 9 },
+            { name: "Laos", code: "+856", len: 9 }, { name: "Latvia", code: "+371", len: 8 }, { name: "Lebanon", code: "+961", len: 8 }, { name: "Lesotho", code: "+266", len: 8 }, { name: "Liberia", code: "+231", len: 8 }, { name: "Libya", code: "+218", len: 9 }, { name: "Liechtenstein", code: "+423", len: 7 }, { name: "Lithuania", code: "+370", len: 8 }, { name: "Luxembourg", code: "+352", len: 9 },
+            { name: "Madagascar", code: "+261", len: 9 }, { name: "Malawi", code: "+265", len: 9 }, { name: "Malaysia", code: "+60", len: 9 }, { name: "Maldives", code: "+960", len: 7 }, { name: "Mali", code: "+223", len: 8 }, { name: "Malta", code: "+356", len: 8 }, { name: "Marshall Islands", code: "+692", len: 7 }, { name: "Mauritania", code: "+222", len: 8 }, { name: "Mauritius", code: "+230", len: 8 }, { name: "Mexico", code: "+52", len: 10 }, { name: "Micronesia", code: "+691", len: 7 }, { name: "Moldova", code: "+373", len: 8 }, { name: "Monaco", code: "+377", len: 8 }, { name: "Mongolia", code: "+976", len: 8 }, { name: "Montenegro", code: "+382", len: 8 }, { name: "Morocco", code: "+212", len: 9 }, { name: "Mozambique", code: "+258", len: 9 }, { name: "Myanmar", code: "+95", len: 8 },
+            { name: "Namibia", code: "+264", len: 9 }, { name: "Nauru", code: "+674", len: 7 }, { name: "Nepal", code: "+977", len: 10 }, { name: "Netherlands", code: "+31", len: 9 }, { name: "New Zealand", code: "+64", len: 9 }, { name: "Nicaragua", code: "+505", len: 8 }, { name: "Niger", code: "+227", len: 8 }, { name: "Nigeria", code: "+234", len: 10 }, { name: "North Korea", code: "+850", len: 10 }, { name: "North Macedonia", code: "+389", len: 8 }, { name: "Norway", code: "+47", len: 8 },
             { name: "Oman", code: "+968", len: 8 },
-            { name: "Pakistan", code: "+92", len: 10 },
-            { name: "Palau", code: "+680", len: 7 },
-            { name: "Palestine", code: "+970", len: 9 },
-            { name: "Panama", code: "+507", len: 8 },
-            { name: "Papua New Guinea", code: "+675", len: 8 },
-            { name: "Paraguay", code: "+595", len: 9 },
-            { name: "Peru", code: "+51", len: 9 },
-            { name: "Philippines", code: "+63", len: 10 },
-            { name: "Poland", code: "+48", len: 9 },
-            { name: "Portugal", code: "+351", len: 9 },
+            { name: "Pakistan", code: "+92", len: 10 }, { name: "Palau", code: "+680", len: 7 }, { name: "Palestine", code: "+970", len: 9 }, { name: "Panama", code: "+507", len: 8 }, { name: "Papua New Guinea", code: "+675", len: 8 }, { name: "Paraguay", code: "+595", len: 9 }, { name: "Peru", code: "+51", len: 9 }, { name: "Philippines", code: "+63", len: 10 }, { name: "Poland", code: "+48", len: 9 }, { name: "Portugal", code: "+351", len: 9 },
             { name: "Qatar", code: "+974", len: 8 },
-            { name: "Romania", code: "+40", len: 9 },
-            { name: "Russia", code: "+7", len: 10 },
-            { name: "Rwanda", code: "+250", len: 9 },
-            { name: "Saint Kitts and Nevis", code: "+1", len: 10 },
-            { name: "Saint Lucia", code: "+1", len: 10 },
-            { name: "Saint Vincent and the Grenadines", code: "+1", len: 10 },
-            { name: "Samoa", code: "+685", len: 7 },
-            { name: "San Marino", code: "+378", len: 10 },
-            { name: "Sao Tome and Principe", code: "+239", len: 7 },
-            { name: "Saudi Arabia", code: "+966", len: 9 },
-            { name: "Senegal", code: "+221", len: 9 },
-            { name: "Serbia", code: "+381", len: 9 },
-            { name: "Seychelles", code: "+248", len: 7 },
-            { name: "Sierra Leone", code: "+232", len: 8 },
-            { name: "Singapore", code: "+65", len: 8 },
-            { name: "Slovakia", code: "+421", len: 9 },
-            { name: "Slovenia", code: "+386", len: 8 },
-            { name: "Solomon Islands", code: "+677", len: 7 },
-            { name: "Somalia", code: "+252", len: 8 },
-            { name: "South Africa", code: "+27", len: 9 },
-            { name: "South Korea", code: "+82", len: 10 },
-            { name: "South Sudan", code: "+211", len: 9 },
-            { name: "Spain", code: "+34", len: 9 },
-            { name: "Sri Lanka", code: "+94", len: 9 },
-            { name: "Sudan", code: "+249", len: 9 },
-            { name: "Suriname", code: "+597", len: 7 },
-            { name: "Sweden", code: "+46", len: 9 },
-            { name: "Switzerland", code: "+41", len: 9 },
-            { name: "Syria", code: "+963", len: 9 },
-            { name: "Taiwan", code: "+886", len: 9 },
-            { name: "Tajikistan", code: "+992", len: 9 },
-            { name: "Tanzania", code: "+255", len: 9 },
-            { name: "Thailand", code: "+66", len: 9 },
-            { name: "Timor-Leste", code: "+670", len: 8 },
-            { name: "Togo", code: "+228", len: 8 },
-            { name: "Tonga", code: "+676", len: 7 },
-            { name: "Trinidad and Tobago", code: "+1", len: 10 },
-            { name: "Tunisia", code: "+216", len: 8 },
-            { name: "Turkey", code: "+90", len: 10 },
-            { name: "Turkmenistan", code: "+993", len: 8 },
-            { name: "Tuvalu", code: "+688", len: 7 },
-            { name: "Uganda", code: "+256", len: 9 },
-            { name: "Ukraine", code: "+380", len: 9 },
-            { name: "United Arab Emirates", code: "+971", len: 9 },
-            { name: "United Kingdom", code: "+44", len: 10 },
-            { name: "United States", code: "+1", len: 10 },
-            { name: "Uruguay", code: "+598", len: 8 },
-            { name: "Uzbekistan", code: "+998", len: 9 },
-            { name: "Vanuatu", code: "+678", len: 7 },
-            { name: "Vatican City", code: "+39", len: 10 },
-            { name: "Venezuela", code: "+58", len: 10 },
-            { name: "Vietnam", code: "+84", len: 9 },
+            { name: "Romania", code: "+40", len: 9 }, { name: "Russia", code: "+7", len: 10 }, { name: "Rwanda", code: "+250", len: 9 },
+            { name: "Saint Kitts and Nevis", code: "+1", len: 10 }, { name: "Saint Lucia", code: "+1", len: 10 }, { name: "Saint Vincent and the Grenadines", code: "+1", len: 10 }, { name: "Samoa", code: "+685", len: 7 }, { name: "San Marino", code: "+378", len: 10 }, { name: "Sao Tome and Principe", code: "+239", len: 7 }, { name: "Saudi Arabia", code: "+966", len: 9 }, { name: "Senegal", code: "+221", len: 9 }, { name: "Serbia", code: "+381", len: 9 }, { name: "Seychelles", code: "+248", len: 7 }, { name: "Sierra Leone", code: "+232", len: 8 }, { name: "Singapore", code: "+65", len: 8 }, { name: "Slovakia", code: "+421", len: 9 }, { name: "Slovenia", code: "+386", len: 8 }, { name: "Solomon Islands", code: "+677", len: 7 }, { name: "Somalia", code: "+252", len: 8 }, { name: "South Africa", code: "+27", len: 9 }, { name: "South Korea", code: "+82", len: 10 }, { name: "South Sudan", code: "+211", len: 9 }, { name: "Spain", code: "+34", len: 9 }, { name: "Sri Lanka", code: "+94", len: 9 }, { name: "Sudan", code: "+249", len: 9 }, { name: "Suriname", code: "+597", len: 7 }, { name: "Sweden", code: "+46", len: 9 }, { name: "Switzerland", code: "+41", len: 9 }, { name: "Syria", code: "+963", len: 9 },
+            { name: "Taiwan", code: "+886", len: 9 }, { name: "Tajikistan", code: "+992", len: 9 }, { name: "Tanzania", code: "+255", len: 9 }, { name: "Thailand", code: "+66", len: 9 }, { name: "Timor-Leste", code: "+670", len: 8 }, { name: "Togo", code: "+228", len: 8 }, { name: "Tonga", code: "+676", len: 7 }, { name: "Trinidad and Tobago", code: "+1", len: 10 }, { name: "Tunisia", code: "+216", len: 8 }, { name: "Turkey", code: "+90", len: 10 }, { name: "Turkmenistan", code: "+993", len: 8 }, { name: "Tuvalu", code: "+688", len: 7 },
+            { name: "Uganda", code: "+256", len: 9 }, { name: "Ukraine", code: "+380", len: 9 }, { name: "United Arab Emirates", code: "+971", len: 9 }, { name: "United Kingdom", code: "+44", len: 10 }, { name: "United States", code: "+1", len: 10 }, { name: "Uruguay", code: "+598", len: 8 }, { name: "Uzbekistan", code: "+998", len: 9 },
+            { name: "Vanuatu", code: "+678", len: 7 }, { name: "Vatican City", code: "+39", len: 10 }, { name: "Venezuela", code: "+58", len: 10 }, { name: "Vietnam", code: "+84", len: 9 },
             { name: "Yemen", code: "+967", len: 9 },
-            { name: "Zambia", code: "+260", len: 9 },
-            { name: "Zimbabwe", code: "+263", len: 9 }
+            { name: "Zambia", code: "+260", len: 9 }, { name: "Zimbabwe", code: "+263", len: 9 }
         ];
 
         function populateCountries() {
@@ -723,10 +555,9 @@
 
             if (!data || !phoneVal) {
                 phoneError.style.display = 'none';
-                return true; // Let it pass if empty (optional field)
+                return true;
             }
 
-            // Remove spaces or dashes
             const cleanPhone = phoneVal.replace(/[\s-]/g, '');
             
             if (cleanPhone.length !== data.len) {
@@ -774,7 +605,7 @@
 
         function setSaveBtnState() {
             const hasRequired = fullNameInput.value.trim() && nicknameInput.value.trim();
-            saveBtn.disabled = !(hasRequired && isNicknameValid && !emailIsPending);
+            saveBtn.disabled = !(hasRequired && isNicknameValid);
         }
 
         onAuthStateChanged(auth, async (user) => {
@@ -797,11 +628,9 @@
                     bioInput.value = currentUserData.bio || "";
                     countryInput.value = currentUserData.country || "";
                     
-                    // Trigger code update based on saved country
                     updatePhoneCode();
 
                     if (currentUserData.phoneNumber) {
-                        // Separate code and number if saved
                         const parts = currentUserData.phoneNumber.split(' ');
                         if(parts.length > 1) {
                             phoneCodeSelect.value = parts[0];
@@ -872,24 +701,17 @@
 
             try {
                 await verifyBeforeUpdateEmail(currentUser, newEmail);
-                showMessage("A verification link has been sent to your new email. Your profile cannot be saved until you verify this email.", "info");
+                showMessage("A verification link has been sent to your new email. Please click the link in that email, then click 'Save Profile' here.", "info");
                 
+                pendingNewEmail = newEmail;
                 newEmailGroup.style.display = 'none';
                 submitEmailBtn.style.display = 'none';
                 changeEmailBtn.style.display = 'inline-block';
                 newEmailInput.value = '';
 
-                // Lock the save button
-                emailIsPending = true;
-                setSaveBtnState();
-
             } catch (err) {
                 console.error("Email update error:", err);
-                if (err.code === 'auth/requires-recent-login') {
-                    showMessage("For security, please log out and log back in to change your email.", "error");
-                } else {
-                    showMessage("Failed to update email: " + err.message, "error");
-                }
+                showMessage("Failed to update email: " + err.message, "error");
             } finally {
                 submitEmailBtn.disabled = false;
                 submitEmailBtn.textContent = 'Verify & Update';
@@ -1026,8 +848,16 @@
         }
 
         saveBtn.addEventListener('click', async () => {
-            if (emailIsPending) {
-                showMessage("Please verify your new email address before saving your profile.", "error");
+            // Reload user to get latest email verification status
+            try {
+                await currentUser.reload();
+            } catch (e) {
+                console.warn("Could not reload user", e);
+            }
+
+            // Check if a pending email verification exists and is NOT verified
+            if (pendingNewEmail && currentUser.email !== pendingNewEmail) {
+                showMessage("Your new email is not verified yet. Please click the link in the email we sent you, then click 'Save Profile' again.", "error");
                 return;
             }
 
@@ -1052,6 +882,7 @@
                     fullName: newFullName,
                     nickname: newNickname,
                     nicknameLower: newNickname.toLowerCase(),
+                    email: currentUser.email, // Save the verified email
                     bio: bioInput.value.trim(),
                     country: countryInput.value.trim(),
                     phoneNumber: phoneNumberInput.value.trim() ? `${phoneCodeSelect.value} ${phoneNumberInput.value.trim()}` : "",
