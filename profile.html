@@ -177,6 +177,64 @@
             border-radius: var(--radius-full);
             border: 1px solid var(--light-gray);
             font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .btn-edit-profile {
+            background: var(--black);
+            color: var(--white);
+            padding: 10px 24px;
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-edit-profile:hover { background: var(--dark-gray); }
+
+        /* Menu List */
+        .menu-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--light-gray);
+            overflow: hidden;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--light-gray);
+            text-decoration: none;
+            color: var(--black);
+            transition: background 0.2s;
+        }
+
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:hover { background: var(--off-white); }
+
+        .menu-item i {
+            font-size: 22px;
+            color: var(--black);
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item-text {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .menu-item-arrow {
+            color: var(--gray);
+            font-size: 18px;
         }
 
         /* Logout Section */
@@ -306,7 +364,7 @@
     <!-- Page Loader -->
     <div class="page-loader" id="pageLoader">
         <div class="spinner-dark"></div>
-        <p>Verifying session...</p>
+        <p>Loading your account...</p>
     </div>
 
     <!-- HEADER -->
@@ -335,6 +393,54 @@
                 <i class="ph ph-envelope-simple"></i>
                 <span id="displayEmail">loading@email.com</span>
             </div>
+
+            <a href="edit-complete-profile.html" class="btn-edit-profile">
+                <i class="ph ph-pencil-simple"></i> Edit Profile
+            </a>
+        </section>
+
+        <!-- Menu List -->
+        <section class="menu-section">
+            <a href="edit-complete-profile.html" class="menu-item">
+                <i class="ph ph-user-circle"></i>
+                <div class="menu-item-text">Complete Profile Details</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="permissions.html" class="menu-item">
+                <i class="ph ph-shield-check"></i>
+                <div class="menu-item-text">App Permissions</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="account-settings.html" class="menu-item">
+                <i class="ph ph-gear"></i>
+                <div class="menu-item-text">Account Settings</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="privacy-settings.html" class="menu-item">
+                <i class="ph ph-lock-key"></i>
+                <div class="menu-item-text">Privacy Settings</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="notification-settings.html" class="menu-item">
+                <i class="ph ph-bell"></i>
+                <div class="menu-item-text">Notification Settings</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="get-verified.html" class="menu-item">
+                <i class="ph ph-seal-check"></i>
+                <div class="menu-item-text">Get Verified</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="switch-account.html" class="menu-item">
+                <i class="ph ph-arrows-left-right"></i>
+                <div class="menu-item-text">Switch Account</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="support.html" class="menu-item">
+                <i class="ph ph-lifebuoy"></i>
+                <div class="menu-item-text">NotifyUs Support</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
         </section>
     </main>
 
@@ -378,7 +484,7 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Force persistence to ensure local storage/IndexedDB is used
+        // Force persistence
         setPersistence(auth, browserLocalPersistence).catch((error) => {
             console.error("Persistence error:", error);
         });
@@ -410,9 +516,6 @@
 
         // 1. Load User Data from Firestore (with proper session wait)
         onAuthStateChanged(auth, async (user) => {
-            // IMPORTANT: Firebase takes a moment to read from local storage/IndexedDB.
-            // onAuthStateChanged handles this gracefully. If user is null, they are truly not logged in.
-            
             if (user) {
                 currentUser = user;
                 
@@ -423,7 +526,6 @@
                     if (docSnap.exists()) {
                         currentUserData = docSnap.data();
                     } else {
-                        // Fallback: If missing in Firestore (edge case), create it immediately
                         currentUserData = {
                             fullName: user.displayName || "User",
                             email: user.email,
@@ -451,7 +553,6 @@
                         profileAvatar.textContent = getInitials(name);
                     }
                     
-                    // Hide Loader
                     pageLoader.classList.add('hidden');
                     
                 } catch (error) {
@@ -459,16 +560,10 @@
                     pageLoader.innerHTML = `<p>Error loading data. Please refresh.</p>`;
                 }
             } else {
-                // If user is genuinely null after waiting, check if the local storage flag exists
                 const hasLocalSession = localStorage.getItem("auth_provider");
-                
                 if (!hasLocalSession) {
-                    // If NO Firebase session AND NO local storage flag, then kick to login
                     window.location.replace('login.html');
                 } else {
-                    // If there is a flag but Firebase is slow, just show a fallback or wait.
-                    // Usually, Firebase resolves before reaching here.
-                    console.warn("Firebase session not found, but local flag exists. Awaiting sync...");
                     pageLoader.innerHTML = `<p>Restoring session...</p>`;
                 }
             }
@@ -543,11 +638,9 @@
                     if (data.secure_url) {
                         const newPhotoURL = data.secure_url;
                         
-                        // Update Firestore
                         await updateDoc(doc(db, "users", currentUser.uid), { photoURL: newPhotoURL });
                         currentUserData.photoURL = newPhotoURL;
 
-                        // Update UI
                         profileAvatar.innerHTML = `<img src="${newPhotoURL}" alt="Profile" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
                         
                         closeCropModal();
@@ -569,7 +662,7 @@
             if(confirm("Are you sure you want to log out?")) {
                 try {
                     await signOut(auth);
-                    localStorage.removeItem("auth_provider"); // Clear the flag
+                    localStorage.removeItem("auth_provider");
                     window.location.replace('login.html');
                 } catch (error) {
                     console.error("Logout error:", error);
