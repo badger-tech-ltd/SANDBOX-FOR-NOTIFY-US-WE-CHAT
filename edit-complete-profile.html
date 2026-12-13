@@ -22,12 +22,12 @@
             --light-gray: #E5E5E5;
             --off-white: #F9F9F9;
             --white: #FFFFFF;
+            --error-red: #d32f2f;
             
             --radius-md: 12px;
             --radius-lg: 20px;
             --radius-full: 9999px;
             --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
-            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -41,6 +41,32 @@
             flex-direction: column;
             align-items: center;
         }
+
+        /* Loading Overlay */
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            background: var(--off-white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s;
+        }
+        .page-loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .spinner-dark {
+            width: 30px; height: 30px;
+            border: 3px solid var(--light-gray);
+            border-top-color: var(--black);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 15px;
+        }
+        .page-loader p { font-size: 14px; color: var(--gray); font-weight: 500; }
 
         /* --- HEADER --- */
         header {
@@ -145,7 +171,7 @@
             gap: 4px;
         }
         .nickname-status.available { color: #000; font-weight: 600; }
-        .nickname-status.taken { color: #d32f2f; font-weight: 600; }
+        .nickname-status.taken { color: var(--error-red); font-weight: 600; }
         .nickname-status.checking { color: var(--gray); }
 
         /* Profile Photo Upload */
@@ -205,6 +231,38 @@
             top: 0;
             opacity: 0;
             cursor: pointer;
+        }
+
+        /* --- MULTI-SELECT INTERESTS --- */
+        .interests-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .interest-pill {
+            padding: 8px 16px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray);
+            cursor: pointer;
+            background: var(--white);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .interest-pill:hover {
+            border-color: var(--gray);
+            color: var(--black);
+        }
+
+        .interest-pill.selected {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
         }
 
         /* Save Button */
@@ -278,6 +336,12 @@
     </style>
 </head>
 <body>
+
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="spinner-dark"></div>
+        <p>Loading your details...</p>
+    </div>
 
     <!-- HEADER -->
     <header>
@@ -357,8 +421,10 @@
             <div class="section-title"><i class="ph ph-heart"></i> Interests & Links</div>
             
             <div class="form-group">
-                <label>Areas of Interest (Comma separated)</label>
-                <input type="text" id="interests" placeholder="e.g. Technology, Education, Business">
+                <label>Areas of Interest (Select all that apply)</label>
+                <div class="interests-grid" id="interestsGrid">
+                    <!-- Injected via JS -->
+                </div>
             </div>
 
             <div class="form-group">
@@ -396,7 +462,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, verifyBeforeUpdateEmail, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, verifyBeforeUpdateEmail, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
         // Firebase Config
@@ -415,11 +481,17 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // Force persistence
+        setPersistence(auth, browserLocalPersistence).catch((error) => {
+            console.error("Persistence error:", error);
+        });
+
         // Cloudinary Config
         const CLOUDINARY_CLOUD_NAME = "dp81zzxlh"; 
-        const CLOUDINARY_UPLOAD_PRESET = "unsigned_upload"; 
+        const CLOUDINARY_UPLOAD_PRESET = "unsigned"; 
 
         // DOM Elements
+        const pageLoader = document.getElementById('pageLoader');
         const photoPreview = document.getElementById('photoPreview');
         const photoInput = document.getElementById('photoInput');
         const fullNameInput = document.getElementById('fullName');
@@ -431,10 +503,10 @@
         const locationInput = document.getElementById('location');
         const professionInput = document.getElementById('profession');
         const educationInput = document.getElementById('education');
-        const interestsInput = document.getElementById('interests');
         const languagesInput = document.getElementById('languages');
         const websiteInput = document.getElementById('website');
         const visibilityInput = document.getElementById('profileVisibility');
+        const interestsGrid = document.getElementById('interestsGrid');
         
         const saveBtn = document.getElementById('saveBtn');
         const formMessage = document.getElementById('formMessage');
@@ -445,6 +517,14 @@
         let isNicknameValid = false;
         let nicknameTimer = null;
         let originalNickname = "";
+        let selectedInterests = [];
+
+        // Predefined list of interests based on the blueprint
+        const availableInterests = [
+            "Education", "Business", "Technology", "Politics & Governance",
+            "Agriculture", "Health", "Entertainment", "Sports",
+            "Religion", "Professional Development", "Community Development"
+        ];
 
         // Helpers
         function showMessage(text, type = 'error') {
@@ -462,60 +542,97 @@
             saveBtn.disabled = !(hasRequired && isNicknameValid);
         }
 
-        // 1. Load User Data
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                window.location.replace('login.html');
-                return;
-            }
-            currentUser = user;
-            emailInput.value = user.email || "";
-
-            try {
-                const docRef = doc(db, "users", user.uid);
-                const docSnap = await getDoc(docRef);
+        // 0. Render Interests Grid
+        function renderInterests() {
+            interestsGrid.innerHTML = '';
+            availableInterests.forEach(interest => {
+                const pill = document.createElement('div');
+                pill.className = 'interest-pill';
+                pill.textContent = interest;
+                pill.dataset.value = interest;
                 
-                if (docSnap.exists()) {
-                    currentUserData = docSnap.data();
+                pill.onclick = () => {
+                    pill.classList.toggle('selected');
+                    if (pill.classList.contains('selected')) {
+                        if (!selectedInterests.includes(interest)) selectedInterests.push(interest);
+                    } else {
+                        selectedInterests = selectedInterests.filter(i => i !== interest);
+                    }
+                };
+                
+                interestsGrid.appendChild(pill);
+            });
+        }
+
+        renderInterests();
+
+        // 1. Load User Data (with persistent session)
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                emailInput.value = user.email || "";
+
+                try {
+                    const docRef = doc(db, "users", user.uid);
+                    const docSnap = await getDoc(docRef);
+                    
+                    if (docSnap.exists()) {
+                        currentUserData = docSnap.data();
+                    }
+
+                    // Populate Form
+                    const name = currentUserData.fullName || user.displayName || "";
+                    fullNameInput.value = name;
+                    nicknameInput.value = currentUserData.nickname || "";
+                    originalNickname = currentUserData.nickname || "";
+                    bioInput.value = currentUserData.bio || "";
+                    countryInput.value = currentUserData.country || "";
+                    locationInput.value = currentUserData.location || "";
+                    professionInput.value = currentUserData.profession || "";
+                    educationInput.value = currentUserData.education || "";
+                    languagesInput.value = currentUserData.languages || "";
+                    websiteInput.value = currentUserData.website || "";
+                    visibilityInput.value = currentUserData.profileVisibility || "public";
+
+                    // Handle Avatar
+                    const avatarUrl = currentUserData.photoURL || user.photoURL;
+                    if (avatarUrl) {
+                        photoPreview.innerHTML = `<img src="${avatarUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                        photoPreview.style.backgroundColor = "transparent";
+                    } else {
+                        photoPreview.textContent = getInitials(name);
+                        photoPreview.style.backgroundColor = "var(--black)";
+                    }
+
+                    // Handle Interests (Highlight saved ones)
+                    if (currentUserData.interests && Array.isArray(currentUserData.interests)) {
+                        selectedInterests = currentUserData.interests;
+                        const pills = interestsGrid.querySelectorAll('.interest-pill');
+                        pills.forEach(pill => {
+                            if (selectedInterests.includes(pill.dataset.value)) {
+                                pill.classList.add('selected');
+                            }
+                        });
+                    }
+
+                    // Validate existing nickname
+                    if (originalNickname) {
+                        checkNickname(originalNickname, true);
+                    }
+
+                    pageLoader.classList.add('hidden');
+
+                } catch (error) {
+                    console.error("Error loading profile:", error);
+                    showMessage("Failed to load profile data.");
+                    pageLoader.innerHTML = `<p>Error loading data.</p>`;
                 }
-
-                // Populate Form
-                const name = currentUserData.fullName || user.displayName || "";
-                fullNameInput.value = name;
-                nicknameInput.value = currentUserData.nickname || "";
-                originalNickname = currentUserData.nickname || "";
-                bioInput.value = currentUserData.bio || "";
-                countryInput.value = currentUserData.country || "";
-                locationInput.value = currentUserData.location || "";
-                professionInput.value = currentUserData.profession || "";
-                educationInput.value = currentUserData.education || "";
-                interestsInput.value = currentUserData.interests || "";
-                languagesInput.value = currentUserData.languages || "";
-                websiteInput.value = currentUserData.website || "";
-                visibilityInput.value = currentUserData.profileVisibility || "public";
-
-                // Handle Avatar
-                const avatarUrl = currentUserData.photoURL || user.photoURL;
-                if (avatarUrl) {
-                    photoPreview.innerHTML = `<img src="${avatarUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-                    photoPreview.style.backgroundColor = "transparent";
-                } else {
-                    photoPreview.textContent = getInitials(name);
-                    photoPreview.style.backgroundColor = "var(--black)";
-                }
-
-                // If they already have a nickname, validate it against the usernames collection
-                if (originalNickname) {
-                    checkNickname(originalNickname, true);
-                }
-
-            } catch (error) {
-                console.error("Error loading profile:", error);
-                showMessage("Failed to load profile data.");
+            } else {
+                window.location.replace('login.html');
             }
         });
 
-        // 2. Nickname Uniqueness Check (Using 'usernames' collection)
+        // 2. Nickname Uniqueness Check
         async function checkNickname(nickname, isInitial = false) {
             const cleanNick = nickname.trim().toLowerCase();
             
@@ -536,7 +653,6 @@
                 }
             }
 
-            // If it's the same as their original nickname, it's valid.
             if (cleanNick === originalNickname.toLowerCase()) {
                 nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This is your current nickname.';
                 nicknameStatus.className = "nickname-status available";
@@ -549,12 +665,10 @@
             nicknameStatus.className = "nickname-status checking";
 
             try {
-                // Query the specific document in the 'usernames' collection
                 const usernameDocRef = doc(db, "usernames", cleanNick);
                 const docSnap = await getDoc(usernameDocRef);
 
                 if (docSnap.exists()) {
-                    // Check if it belongs to the current user (edge case)
                     if (docSnap.data().uid === currentUser.uid) {
                         nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This is your current nickname.';
                         nicknameStatus.className = "nickname-status available";
@@ -578,7 +692,6 @@
             setSaveBtnState();
         }
 
-        // Trigger nickname check on input (with debounce)
         nicknameInput.addEventListener('input', () => {
             clearTimeout(nicknameTimer);
             isNicknameValid = false;
@@ -678,7 +791,7 @@
                     location: locationInput.value.trim(),
                     profession: professionInput.value.trim(),
                     education: educationInput.value.trim(),
-                    interests: interestsInput.value.trim(),
+                    interests: selectedInterests, // Saving the array of selected interests
                     languages: languagesInput.value.trim(),
                     website: websiteInput.value.trim(),
                     profileVisibility: visibilityInput.value,
@@ -694,14 +807,12 @@
 
                 // Handle Nickname reservation in 'usernames' collection
                 if (newNickname.toLowerCase() !== originalNickname.toLowerCase()) {
-                    // Create new username document
                     await setDoc(doc(db, "usernames", newNickname.toLowerCase()), {
                         uid: currentUser.uid,
                         nickname: newNickname,
                         createdAt: serverTimestamp()
                     });
 
-                    // Delete old username document if it existed
                     if (originalNickname) {
                         await deleteDoc(doc(db, "usernames", originalNickname.toLowerCase()));
                     }
