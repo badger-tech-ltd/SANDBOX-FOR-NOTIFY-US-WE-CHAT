@@ -69,6 +69,7 @@ header {
 .header-info { min-width:0; display:flex; flex-direction:column; }
 .header-name { font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .header-status { font-size:11px; color:var(--muted); margin-top:2px; }
+.header-status.online { color:var(--green); }
 .header-actions { display:flex; gap:4px; }
 .icon-btn {
     width:38px; height:38px; border-radius:50%; color:var(--primary); font-size:22px;
@@ -388,7 +389,6 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const FV = firebase.firestore.FieldValue;
 
-// Cloudinary Config
 const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
 const CLOUDINARY_UPLOAD_PRESET = "unsigned";
 
@@ -410,7 +410,6 @@ let typingUnsubscribe = null;
 let presenceUnsubscribe = null;
 let heartbeat = null;
 
-// Pagination State
 let latestDocs = [];
 let olderDocs = [];
 let oldestCursor = null;
@@ -418,7 +417,6 @@ let hasMoreOlder = true;
 let loadingOlder = false;
 const MESSAGES_PER_PAGE = 10;
 
-// Interaction State
 let selectedMessageId = null;
 let replyTo = null;
 let sending = false;
@@ -427,11 +425,12 @@ let typingStopTimer = null;
 let lastTypingWrite = 0;
 let senderProfiles = {};
 
-// Voice Recording State
 let mediaRecorder = null;
 let audioChunks = [];
 let recording = false;
 let recordingStream = null;
+
+let pendingUpload = null;
 
 const input = $("messageInput");
 const sendBtn = $("sendBtn");
@@ -467,7 +466,6 @@ function dateText(value) {
 }
 
 function showToast(msg) {
-    // Basic alert fallback; replace with a styled toast if preferred
     const toast = document.createElement("div");
     toast.style.cssText = "position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111827;color:white;padding:10px 16px;border-radius:8px;font-size:13px;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,0.15)";
     toast.textContent = msg;
@@ -552,6 +550,7 @@ async function initDirectChat(id) {
     startMessageListener();
     startTypingListener();
     startPresence();
+    startPresenceListener(otherUserId);
 }
 
 async function initGroupChat(id) {
@@ -903,7 +902,6 @@ function showReactionPicker(e, message) {
     picker.style.top = Math.max(10, y - 60) + "px";
     picker.classList.add("show");
 
-    // Hide on next click outside
     setTimeout(() => {
         document.addEventListener('click', function hidePicker(ev) {
             if (!picker.contains(ev.target)) {
@@ -1125,7 +1123,7 @@ function openFilePicker(inputId) {
     const fileInput = $(inputId);
     if (!fileInput) return;
     $("attachmentMenu").classList.remove("show");
-    fileInput.value = ""; // Reset
+    fileInput.value = ""; 
     fileInput.click();
 }
 
@@ -1229,7 +1227,7 @@ function stopVoiceRecording() {
 }
 
 /* =====================================================
-   11. TYPING INDICATORS & PRESENCE
+   11. TYPING INDICATORS
 ===================================================== */
 function typingCollection() {
     const parent = chatContext.type === "direct" 
@@ -1289,7 +1287,7 @@ function startTypingListener() {
         });
         
         const area = $("typingArea");
-        if (!area) return; // Guard
+        if (!area) return;
 
         if (people.length) {
             $("typingText").textContent = chatContext.type === "group" 
@@ -1320,7 +1318,61 @@ async function markConversationRead() {
 }
 
 /* =====================================================
-   12. STARTUP
+   12. PRESENCE (Online Status)
+===================================================== */
+function ownPresenceRef() {
+    return db.collection("users").doc(currentUser.uid).collection("presence").doc("status");
+}
+
+async function startPresence() {
+    if (!currentUser) return;
+    try {
+        await ownPresenceRef().set({
+            uid: currentUser.uid,
+            online: true,
+            lastSeen: FV.serverTimestamp()
+        }, { merge: true });
+
+        heartbeat = setInterval(async () => {
+            try {
+                await ownPresenceRef().set({
+                    online: true,
+                    lastSeen: FV.serverTimestamp()
+                }, { merge: true });
+            } catch (err) {}
+        }, 60000);
+    } catch (err) {}
+}
+
+function startPresenceListener(otherUserId) {
+    if (presenceUnsubscribe) presenceUnsubscribe();
+
+    presenceUnsubscribe = db.collection("users").doc(otherUserId)
+        .collection("presence").doc("status")
+        .onSnapshot(snapshot => {
+            const status = $("headerStatus");
+            if (!snapshot.exists) {
+                status.textContent = "Direct message";
+                status.classList.remove("online");
+                return;
+            }
+
+            const data = snapshot.data();
+            const last = data.lastSeen?.toDate ? data.lastSeen.toDate() : null;
+            const online = data.online === true && last && Date.now() - last.getTime() < 120000;
+
+            if (online) {
+                status.textContent = "Online";
+                status.classList.add("online");
+            } else {
+                status.classList.remove("online");
+                status.textContent = last ? "Last seen " + timeText(last) : "Offline";
+            }
+        }, error => console.warn("Presence listener:", error));
+}
+
+/* =====================================================
+   13. STARTUP
 ===================================================== */
 renderEmojiPicker();
 updateSendButton();
