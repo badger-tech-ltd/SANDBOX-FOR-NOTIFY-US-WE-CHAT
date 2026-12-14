@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,6 +23,7 @@
       --white: #ffffff;
       --error: #b42318;
       --success: #18794e;
+      --blue: #2878ee;
     }
 
     * {
@@ -41,7 +43,9 @@
       align-items: center;
     }
 
-    button, input { font: inherit; }
+    button, input {
+      font: inherit;
+    }
 
     a {
       color: inherit;
@@ -71,14 +75,15 @@
       font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.7px;
-      color: #111111;
     }
 
-    .brand-text h1 span { color: #2878ee; }
+    .brand-text h1 span {
+      color: var(--blue);
+    }
 
     .brand-text p {
       margin-top: 3px;
-      color: #777777;
+      color: var(--muted);
       font-size: 11px;
     }
 
@@ -88,7 +93,7 @@
     }
 
     .login-card {
-      background: #ffffff;
+      background: var(--white);
       border: 1px solid #e8e8e8;
       border-radius: 18px;
       padding: 36px;
@@ -105,7 +110,7 @@
     }
 
     .card-title {
-      color: #111111;
+      color: var(--black);
       font-size: 27px;
       font-weight: 800;
       letter-spacing: -1px;
@@ -114,24 +119,61 @@
     }
 
     .description {
-      color: #777777;
+      color: var(--muted);
       font-size: 13px;
       line-height: 1.7;
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
 
-    .form-group { margin-bottom: 19px; }
+    /* EMAIL VERIFICATION INSTRUCTIONS */
+
+    .verification-notice {
+      display: block;
+      padding: 15px;
+      margin-bottom: 23px;
+      border-radius: 9px;
+      background: #f0f5ff;
+      border: 1px solid #d9e6ff;
+      color: #243b63;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .verification-notice strong {
+      color: #173d78;
+    }
+
+    .verification-notice .notice-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .notice-icon {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .form-group {
+      margin-bottom: 19px;
+    }
 
     .form-group label {
       display: block;
       font-size: 13px;
       font-weight: 700;
-      color: #222222;
+      color: var(--dark);
       margin-bottom: 8px;
     }
 
-    .input-wrap { position: relative; }
+    .input-wrap {
+      position: relative;
+    }
 
     .form-group input {
       width: 100%;
@@ -139,21 +181,25 @@
       padding: 0 15px;
       border: 1px solid var(--border);
       border-radius: 9px;
-      background: #ffffff;
-      color: #111111;
+      background: var(--white);
+      color: var(--black);
       font-size: 14px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .form-group input:focus {
-      border-color: #222222;
+      border-color: var(--black);
       box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
     }
 
-    .form-group input::placeholder { color: #aaaaaa; }
+    .form-group input::placeholder {
+      color: #aaaaaa;
+    }
 
-    .password-input { padding-right: 65px !important; }
+    .password-input {
+      padding-right: 65px !important;
+    }
 
     .password-toggle {
       position: absolute;
@@ -171,7 +217,9 @@
       border-radius: 6px;
     }
 
-    .password-toggle:hover { background: #f2f2f2; }
+    .password-toggle:hover {
+      background: #f2f2f2;
+    }
 
     .password-toggle svg {
       width: 20px;
@@ -204,10 +252,12 @@
       margin-bottom: 17px;
       border-radius: 8px;
       font-size: 12px;
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
-    .message.show { display: block; }
+    .message.show {
+      display: block;
+    }
 
     .message.error {
       color: #a32318;
@@ -232,8 +282,8 @@
       min-height: 53px;
       border: none;
       border-radius: 9px;
-      background: #111111;
-      color: #ffffff;
+      background: var(--black);
+      color: var(--white);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -253,12 +303,12 @@
     .signup-link {
       margin-top: 24px;
       text-align: center;
-      color: #777777;
+      color: var(--muted);
       font-size: 12px;
     }
 
     .signup-link a {
-      color: #111111;
+      color: var(--black);
       font-weight: 800;
       text-decoration: underline;
     }
@@ -289,16 +339,22 @@
     button:focus-visible,
     input:focus-visible,
     a:focus-visible {
-      outline: 2px solid #222222;
+      outline: 2px solid var(--black);
       outline-offset: 3px;
     }
 
     @media (max-width: 480px) {
-      body { padding: 22px 14px; }
+      body {
+        padding: 22px 14px;
+      }
 
-      .login-card { padding: 27px 21px; }
+      .login-card {
+        padding: 27px 21px;
+      }
 
-      .card-title { font-size: 24px; }
+      .card-title {
+        font-size: 24px;
+      }
 
       .brand-logo {
         width: 42px;
@@ -316,8 +372,6 @@
 </head>
 
 <body>
-
-  <!-- NOTIFY US BRAND -->
 
   <header class="header">
     <a href="index.html" class="brand">
@@ -345,28 +399,58 @@
       <h2 class="card-title">Sign in to your account</h2>
 
       <p class="description">
-        IF YOU HAVE JUST SIGNED UP, CHECK VERIFY YOUR EMAIL AND COME BACK TO SIGN IN
+        Welcome back! Sign in to continue connecting with people and organisations.
       </p>
+
+      <!-- EMAIL VERIFICATION INSTRUCTIONS: ALWAYS VISIBLE -->
+
+      <div class="verification-notice">
+
+        <div class="notice-title">
+
+          <svg class="notice-icon" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m3 7 9 6 9-6"/>
+          </svg>
+
+          <span>Important: Verify your email</span>
+
+        </div>
+
+        <strong>Just created your account?</strong>
+
+        Please check your email inbox for a verification message from NotifyUs.
+
+        Open the email, click the <strong>Verify Email</strong> link, and then
+        return to this page to sign in using your email address and password.
+
+        <br><br>
+
+        <strong>Can't find the email?</strong>
+        Check your Spam or Junk folder. You can also request another
+        verification email by attempting to sign in.
+      </div>
 
       <form id="loginForm" novalidate>
 
-        <!-- EMAIL -->
-
         <div class="form-group">
+
           <label for="email">Email address</label>
 
           <input
             type="email"
             id="email"
             name="email"
-            placeholder="you@example.com"
+            placeholder="Enter your email address"
             autocomplete="email"
             maxlength="254"
             required
           >
-        </div>
 
-        <!-- PASSWORD -->
+        </div>
 
         <div class="form-group">
 
@@ -403,13 +487,9 @@
 
         </div>
 
-        <!-- FORGOT PASSWORD -->
-
         <div class="forgot-password">
           <a href="#" id="forgotPassword">Forgot password?</a>
         </div>
-
-        <!-- MESSAGE -->
 
         <div
           id="formMessage"
@@ -417,8 +497,6 @@
           role="status"
           aria-live="polite"
         ></div>
-
-        <!-- SIGN IN -->
 
         <button type="submit" id="loginBtn" class="btn-primary">
           Sign In
@@ -451,12 +529,21 @@
       sendEmailVerification,
       sendPasswordResetEmail,
       reload,
-      signOut
+      signOut,
+      setPersistence,
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
     // FIREBASE CONFIGURATION
-    // Same configuration as signup.html
 
     const firebaseConfig = {
       apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
@@ -474,6 +561,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
 
 
     // ELEMENTS
@@ -502,6 +590,11 @@
       messageBox.textContent = message;
       messageBox.className = "message show " + type;
 
+      messageBox.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+
     }
 
     function clearMessage() {
@@ -514,13 +607,13 @@
 
     // BUTTON LOADING
 
-    function setLoading(button, loading, originalText) {
+    function setLoading(loading) {
 
-      button.disabled = loading;
+      loginBtn.disabled = loading;
 
-      button.innerHTML = loading
+      loginBtn.innerHTML = loading
         ? '<span class="spinner"></span>Please wait...'
-        : originalText;
+        : "Sign In";
 
     }
 
@@ -572,19 +665,19 @@
           "Please enter a valid email address.",
 
         "auth/invalid-credential":
-          "Incorrect email or password. Please try again.",
+          "Incorrect email address or password. Please try again.",
 
         "auth/user-not-found":
           "No account was found with this email address.",
 
         "auth/wrong-password":
-          "Incorrect email or password. Please try again.",
+          "Incorrect email address or password. Please try again.",
 
         "auth/user-disabled":
           "This account has been disabled. Please contact support.",
 
         "auth/too-many-requests":
-          "Too many attempts. Please wait and try again.",
+          "Too many login attempts. Please wait a moment and try again.",
 
         "auth/network-request-failed":
           "Network error. Please check your internet connection.",
@@ -596,6 +689,65 @@
 
       return errors[error.code] ||
         "Unable to sign in. Please try again.";
+
+    }
+
+
+    // CHECK AND CREATE FIRESTORE USER DOCUMENT
+
+    async function checkAndCreateUserDoc(user) {
+
+      const userRef = doc(db, "users", user.uid);
+
+      const docSnap = await getDoc(userRef);
+
+      if (!docSnap.exists()) {
+
+        let userData = {
+          uid: user.uid,
+          email: user.email,
+          createdAt: serverTimestamp(),
+          role: "user",
+          accountStatus: "active"
+        };
+
+        const pendingData = localStorage.getItem("pending_registration");
+
+        if (pendingData) {
+
+          try {
+
+            const parsed = JSON.parse(pendingData);
+
+            userData.fullName = parsed.fullName;
+            userData.emailVerified = true;
+            userData.authProvider = "password";
+
+            localStorage.removeItem("pending_registration");
+
+          } catch (error) {
+
+            console.error("Error parsing pending registration:", error);
+
+            userData.fullName = user.displayName || "User";
+            userData.emailVerified = user.emailVerified;
+            userData.authProvider = "password";
+
+          }
+
+        } else {
+
+          userData.fullName = user.displayName || "User";
+          userData.emailVerified = user.emailVerified;
+          userData.authProvider = "password";
+
+        }
+
+        await setDoc(userRef, userData);
+
+        console.log("Created Firestore user document:", user.uid);
+
+      }
 
     }
 
@@ -613,16 +765,21 @@
 
       if (!email || !password) {
 
-        showMessage("Please enter your email address and password.");
+        showMessage(
+          "Please enter your email address and password."
+        );
+
         return;
 
       }
 
-      setLoading(loginBtn, true, "Sign In");
+      setLoading(true);
 
       let signedInUser = null;
 
       try {
+
+        await setPersistence(auth, browserLocalPersistence);
 
         // SIGN IN WITH FIREBASE
 
@@ -635,7 +792,7 @@
         signedInUser = credential.user;
 
 
-        // REFRESH USER INFORMATION FROM FIREBASE
+        // REFRESH USER INFORMATION
 
         await reload(signedInUser);
 
@@ -644,16 +801,14 @@
 
         if (!signedInUser.emailVerified) {
 
-          // SEND ANOTHER VERIFICATION EMAIL
-
           try {
 
             await sendEmailVerification(signedInUser);
 
             showMessage(
-              "Your email address has not been verified yet. A new verification link has been sent to " +
+              "Your email address has not been verified yet. A new verification email has been sent to " +
               signedInUser.email +
-              ". Open your email, click the verification link, then return here to sign in.",
+              ". Please open your email inbox, click the Verify Email link, and then return to this page to sign in. If you cannot find the message, check your Spam or Junk folder.",
               "info"
             );
 
@@ -665,17 +820,17 @@
             );
 
             showMessage(
-              "Your email is not verified, and we could not send another verification email. Please try again later.",
-              "error"
+              "Your email address has not been verified yet. We could not send another verification email at this time. Please check your inbox and Spam or Junk folder for the original verification message, then try again.",
+              "info"
             );
 
           }
 
-          // DO NOT ALLOW UNVERIFIED ACCESS
+          // PREVENT UNVERIFIED ACCESS
 
           await signOut(auth);
 
-          setLoading(loginBtn, false, "Sign In");
+          setLoading(false);
 
           return;
 
@@ -684,21 +839,27 @@
 
         // VERIFIED USER: ALLOW ACCESS
 
+        localStorage.setItem("auth_provider", "password");
+
+        await checkAndCreateUserDoc(signedInUser);
+
         showMessage(
-          "Email verified successfully. Welcome back! Redirecting...",
+          "You have successfully signed in. Welcome back! Redirecting...",
           "success"
         );
 
-        window.location.href = "index.html";
+        setTimeout(() => {
+
+          window.location.href = "index.html";
+
+        }, 1000);
 
 
       } catch (error) {
 
         console.error("Login error:", error);
 
-        // SIGN OUT IF LOGIN PROCESS FAILS AFTER AUTHENTICATION
-
-        if (signedInUser && auth.currentUser) {
+        if (auth.currentUser) {
 
           try {
 
@@ -714,7 +875,7 @@
 
         showMessage(getErrorMessage(error));
 
-        setLoading(loginBtn, false, "Sign In");
+        setLoading(false);
 
       }
 
@@ -748,7 +909,7 @@
         await sendPasswordResetEmail(auth, email);
 
         showMessage(
-          "If an account exists with this email, a password reset link will be sent. Check your inbox.",
+          "If an account exists with this email address, a password reset link will be sent. Please check your inbox and Spam or Junk folder.",
           "success"
         );
 
@@ -764,6 +925,5 @@
 
   </script>
 
-  <script src="./cache-manager.js"></script>
 </body>
 </html>
