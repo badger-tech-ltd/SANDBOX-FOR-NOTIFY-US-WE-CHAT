@@ -1,619 +1,538 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Community Leadership | NotifyUs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Community Leadership | NotifyUs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+        }
 
-<style>
-:root {
-    --black:#000;
-    --dark:#222;
-    --gray:#777;
-    --line:#e5e5e5;
-    --bg:#f8f8f8;
-    --white:#fff;
-    --green:#16834a;
-    --red:#c62828;
-    --radius:13px;
-}
-* {box-sizing:border-box;margin:0;padding:0}
-body {
-    font-family:Inter,sans-serif;
-    background:var(--bg);
-    color:var(--black);
-    min-height:100vh;
-}
-button,input {
-    font-family:inherit;
-}
-button {cursor:pointer}
-header {
-    position:sticky;
-    top:0;
-    z-index:100;
-    background:white;
-    border-bottom:1px solid var(--line);
-    padding:14px 20px;
-    display:flex;
-    align-items:center;
-    gap:14px;
-}
-.back {
-    border:0;
-    background:none;
-    font-size:24px;
-}
-.header-title {font-weight:800;font-size:17px}
-.header-sub {font-size:11px;color:var(--gray);margin-top:3px}
-main {
-    max-width:1050px;
-    margin:auto;
-    padding:18px;
-    padding-bottom:70px;
-}
-.navigation {
-    display:flex;
-    gap:8px;
-    overflow-x:auto;
-    margin-bottom:18px;
-    padding-bottom:5px;
-}
-.nav-btn {
-    background:white;
-    border:1px solid var(--line);
-    padding:11px 15px;
-    border-radius:10px;
-    white-space:nowrap;
-    font-size:12px;
-    font-weight:700;
-}
-.nav-btn.active {
-    background:black;
-    color:white;
-    border-color:black;
-}
-.community-heading {margin-bottom:18px}
-.community-heading h2 {font-size:19px;font-weight:800}
-.community-heading p {font-size:12px;color:var(--gray);margin-top:5px}
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-.panel {
-    background:white;
-    border:1px solid var(--line);
-    border-radius:16px;
-    padding:20px;
-    margin-bottom:20px;
-}
-.panel-heading {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    margin-bottom:18px;
-}
-.panel-heading h3 {font-size:16px;font-weight:800}
-.level-label {
-    background:#f0f0f0;
-    padding:7px 11px;
-    border-radius:8px;
-    font-size:11px;
-    font-weight:800;
-}
-.form-group {margin-bottom:17px}
-.form-group label {
-    display:block;
-    font-size:12px;
-    font-weight:700;
-    margin-bottom:8px;
-}
-.form-group input {
-    width:100%;
-    height:47px;
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:0 13px;
-    outline:none;
-    font-size:14px;
-    background:white;
-}
-.form-group input:focus {
-    border-color:black;
-}
-.helper {
-    font-size:11px;
-    color:var(--gray);
-    margin-top:6px;
-    line-height:1.5;
-}
-.permission-intro {
-    font-size:12px;
-    color:var(--gray);
-    line-height:1.6;
-    margin-bottom:15px;
-}
-.permission-category {
-    border:1px solid var(--line);
-    border-radius:11px;
-    margin-bottom:10px;
-    overflow:hidden;
-}
-.permission-category h4 {
-    font-size:12px;
-    font-weight:800;
-    padding:12px;
-    background:#f8f8f8;
-    border-bottom:1px solid var(--line);
-}
-.permission-option {
-    display:flex;
-    align-items:center;
-    gap:11px;
-    padding:12px;
-    border-bottom:1px solid #f0f0f0;
-    cursor:pointer;
-    font-size:12px;
-    line-height:1.4;
-}
-.permission-option:last-child {border-bottom:0}
-.permission-option input {
-    appearance:none;
-    width:19px;
-    height:19px;
-    min-width:19px;
-    border:1.5px solid #999;
-    border-radius:50%;
-    cursor:pointer;
-    position:relative;
-}
-.permission-option input:checked {
-    border:6px solid black;
-}
-.permission-option small {
-    display:block;
-    color:var(--gray);
-    font-size:10px;
-    margin-top:3px;
-}
-.action-row {
-    display:flex;
-    flex-wrap:wrap;
-    gap:9px;
-    margin-top:20px;
-}
-.btn {
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:12px 16px;
-    background:white;
-    font-size:12px;
-    font-weight:800;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:7px;
-}
-.btn-black {background:black;color:white;border-color:black}
-.btn-red {color:var(--red);border-color:#efcaca}
-.btn:disabled {opacity:.5;cursor:not-allowed}
-.btn-next {flex:1;min-width:130px}
-.message {
-    padding:12px;
-    border-radius:10px;
-    font-size:12px;
-    margin-bottom:15px;
-    display:none;
-    line-height:1.5;
-}
-.message.show {display:block}
-.message.error {background:#ffeded;color:#a11}
-.message.success {background:#e8f7ee;color:#146a3c}
-.message.info {background:#eee;color:#333}
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
 
-/* Founder permissions */
-.founder-box {
-    border:1px solid #ddd;
-    background:#fafafa;
-    padding:15px;
-    border-radius:12px;
-    margin-bottom:18px;
-}
-.founder-box h4 {font-size:13px;margin-bottom:7px}
-.founder-box p {font-size:11px;color:var(--gray);line-height:1.5;margin-bottom:12px}
+        /* --- HEADER --- */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .back-btn {
+            font-size: 24px; color: var(--black); text-decoration: none;
+            display: flex; align-items: center; cursor: pointer;
+        }
+        .header-title { font-size: 16px; font-weight: 800; }
 
-/* Structure */
-.structure-heading {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    margin-bottom:17px;
-}
-.structure-heading h3 {font-size:16px;font-weight:800}
-.structure-heading span {font-size:11px;color:var(--gray)}
-.structure-level {
-    position:relative;
-    margin-bottom:12px;
-    padding:14px;
-    border:1px solid var(--line);
-    border-radius:13px;
-    background:#fafafa;
-}
-.structure-level-title {
-    font-size:11px;
-    font-weight:800;
-    margin-bottom:12px;
-    color:#555;
-    text-transform:uppercase;
-    letter-spacing:.4px;
-}
-.office-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-    gap:10px;
-}
-.office-card {
-    background:white;
-    border:1px solid var(--line);
-    border-radius:11px;
-    padding:14px;
-    position:relative;
-}
-.office-card.selected {border:2px solid black}
-.office-title {
-    font-size:13px;
-    font-weight:800;
-    line-height:1.5;
-    margin-bottom:7px;
-}
-.office-person {font-size:12px;color:#444}
-.office-email {
-    font-size:11px;color:var(--gray);
-    margin-top:5px;
-    word-break:break-word;
-}
-.office-permissions {
-    display:flex;
-    flex-wrap:wrap;
-    gap:5px;
-    margin-top:12px;
-}
-.permission-tag {
-    font-size:9px;
-    padding:5px 7px;
-    background:#f1f1f1;
-    border-radius:5px;
-    color:#444;
-}
-.office-actions {
-    display:flex;
-    gap:7px;
-    margin-top:12px;
-}
-.office-actions button {
-    flex:1;
-    border:1px solid var(--line);
-    background:white;
-    padding:8px;
-    border-radius:7px;
-    font-size:10px;
-    font-weight:700;
-}
-.empty {
-    text-align:center;
-    padding:35px 15px;
-    color:var(--gray);
-    font-size:12px;
-    line-height:1.7;
-}
-.empty i {font-size:35px;display:block;margin-bottom:10px}
-.level-connector {
-    text-align:center;
-    height:15px;
-    color:#999;
-    font-size:17px;
-}
-.level-insert {
-    display:flex;
-    justify-content:center;
-    margin:5px 0 15px;
-}
-.level-insert button {
-    border:1px dashed #aaa;
-    background:white;
-    padding:8px 12px;
-    border-radius:8px;
-    font-size:10px;
-    font-weight:700;
-}
+        /* Top Mode/Navigation Buttons */
+        .top-nav {
+            display: flex; gap: 8px; padding: 10px 16px;
+            background: var(--white); border-bottom: 1px solid var(--light-gray);
+            flex-shrink: 0; overflow-x: auto;
+        }
+        .top-nav-btn {
+            flex: 1; min-width: 130px;
+            padding: 10px 14px; border-radius: var(--radius-md);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            background: var(--off-white); border: 1px solid var(--light-gray);
+            color: var(--gray); display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .top-nav-btn.active {
+            background: var(--black); color: var(--white); border-color: var(--black);
+        }
+        .top-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* Modal */
-.modal {
-    position:fixed;
-    inset:0;
-    z-index:500;
-    background:rgba(0,0,0,.55);
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:18px;
-}
-.modal.active {display:flex}
-.modal-content {
-    width:100%;
-    max-width:430px;
-    background:white;
-    border-radius:17px;
-    padding:22px;
-    max-height:85vh;
-    overflow-y:auto;
-}
-.modal-content h3 {font-size:17px;margin-bottom:9px}
-.modal-content p {
-    font-size:12px;
-    color:var(--gray);
-    line-height:1.6;
-    margin-bottom:17px;
-}
-.choice {
-    display:flex;
-    align-items:center;
-    gap:12px;
-    width:100%;
-    padding:15px;
-    margin-bottom:9px;
-    border:1px solid var(--line);
-    background:white;
-    border-radius:10px;
-    text-align:left;
-}
-.choice i {font-size:22px}
-.choice strong {font-size:12px;display:block}
-.choice small {font-size:10px;color:var(--gray);display:block;margin-top:4px}
-.close-modal {
-    width:100%;
-    padding:12px;
-    background:#eee;
-    border:0;
-    border-radius:9px;
-    font-weight:700;
-    margin-top:5px;
-}
-.toast {
-    position:fixed;
-    bottom:20px;
-    left:50%;
-    transform:translateX(-50%);
-    background:black;
-    color:white;
-    padding:13px 18px;
-    border-radius:10px;
-    font-size:12px;
-    z-index:900;
-    display:none;
-    max-width:90%;
-    text-align:center;
-}
-.toast.show {display:block}
-.loader {
-    position:fixed;
-    inset:0;
-    z-index:1000;
-    background:white;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-    gap:12px;
-    font-size:13px;
-}
-.loader.hidden {display:none}
-.spinner {
-    width:28px;height:28px;
-    border:3px solid #ddd;
-    border-top-color:black;
-    border-radius:50%;
-    animation:spin .7s linear infinite;
-}
-@keyframes spin {to{transform:rotate(360deg)}}
+        /* --- MAIN WRAPPER --- */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
 
-@media(max-width:600px) {
-    main {padding:12px}
-    .panel {padding:15px}
-    .action-row .btn {flex:1}
-    .office-grid {grid-template-columns:1fr}
-}
-</style>
+        /* --- SPLIT VIEW --- */
+        .split-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-panel {
+            flex: 1;
+            background: var(--white);
+            overflow-y: auto;
+            padding: 16px;
+            border-bottom: 2px solid var(--light-gray);
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        .bottom-panel {
+            flex: 1;
+            background: var(--off-white);
+            overflow-y: auto;
+            padding: 16px;
+            position: relative;
+        }
+
+        .panel-heading {
+            font-size: 11px; font-weight: 800; color: var(--gray);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+        }
+
+        /* --- FORM STYLES --- */
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-size: 12px; font-weight: 700;
+            color: var(--dark-gray); margin-bottom: 5px;
+        }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            font-size: 13px; font-family: inherit; outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus { border-color: var(--black); }
+        .date-row { display: flex; gap: 8px; }
+        .date-row .form-group { flex: 1; }
+
+        /* Permissions Grid */
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .permission-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 10px; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); cursor: pointer;
+            transition: all 0.2s; background: var(--white);
+        }
+        .permission-item:hover { background: var(--off-white); }
+        .permission-item.selected {
+            border-color: var(--black); background: #f0f0f0;
+        }
+        .permission-circle {
+            width: 18px; height: 18px; border-radius: 50%;
+            border: 2px solid var(--gray); flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; color: var(--white);
+        }
+        .permission-item.selected .permission-circle {
+            background: var(--black); border-color: var(--black);
+        }
+        .permission-text { font-size: 12px; font-weight: 600; color: var(--black); }
+
+        /* Form Action Buttons */
+        .form-actions {
+            display: flex; gap: 8px; margin-top: 16px;
+        }
+        .btn {
+            flex: 1; padding: 11px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            border: 1px solid transparent; transition: all 0.2s;
+        }
+        .btn-primary { background: var(--black); color: var(--white); }
+        .btn-primary:hover { background: var(--dark-gray); }
+        .btn-secondary { background: var(--white); border-color: var(--light-gray); color: var(--black); }
+        .btn-secondary:hover { background: var(--off-white); }
+        .btn-danger { background: #ffebee; color: var(--error-red); border-color: #ffcdd2; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .edit-structure-controls {
+            display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+        }
+        .btn-small {
+            padding: 6px 10px; border-radius: var(--radius-sm);
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black); display: flex; align-items: center; gap: 4px;
+        }
+        .btn-small:hover { background: var(--off-white); }
+        .btn-small.danger { color: var(--error-red); border-color: #ffcdd2; background: #ffebee; }
+
+        /* --- STRUCTURE VISUALIZATION --- */
+        .structure-tree {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 16px; width: 100%;
+        }
+        .level-row {
+            display: flex; flex-direction: row; gap: 10px;
+            justify-content: center; flex-wrap: wrap; width: 100%;
+            position: relative;
+        }
+        .level-row:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            width: 2px;
+            height: 16px;
+            background: var(--light-gray);
+            transform: translateX(-50%);
+        }
+
+        .office-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 12px 10px;
+            min-width: 150px;
+            max-width: 200px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .office-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .office-card.highlight {
+            border-color: var(--black);
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+        }
+
+        .level-badge {
+            position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+            background: var(--black); color: var(--white);
+            font-size: 8px; font-weight: 800; padding: 2px 7px;
+            border-radius: var(--radius-full); text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Auto-pulled profile picture on office card */
+        .office-profile-pic {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            margin: 8px auto 4px;
+            background: var(--light-gray);
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            overflow: hidden;
+            border: 2px solid var(--off-white);
+        }
+        .office-profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .office-title {
+            font-size: 12px; font-weight: 800; color: var(--black);
+            margin-top: 4px; margin-bottom: 3px;
+        }
+        .office-occupant {
+            font-size: 11px; font-weight: 600; color: var(--primary-blue);
+            margin-bottom: 2px;
+        }
+        .office-email {
+            font-size: 10px; color: var(--gray);
+            word-break: break-all;
+        }
+        .office-term {
+            font-size: 9px; color: var(--gray);
+            margin-top: 3px; font-style: italic;
+        }
+        .office-permissions-preview {
+            font-size: 9px; color: var(--gray); margin-top: 6px;
+            background: var(--off-white); padding: 4px; border-radius: 4px;
+            display: flex; flex-wrap: wrap; gap: 2px; justify-content: center;
+        }
+        .perm-dot {
+            width: 5px; height: 5px; border-radius: 50%; background: var(--black);
+        }
+
+        .empty-state {
+            text-align: center; padding: 30px 20px; color: var(--gray);
+            font-size: 13px;
+        }
+        .empty-state i { font-size: 40px; display: block; margin-bottom: 8px; color: #d1d5db; }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-content {
+            background: var(--white); width: 90%; max-width: 400px;
+            border-radius: var(--radius-lg); padding: 22px;
+            text-align: center; transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        
+        .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+        .modal-desc { font-size: 13px; color: var(--gray); margin-bottom: 18px; line-height: 1.5; }
+        
+        .modal-options { display: flex; flex-direction: column; gap: 8px; }
+        .modal-opt-btn {
+            width: 100%; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black); text-align: left;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .modal-opt-btn:hover { background: var(--off-white); border-color: var(--black); }
+        .modal-opt-btn strong { display: block; font-size: 13px; }
+        .modal-opt-btn span { font-size: 11px; color: var(--gray); font-weight: 400; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--black); color: var(--white); padding: 10px 18px;
+            border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-lg);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Loader */
+        .loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999; gap: 12px;
+        }
+        .spinner {
+            width: 28px; height: 28px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (min-width: 768px) {
+            .split-container { flex-direction: row; }
+            .top-panel { border-bottom: none; border-right: 2px solid var(--light-gray); }
+            .permissions-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
 </head>
-
 <body>
 
-<div class="loader" id="loader">
+<!-- Loader -->
+<div class="loader" id="pageLoader">
     <div class="spinner"></div>
-    <span>Loading leadership structure...</span>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading Leadership Structure...</span>
 </div>
 
+<!-- Header -->
 <header>
-    <button class="back" onclick="history.back()">
-        <i class="ph ph-arrow-left"></i>
-    </button>
-    <div>
-        <div class="header-title">Community Leadership</div>
-        <div class="header-sub">Leadership and authority management</div>
+    <div class="header-left">
+        <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
+        <div class="header-title" id="headerTitle">Community Leadership</div>
     </div>
 </header>
 
-<main>
+<!-- Top Navigation Modes -->
+<div class="top-nav">
+    <button class="top-nav-btn active" id="btnModeStructure" onclick="switchMode('structure')">
+        <i class="ph ph-tree-structure"></i> Current Leaders / Structure
+    </button>
+    <button class="top-nav-btn" id="btnModeEdit" onclick="switchMode('edit')">
+        <i class="ph ph-pencil-simple"></i> Edit Current Leaders
+    </button>
+</div>
 
-    <div class="navigation">
-        <button class="nav-btn active" id="currentBtn" onclick="showCurrent()">
-            <i class="ph ph-users"></i> Current Leaders
-        </button>
-        <button class="nav-btn" id="editBtn" onclick="enterEditMode()">
-            <i class="ph ph-pencil-simple"></i> Edit Current Leaders
-        </button>
-    </div>
+<!-- Main Wrapper -->
+<div class="main-wrapper">
+    <div class="split-container" id="splitContainer">
+        
+        <!-- TOP PANEL: FORM & CONTROLS -->
+        <div class="top-panel" id="topPanel">
+            <div id="formSection">
+                <div class="panel-heading" id="formHeading">
+                    <i class="ph ph-plus-circle"></i> <span>Construct New Office</span>
+                </div>
 
-    <div class="community-heading">
-        <h2 id="communityName">Community Leadership</h2>
-        <p id="communityCategory">Construct and manage your organisation's leadership hierarchy.</p>
-    </div>
+                <div class="form-group">
+                    <label>Name of Office / Title</label>
+                    <input type="text" id="officeTitle" placeholder="e.g. Chancellor, Vice Chancellor, President, CEO, Chairperson">
+                </div>
 
-    <div id="message" class="message"></div>
+                <div class="form-group">
+                    <label>Name of Current Occupant</label>
+                    <input type="text" id="occupantName" placeholder="e.g. Prof. John Doe, Dr. Jane Smith">
+                </div>
 
-    <!-- FORM SECTION -->
-    <section class="panel" id="formPanel" style="display:none">
+                <div class="form-group">
+                    <label>Email of Occupant (Auto-pulls profile picture)</label>
+                    <input type="email" id="occupantEmail" placeholder="e.g. chancellor@university.ac.ug">
+                </div>
 
-        <div class="panel-heading">
-            <h3 id="formHeading">Create Leadership Office</h3>
-            <span class="level-label" id="levelLabel">OFFICE LEVEL 1</span>
-        </div>
+                <div class="date-row">
+                    <div class="form-group">
+                        <label>Term Start Date</label>
+                        <input type="date" id="termStart">
+                    </div>
+                    <div class="form-group">
+                        <label>Term End Date</label>
+                        <input type="date" id="termEnd">
+                    </div>
+                </div>
 
-        <div class="form-group">
-            <label for="officeTitle">Name of Office</label>
-            <input id="officeTitle" type="text"
-                   placeholder="e.g. President, Chairperson, Director">
-        </div>
+                <div class="form-group">
+                    <label>Granted Permissions (Select multiple)</label>
+                    <div class="permissions-grid" id="permissionsGrid"></div>
+                </div>
 
-        <div class="form-group">
-            <label for="occupantName">Name of Current Occupant</label>
-            <input id="occupantName" type="text"
-                   placeholder="Enter occupant's full name">
-        </div>
+                <!-- Edit Mode Extra Controls -->
+                <div class="edit-structure-controls" id="editControls" style="display: none;">
+                    <button class="btn-small" onclick="pushUp()"><i class="ph ph-arrow-up"></i> Push Up (Space above)</button>
+                    <button class="btn-small" onclick="pushDown()"><i class="ph ph-arrow-down"></i> Push Down (Space below)</button>
+                </div>
 
-        <div class="form-group">
-            <label for="occupantEmail">Occupant's Email Address</label>
-            <input id="occupantEmail" type="email"
-                   placeholder="Enter occupant's email">
-            <div class="helper">
-                The email helps identify the person holding this office.
-                You can complete or update these details later.
+                <!-- Action Buttons -->
+                <div class="form-actions" id="formActions">
+                    <button class="btn btn-primary" id="btnNext" onclick="handleNextStep()">
+                        <span>Next</span> <i class="ph ph-arrow-right"></i>
+                    </button>
+                    <button class="btn btn-secondary" id="btnSaveEdit" style="display: none;" onclick="saveEditedOffice()">
+                        <i class="ph ph-floppy-disk"></i> Save Changes
+                    </button>
+                    <button class="btn btn-danger" id="btnRemoveOffice" style="display: none;" onclick="removeSelectedOffice()">
+                        <i class="ph ph-trash"></i> Remove
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- Founder permissions, initial creation only -->
-        <div id="founderBox" class="founder-box" style="display:none">
-            <h4><i class="ph ph-crown"></i> Creator's retained authority</h4>
-            <p>
-                As the community creator, you initially retain all superior
-                administrative permissions. Unselect any authority you do not
-                wish to retain.
-            </p>
-            <div id="founderPermissions"></div>
-        </div>
-
-        <div class="permission-section">
+        <!-- BOTTOM PANEL: LIVE STRUCTURE VISUALIZATION -->
+        <div class="bottom-panel" id="bottomPanel">
             <div class="panel-heading">
-                <h3>Permissions Granted to This Office</h3>
+                <i class="ph ph-eye"></i> Live Leadership Structure
             </div>
-            <p class="permission-intro">
-                Select all permissions that this office is authorised to
-                exercise. Each permission can be independently granted or
-                withdrawn.
-            </p>
-            <div id="permissionList"></div>
-        </div>
-
-        <div class="action-row" id="editActions" style="display:none">
-            <button class="btn" onclick="insertLevel('up')">
-                <i class="ph ph-arrow-up"></i> Push Up
-            </button>
-            <button class="btn" onclick="insertLevel('down')">
-                <i class="ph ph-arrow-down"></i> Push Down
-            </button>
-        </div>
-
-        <div class="action-row">
-            <button class="btn" id="cancelEditBtn"
-                    onclick="cancelForm()" style="display:none">
-                Cancel
-            </button>
-            <button class="btn btn-black btn-next" id="nextBtn"
-                    onclick="nextOffice()">
-                Next <i class="ph ph-arrow-right"></i>
-            </button>
-        </div>
-
-        <div class="helper">
-            At least one of the office name, occupant name or email
-            must be entered. The other details can be completed later.
-        </div>
-
-    </section>
-
-    <!-- STRUCTURE SECTION -->
-    <section class="panel" id="structurePanel">
-
-        <div class="structure-heading">
-            <h3>Leadership Structure</h3>
-            <span id="officeCount">0 offices</span>
-        </div>
-
-        <div id="structureContainer">
-            <div class="empty">
-                <i class="ph ph-tree-structure"></i>
-                No leadership structure has been created yet.
+            <div class="structure-tree" id="structureTree">
+                <div class="empty-state" id="emptyStructure">
+                    <i class="ph ph-tree-structure"></i>
+                    No leadership offices constructed yet.<br>Fill the form above to begin.
+                </div>
             </div>
         </div>
 
-    </section>
-
-</main>
-
-<!-- CONTINUATION MODAL -->
-<div class="modal" id="continuationModal">
-    <div class="modal-content">
-        <h3>Continue Building the Structure</h3>
-        <p id="continuationQuestion">
-            Is there another office with the same authority and roles?
-        </p>
-
-        <button class="choice" onclick="chooseContinuation('same')">
-            <i class="ph ph-equals"></i>
-            <span>
-                <strong>Yes, another office at the same level</strong>
-                <small>Create another office with equal authority.</small>
-            </span>
-        </button>
-
-        <button class="choice" onclick="chooseContinuation('below')">
-            <i class="ph ph-arrow-down"></i>
-            <span>
-                <strong>No, other offices are below</strong>
-                <small>Proceed to the next lower office level.</small>
-            </span>
-        </button>
-
-        <button class="choice" onclick="chooseContinuation('finish')">
-            <i class="ph ph-check-circle"></i>
-            <span>
-                <strong>No, no more offices</strong>
-                <small>Finish constructing the leadership structure.</small>
-            </span>
-        </button>
-
-        <button class="close-modal" onclick="closeContinuation()">
-            Cancel
-        </button>
     </div>
 </div>
 
+<!-- ================= MODALS ================= -->
+
+<!-- Next Step / Hierarchy Question Modal -->
+<div class="modal-overlay" id="nextStepModal">
+    <div class="modal-content">
+        <div class="modal-title" id="modalQuestionTitle">Next Step</div>
+        <div class="modal-desc" id="modalQuestionDesc">Is there any other office with the same authority and roles as this office?</div>
+        
+        <div class="modal-options">
+            <button class="modal-opt-btn" onclick="handleHierarchyChoice('horizontal')">
+                <i class="ph ph-arrows-out-line-horizontal" style="font-size: 18px;"></i>
+                <div>
+                    <strong>Yes, others are below / alongside</strong>
+                    <span>Construct horizontally at this same level</span>
+                </div>
+            </button>
+            
+            <button class="modal-opt-btn" onclick="handleHierarchyChoice('vertical')">
+                <i class="ph ph-arrow-down" style="font-size: 18px;"></i>
+                <div>
+                    <strong>No others are below</strong>
+                    <span>Go down vertically to the next office level</span>
+                </div>
+            </button>
+            
+            <button class="modal-opt-btn" onclick="handleHierarchyChoice('complete')">
+                <i class="ph ph-check-circle" style="font-size: 18px;"></i>
+                <div>
+                    <strong>No more offices</strong>
+                    <span>We have completed the leadership structure</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Remove Modal -->
+<div class="modal-overlay" id="removeModal">
+    <div class="modal-content">
+        <div class="modal-title">Remove Office / Leader</div>
+        <div class="modal-desc" id="removeModalDesc">Are you sure you want to remove this office from the structure?</div>
+        <div class="modal-options">
+            <button class="modal-opt-btn" onclick="confirmRemoveOffice()" style="border-color: #ffcdd2; color: var(--error-red);">
+                <i class="ph ph-trash" style="font-size: 18px;"></i>
+                <div><strong>Yes, remove</strong></div>
+            </button>
+            <button class="modal-opt-btn" onclick="closeModal('removeModal')">
+                <i class="ph ph-x" style="font-size: 18px;"></i>
+                <div><strong>Cancel</strong></div>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<!-- FIREBASE -->
+<!-- Firebase Compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-/* =========================================
+/* =====================================================
    1. FIREBASE CONFIGURATION
-========================================= */
-
+===================================================== */
 const firebaseConfig = {
     apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
     authDomain: "notify-us-we-chat.firebaseapp.com",
@@ -625,931 +544,612 @@ const firebaseConfig = {
     measurementId: "G-0PL9C5GG1W"
 };
 
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
-
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const initials = n => (n || "?").trim().split(/\s+/).slice(0,2).map(w => w[0]).join("").toUpperCase();
 
-
-/* =========================================
-   2. PERMISSION LIBRARY
-========================================= */
-
-const permissionGroups = [
-    {
-        title: "Membership Management",
-        permissions: [
-            ["viewMembers","View community members","Access the member directory."],
-            ["addMembers","Add members","Add new people to the community."],
-            ["approveMembers","Approve membership applications","Accept pending members."],
-            ["removeMembers","Remove members","Remove members from the community."],
-            ["suspendMembers","Suspend members","Temporarily suspend membership."],
-            ["manageMembership","Manage membership records","Edit membership information."]
-        ]
-    },
-    {
-        title: "Leadership and Administration",
-        permissions: [
-            ["manageStructure","Edit community structure and leadership","Create and edit offices and hierarchy."],
-            ["appointLeaders","Appoint leaders","Assign people to leadership positions."],
-            ["promoteMembers","Promote members","Promote members to leadership positions."],
-            ["removeLeaders","Remove leaders","Remove people from leadership positions."],
-            ["manageRoles","Manage roles and permissions","Grant or withdraw authorised permissions."],
-            ["editCommunity","Edit community details","Edit the organisation's information and profile."]
-        ]
-    },
-    {
-        title: "Governance and Policies",
-        permissions: [
-            ["editPolicies","Edit policies, rules and regulations","Modify official community policies."],
-            ["approvePolicies","Approve policies","Approve proposed policies."],
-            ["publishPolicies","Publish official policies","Make approved policies available."],
-            ["manageConstitution","Manage constitution","Edit or review constitutional documents."]
-        ]
-    },
-    {
-        title: "Groups Management",
-        permissions: [
-            ["createGroups","Create community groups","Establish new groups."],
-            ["approveGroups","Approve community groups","Approve group creation requests."],
-            ["editGroups","Edit community groups","Manage group details."],
-            ["deleteGroups","Delete community groups","Remove groups."],
-            ["manageGroupLeaders","Manage group leadership","Appoint and remove group leaders."]
-        ]
-    },
-    {
-        title: "Communication and Notices",
-        permissions: [
-            ["writeNotice","Write on the notice board","Publish official notices."],
-            ["approveNotices","Approve notices","Review notices before publication."],
-            ["publishPublic","Post publicly on behalf of the organisation","Represent the organisation in public posts."],
-            ["sendAnnouncements","Send official announcements","Send announcements to community members."],
-            ["manageCommunityChat","Manage community communication","Moderate official community communication."]
-        ]
-    },
-    {
-        title: "Events and Activities",
-        permissions: [
-            ["createEvents","Create events","Organise official events."],
-            ["approveEvents","Approve events","Approve submitted events."],
-            ["manageEvents","Manage events and activities","Edit and administer events."]
-        ]
-    },
-    {
-        title: "Voting and Decision Making",
-        permissions: [
-            ["createPolls","Create polls and votes","Create community voting activities."],
-            ["manageVoting","Manage voting","Administer voting processes."],
-            ["publishResults","Publish voting results","Publish official results."]
-        ]
-    },
-    {
-        title: "Records and Accountability",
-        permissions: [
-            ["viewRecords","View official records","Access organisation records."],
-            ["editRecords","Edit official records","Modify official records."],
-            ["manageReports","Manage reports","Create and manage reports."],
-            ["viewAuditLogs","View accountability records","Access activity and audit records."]
-        ]
-    },
-    {
-        title: "Finance and Resources",
-        permissions: [
-            ["viewFinances","View financial records","Access authorised financial information."],
-            ["manageFinances","Manage finances","Administer organisation finances."],
-            ["approveExpenses","Approve expenditure","Approve authorised expenditure."]
-        ]
-    },
-    {
-        title: "Meetings and Representation",
-        permissions: [
-            ["callMeetings","Call official meetings","Convene community meetings."],
-            ["chairMeetings","Chair official meetings","Preside over meetings."],
-            ["representOrganisation","Represent the organisation","Represent the organisation in official engagements."],
-            ["manageExternalRelations","Manage external relations","Manage official partnerships and contacts."]
-        ]
-    }
+/* =====================================================
+   2. PERMISSIONS DEFINITIONS
+===================================================== */
+const AVAILABLE_PERMISSIONS = [
+    { id: 'manage_members', label: 'Add, approve, or remove community members', icon: 'ph-users' },
+    { id: 'edit_structure', label: 'Edit community structure, leadership, and promote members', icon: 'ph-tree-structure' },
+    { id: 'edit_policies', label: 'Edit community policies, rules, and regulations', icon: 'ph-file-text' },
+    { id: 'manage_groups', label: 'Create, delete, or approve community groups', icon: 'ph-chats' },
+    { id: 'post_notices', label: 'Write and publish on the community notice board', icon: 'ph-megaphone' },
+    { id: 'public_posts', label: 'Post to the public on behalf of the community', icon: 'ph-globe' },
+    { id: 'manage_finance', label: 'Manage community finances and budgets', icon: 'ph-currency-circle-dollar' },
+    { id: 'edit_details', label: 'Edit community details and settings', icon: 'ph-gear' },
+    { id: 'remove_structure', label: 'Remove leaders / offices from structure', icon: 'ph-user-minus' }
 ];
 
-const allPermissionKeys = permissionGroups.flatMap(group =>
-    group.permissions.map(permission => permission[0])
-);
-
-const permissionNames = {};
-permissionGroups.forEach(group => {
-    group.permissions.forEach(permission => {
-        permissionNames[permission[0]] = permission[1];
-    });
-});
-
-
-/* =========================================
-   3. APPLICATION STATE
-========================================= */
-
+/* =====================================================
+   3. STATE MANAGEMENT
+===================================================== */
 let currentUser = null;
+let userProfile = {};
 let communityId = null;
-let communityData = null;
-let membershipData = null;
+let communityData = {};
 
-let offices = [];
-let founderPermissions = [...allPermissionKeys];
+let currentMode = 'structure'; // 'structure', 'edit'
+let leadershipStructure = [];
+let previousLeaders = [];
 
-let isFounder = false;
-let canManage = false;
-let editingMode = false;
-let isFirstSetup = false;
+let selectedPermissions = new Set();
+let currentLevelIndex = 0;
+let editingOfficeRef = null;
+let pendingRemoveTarget = null;
 
-let selectedOfficeId = null;
-let workingLevel = 1;
-let pendingOfficeId = null;
+// Cache for email → user profile lookup
+const emailProfileCache = {};
 
-
-/* =========================================
-   4. HELPERS
-========================================= */
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#39;"
-    })[char]);
-}
-
-function makeId() {
-    return "office_" + Date.now() + "_" +
-        Math.random().toString(36).slice(2,8);
-}
-
-function showToast(message) {
-    const toast = $("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 3000);
-}
-
-function showMessage(message,type="info") {
-    const box = $("message");
-    box.textContent = message;
-    box.className = "message show " + type;
-}
-
-function getSelectedPermissions(containerId) {
-    return [...$(containerId).querySelectorAll("input:checked")]
-        .map(input => input.value);
-}
-
-function selectedOffice() {
-    return offices.find(o => o.id === selectedOfficeId);
-}
-
-
-/* =========================================
-   5. PERMISSION INTERFACE
-========================================= */
-
-function renderPermissions(containerId, selected = []) {
-    const container = $(containerId);
-
-    container.innerHTML = permissionGroups.map((group,index) => `
-        <div class="permission-category">
-            <h4>${escapeHTML(group.title)}</h4>
-            ${group.permissions.map(permission => `
-                <label class="permission-option">
-                    <input type="checkbox"
-                        value="${permission[0]}"
-                        ${selected.includes(permission[0]) ? "checked" : ""}>
-                    <span>
-                        ${escapeHTML(permission[1])}
-                        <small>${escapeHTML(permission[2])}</small>
-                    </span>
-                </label>
-            `).join("")}
-        </div>
-    `).join("");
-}
-
-
-/* =========================================
-   6. INITIALIZATION
-========================================= */
-
+/* =====================================================
+   4. INITIALIZATION
+===================================================== */
 auth.onAuthStateChanged(async user => {
     if (!user) {
-        window.location.replace("login.html");
+        location.replace("login.html");
         return;
     }
-
     currentUser = user;
 
-    try {
-        const params = new URLSearchParams(location.search);
-        communityId = params.get("id");
+    const params = new URLSearchParams(location.search);
+    communityId = params.get('id');
 
-        if (!communityId) {
-            const userDoc = await db.collection("users")
-                .doc(user.uid).get();
-
-            communityId = userDoc.exists
-                ? userDoc.data().activeCommunityId
-                : null;
-        }
-
-        if (!communityId) {
-            alert("No community selected.");
-            location.href = "index.html";
-            return;
-        }
-
-        await loadLeadership();
-
-    } catch(error) {
-        console.error(error);
-        alert("Failed to load leadership information.");
-    } finally {
-        $("loader").classList.add("hidden");
+    if (!communityId) {
+        try {
+            const uDoc = await db.collection("users").doc(user.uid).get();
+            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
+        } catch (e) {}
     }
-});
 
-
-/* =========================================
-   7. LOAD COMMUNITY AND STRUCTURE
-========================================= */
-
-async function loadLeadership() {
-
-    const orgRef = db.collection("organisations").doc(communityId);
-    const orgSnap = await orgRef.get();
-
-    if (!orgSnap.exists) {
-        alert("Community not found.");
+    if (!communityId) {
+        alert("No community selected. Redirecting...");
         location.href = "index.html";
         return;
     }
 
-    communityData = orgSnap.data();
+    $("backLink").href = `community-details.html?id=${communityId}`;
 
-    $("communityName").textContent =
-        communityData.name || "Community Leadership";
+    try {
+        const uSnap = await db.collection("users").doc(user.uid).get();
+        if (uSnap.exists) userProfile = uSnap.data();
 
-    $("communityCategory").textContent =
-        communityData.category || "Organisation";
+        const cSnap = await db.collection("organisations").doc(communityId).get();
+        if (!cSnap.exists) throw new Error("Community not found.");
+        communityData = cSnap.data();
 
-    isFounder = communityData.founderId === currentUser.uid;
+        leadershipStructure = Array.isArray(communityData.leadershipStructure) ? communityData.leadershipStructure : [];
+        previousLeaders = Array.isArray(communityData.previousLeaders) ? communityData.previousLeaders : [];
 
-    // Existing membership record
-    const membershipId = `${communityId}_${currentUser.uid}`;
+        renderPermissionsGrid();
+        renderStructure();
+        updatePermissionUI();
 
-    const membershipSnap = await db.collection("memberships")
-        .doc(membershipId).get();
+        // Set starting level to next available level
+        currentLevelIndex = leadershipStructure.length;
 
-    membershipData = membershipSnap.exists
-        ? membershipSnap.data()
-        : null;
+        $("pageLoader").style.display = "none";
 
-    offices = Array.isArray(communityData.leadershipStructure)
-        ? communityData.leadershipStructure
-        : [];
-
-    founderPermissions = Array.isArray(communityData.founderPermissions)
-        ? communityData.founderPermissions
-        : [...allPermissionKeys];
-
-    isFirstSetup = offices.length === 0;
-
-    determineAuthority();
-
-    renderStructure();
-
-    if (isFirstSetup && isFounder) {
-        editingMode = true;
-        showForm(1);
-        showMessage(
-            "Create your organisation's first leadership structure. " +
-            "No existing office permission is required for this initial setup.",
-            "info"
-        );
-    } else {
-        showCurrent();
+    } catch (err) {
+        console.error("Init error:", err);
+        alert("Failed to load community data: " + err.message);
+        location.href = "community-details.html?id=" + communityId;
     }
+});
+
+/* =====================================================
+   5. AUTO-PULL PROFILE PICTURES BY EMAIL
+===================================================== */
+async function lookupProfileByEmail(email) {
+    if (!email) return null;
+    const cleanEmail = email.trim().toLowerCase();
+    if (emailProfileCache[cleanEmail] !== undefined) return emailProfileCache[cleanEmail];
+
+    try {
+        const snap = await db.collection("users").where("email", "==", cleanEmail).limit(1).get();
+        if (!snap.empty) {
+            const u = snap.docs[0].data();
+            const result = {
+                photoURL: u.photoURL || u.profilePicture || "",
+                fullName: u.fullName || ""
+            };
+            emailProfileCache[cleanEmail] = result;
+            return result;
+        }
+    } catch (e) {
+        console.warn("Profile lookup by email failed:", e);
+    }
+    emailProfileCache[cleanEmail] = null;
+    return null;
 }
 
-
-/* =========================================
-   8. DETERMINE CURRENT USER AUTHORITY
-========================================= */
-
-function determineAuthority() {
-
-    canManage = false;
-
-    // The founder retains only the permissions selected
-    // in the founderPermissions field.
-    if (isFounder &&
-        founderPermissions.includes("manageStructure")) {
-        canManage = true;
+// Auto-fill occupant name if found when typing email
+$("occupantEmail").addEventListener("blur", async () => {
+    const email = $("occupantEmail").value.trim();
+    if (!email) return;
+    const found = await lookupProfileByEmail(email);
+    if (found && found.fullName && !$("occupantName").value.trim()) {
+        $("occupantName").value = found.fullName;
+        showToast("Auto-filled occupant name from registered account.");
     }
+});
 
-    // Check the user's assigned leadership office.
-    if (membershipData) {
-        const position = membershipData.position;
+// Auto-scroll to next empty field when user completes current one
+function setupAutoScroll() {
+    const fields = ["officeTitle", "occupantName", "occupantEmail", "termStart", "termEnd"];
 
-        const matchingOffices = offices.filter(office =>
-            office.title &&
-            office.title.toLowerCase() ===
-            String(position || "").toLowerCase()
-        );
+    fields.forEach(id => {
+        const el = $(id);
+        if (!el) return;
 
-        if (matchingOffices.some(office =>
-            (office.permissions || []).includes("manageStructure")
-        )) {
-            canManage = true;
+        el.addEventListener("blur", () => {
+            if (!el.value.trim()) return;
+
+            // Find next empty field in sequence
+            const currentIdx = fields.indexOf(id);
+            for (let i = currentIdx + 1; i < fields.length; i++) {
+                const nextEl = $(fields[i]);
+                if (nextEl && !nextEl.value.trim()) {
+                    nextEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                    break;
+                }
+            }
+
+            // If all basic fields filled, scroll to permissions
+            const allBasicFilled = ["officeTitle", "occupantName", "occupantEmail"].every(f => $(f).value.trim());
+            if (id === "termEnd" && allBasicFilled) {
+                $("permissionsGrid").scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+    });
+}
+setupAutoScroll();
+
+/* =====================================================
+   6. PERMISSION LOGIC
+===================================================== */
+function userHasPermission(permId) {
+    if (communityData.founderId === currentUser.uid) return true;
+
+    const userEmail = (userProfile.email || currentUser.email || "").toLowerCase();
+    if (!userEmail) return false;
+
+    for (const level of leadershipStructure) {
+        for (const office of level) {
+            if (office.occupantEmail && office.occupantEmail.toLowerCase() === userEmail) {
+                if (Array.isArray(office.permissions) && office.permissions.includes(permId)) {
+                    return true;
+                }
+            }
         }
     }
-
-    // Also match the registered occupant's email.
-    const matchingEmailOffices = offices.filter(office =>
-        office.email &&
-        currentUser.email &&
-        office.email.toLowerCase() === currentUser.email.toLowerCase()
-    );
-
-    if (matchingEmailOffices.some(office =>
-        (office.permissions || []).includes("manageStructure")
-    )) {
-        canManage = true;
-    }
-
-    // During initial creation, the founder can create the first structure.
-    if (isFirstSetup && isFounder) {
-        canManage = true;
-    }
-
-    $("editBtn").style.display =
-        canManage ? "inline-block" : "none";
+    return false;
 }
 
+function updatePermissionUI() {
+    const canEdit = userHasPermission('edit_structure');
+    $("btnModeEdit").disabled = !canEdit;
 
-/* =========================================
-   9. VIEW CURRENT LEADERS
-========================================= */
-
-function showCurrent() {
-    editingMode = false;
-
-    $("currentBtn").classList.add("active");
-    $("editBtn").classList.remove("active");
-
-    $("formPanel").style.display = "none";
-
-    renderStructure();
+    const canRemove = userHasPermission('remove_structure');
+    const removeBtn = $("btnRemoveOffice");
+    if (removeBtn) {
+        removeBtn.style.display = (currentMode === 'edit' && editingOfficeRef && canRemove) ? 'flex' : 'none';
+    }
 }
 
-function enterEditMode() {
-
-    if (!canManage) {
-        showToast("You do not have permission to edit leadership.");
-        return;
-    }
-
-    editingMode = true;
-
-    $("editBtn").classList.add("active");
-    $("currentBtn").classList.remove("active");
-
-    renderStructure();
-
-    if (isFirstSetup) {
-        showForm(1);
-    } else {
-        resetForm();
-        $("formPanel").style.display = "block";
-        $("formHeading").textContent = "Select an Office to Edit";
-        $("levelLabel").textContent = "EDIT MODE";
-        $("nextBtn").innerHTML = "Next <i class='ph ph-arrow-right'></i>";
-    }
-
-    $("formPanel").scrollIntoView({behavior:"smooth"});
-}
-
-
-/* =========================================
-   10. RENDER LEADERSHIP STRUCTURE
-========================================= */
-
-function renderStructure() {
-
-    const container = $("structureContainer");
-
-    if (!offices.length) {
-        container.innerHTML = `
-            <div class="empty">
-                <i class="ph ph-tree-structure"></i>
-                No leadership structure has been created yet.
-                ${isFounder
-                    ? "Use the form above to create the first office."
-                    : ""}
+/* =====================================================
+   7. RENDER FORM & PERMISSIONS
+===================================================== */
+function renderPermissionsGrid() {
+    const grid = $("permissionsGrid");
+    grid.innerHTML = AVAILABLE_PERMISSIONS.map(p => {
+        const isSelected = selectedPermissions.has(p.id);
+        return `
+            <div class="permission-item ${isSelected ? 'selected' : ''}" onclick="togglePermission('${p.id}')">
+                <div class="permission-circle">${isSelected ? '✓' : ''}</div>
+                <i class="ph ${p.icon}" style="font-size: 15px; color: var(--gray);"></i>
+                <div class="permission-text">${esc(p.label)}</div>
             </div>
         `;
+    }).join('');
+}
 
-        $("officeCount").textContent = "0 offices";
+function togglePermission(permId) {
+    if (selectedPermissions.has(permId)) {
+        selectedPermissions.delete(permId);
+    } else {
+        selectedPermissions.add(permId);
+    }
+    renderPermissionsGrid();
+}
+
+/* =====================================================
+   8. RENDER STRUCTURE VISUALIZATION
+===================================================== */
+async function renderStructure() {
+    const tree = $("structureTree");
+    
+    if (leadershipStructure.length === 0 || leadershipStructure.every(lvl => !lvl || lvl.length === 0)) {
+        tree.innerHTML = `
+            <div class="empty-state" id="emptyStructure">
+                <i class="ph ph-tree-structure"></i>
+                No leadership offices constructed yet.<br>Fill the form above to begin.
+            </div>
+        `;
         return;
     }
-
-    const levels = [...new Set(offices.map(o =>
-        Number(o.level) || 1
-    ))].sort((a,b) => a-b);
 
     let html = "";
+    for (let lvlIndex = 0; lvlIndex < leadershipStructure.length; lvlIndex++) {
+        const level = leadershipStructure[lvlIndex];
+        if (!level || level.length === 0) continue;
+        const levelNum = lvlIndex + 1;
+        
+        let officeCards = "";
+        for (let offIndex = 0; offIndex < level.length; offIndex++) {
+            const office = level[offIndex];
+            const permCount = (office.permissions || []).length;
+            const isSelected = currentMode === 'edit' && editingOfficeRef && editingOfficeRef.levelIndex === lvlIndex && editingOfficeRef.officeIndex === offIndex;
+            
+            // Auto-pull profile picture by email if not stored
+            let photoUrl = office.photoUrl || "";
+            if (!photoUrl && office.occupantEmail) {
+                const found = await lookupProfileByEmail(office.occupantEmail);
+                if (found && found.photoURL) {
+                    photoUrl = found.photoURL;
+                    office.photoUrl = photoUrl; // Cache on object
+                }
+            }
 
-    levels.forEach((level,index) => {
+            const photoHtml = photoUrl 
+                ? `<img src="${esc(photoUrl)}" alt="${esc(office.occupantName)}">` 
+                : initials(office.occupantName);
 
-        const levelOffices = offices.filter(o =>
-            Number(o.level) === level
-        );
-
-        html += `
-            <div class="structure-level">
-                <div class="structure-level-title">
-                    Office Level ${level}
-                    · ${levelOffices.length} office(s)
+            officeCards += `
+                <div class="office-card ${isSelected ? 'highlight' : ''}" onclick="selectOfficeForEdit(${lvlIndex}, ${offIndex})">
+                    <div class="level-badge">Level ${levelNum}</div>
+                    <div class="office-profile-pic">${photoHtml}</div>
+                    <div class="office-title">${esc(office.title || 'Unnamed Office')}</div>
+                    <div class="office-occupant">${esc(office.occupantName || 'Vacant')}</div>
+                    <div class="office-email">${esc(office.occupantEmail || 'No email')}</div>
+                    ${(office.termStart || office.termEnd) ? `<div class="office-term">${esc(office.termStart || '?')} → ${esc(office.termEnd || 'Present')}</div>` : ''}
+                    ${permCount > 0 ? `
+                        <div class="office-permissions-preview">
+                            ${Array(permCount).fill('<div class="perm-dot" title="Has permissions"></div>').join('')}
+                        </div>
+                    ` : ''}
                 </div>
-
-                <div class="office-grid">
-                    ${levelOffices.map(office => {
-
-                        const selected =
-                            office.id === selectedOfficeId;
-
-                        const permissionList =
-                            (office.permissions || []);
-
-                        return `
-                            <div class="office-card ${selected ? "selected" : ""}">
-                                <div class="office-title">
-                                    ${escapeHTML(office.title || "Unnamed Office")}
-                                </div>
-
-                                <div class="office-person">
-                                    <i class="ph ph-user"></i>
-                                    ${escapeHTML(office.occupantName || "Occupant not assigned")}
-                                </div>
-
-                                <div class="office-email">
-                                    <i class="ph ph-envelope"></i>
-                                    ${escapeHTML(office.email || "Email not provided")}
-                                </div>
-
-                                <div class="office-permissions">
-                                    ${permissionList.length
-                                        ? permissionList.map(key => `
-                                            <span class="permission-tag">
-                                                ${escapeHTML(permissionNames[key] || key)}
-                                            </span>
-                                        `).join("")
-                                        : `<span class="permission-tag">No permissions assigned</span>`
-                                    }
-                                </div>
-
-                                ${editingMode && canManage ? `
-                                    <div class="office-actions">
-                                        <button onclick="editOffice('${office.id}')">
-                                            <i class="ph ph-pencil"></i> Edit
-                                        </button>
-                                        <button onclick="deleteOffice('${office.id}')">
-                                            <i class="ph ph-trash"></i> Delete
-                                        </button>
-                                    </div>
-                                ` : ""}
-                            </div>
-                        `;
-                    }).join("")}
-                </div>
-            </div>
-
-            ${index < levels.length - 1
-                ? `<div class="level-connector">
-                    <i class="ph ph-arrow-down"></i>
-                   </div>`
-                : ""}
-        `;
-    });
-
-    if (editingMode && canManage) {
-        html += `
-            <div class="level-insert">
-                <button onclick="addNewOffice()">
-                    <i class="ph ph-plus"></i>
-                    Add another office
-                </button>
-            </div>
-        `;
+            `;
+        }
+        html += `<div class="level-row">${officeCards}</div>`;
     }
-
-    container.innerHTML = html;
-    $("officeCount").textContent =
-        offices.length + (offices.length === 1 ? " office" : " offices");
+    tree.innerHTML = html;
 }
 
+/* =====================================================
+   9. MODE SWITCHING
+===================================================== */
+function switchMode(mode) {
+    if (mode === 'edit' && !userHasPermission('edit_structure')) {
+        showToast("You do not have permission to edit the leadership structure.");
+        return;
+    }
 
-/* =========================================
-   11. SHOW AND RESET FORM
-========================================= */
+    currentMode = mode;
+    $("btnModeStructure").classList.toggle('active', mode === 'structure');
+    $("btnModeEdit").classList.toggle('active', mode === 'edit');
+
+    if (mode === 'structure') {
+        resetForm();
+        $("editControls").style.display = 'none';
+        $("btnNext").style.display = 'flex';
+        $("btnSaveEdit").style.display = 'none';
+        $("btnRemoveOffice").style.display = 'none';
+        $("formHeading").innerHTML = `<i class="ph ph-plus-circle"></i> <span>Construct New Office</span>`;
+        editingOfficeRef = null;
+        currentLevelIndex = leadershipStructure.length;
+        renderStructure();
+    } else {
+        $("editControls").style.display = 'flex';
+        $("btnNext").style.display = 'none';
+        $("btnSaveEdit").style.display = 'flex';
+        $("formHeading").innerHTML = `<i class="ph ph-pencil-simple"></i> <span>Edit Selected Office</span>`;
+        resetForm();
+        showToast("Click any office card below to edit it.");
+    }
+    updatePermissionUI();
+}
+
+/* =====================================================
+   10. FORM VALIDATION & NEXT STEP
+===================================================== */
+function validateForm() {
+    const title = $("officeTitle").value.trim();
+    const name = $("occupantName").value.trim();
+    const email = $("occupantEmail").value.trim();
+
+    if (!title && !name && !email) {
+        showToast("At least one of Office Title, Occupant Name, or Email must be filled.");
+        return false;
+    }
+    return true;
+}
+
+async function handleNextStep() {
+    if (!validateForm()) return;
+
+    const title = $("officeTitle").value.trim() || "Untitled Office";
+    const name = $("occupantName").value.trim();
+    const email = $("occupantEmail").value.trim();
+    const termStart = $("termStart").value;
+    const termEnd = $("termEnd").value;
+    const permissions = [...selectedPermissions];
+
+    // Auto-pull photo if email provided
+    let photoUrl = "";
+    if (email) {
+        const found = await lookupProfileByEmail(email);
+        if (found && found.photoURL) photoUrl = found.photoURL;
+    }
+
+    if (!leadershipStructure[currentLevelIndex]) {
+        leadershipStructure[currentLevelIndex] = [];
+    }
+    leadershipStructure[currentLevelIndex].push({
+        title, 
+        occupantName: name, 
+        occupantEmail: email, 
+        photoUrl,
+        termStart,
+        termEnd,
+        permissions
+    });
+
+    renderStructure();
+    resetForm();
+
+    $("modalQuestionTitle").textContent = `"${title}" Added`;
+    $("modalQuestionDesc").textContent = `Is there any other office with the same authority and roles as "${title}"?`;
+    $("nextStepModal").classList.add("active");
+
+    // Auto-scroll form to top to prepare for next office
+    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function handleHierarchyChoice(choice) {
+    $("nextStepModal").classList.remove("active");
+
+    if (choice === 'horizontal') {
+        showToast("You can now add another office at this same level.");
+        $("officeTitle").focus();
+    } else if (choice === 'vertical') {
+        currentLevelIndex++;
+        if (!leadershipStructure[currentLevelIndex]) {
+            leadershipStructure[currentLevelIndex] = [];
+        }
+        showToast("Moving down to Level " + (currentLevelIndex + 1) + ". Add the next office below.");
+        $("officeTitle").focus();
+    } else if (choice === 'complete') {
+        saveStructureToFirestore();
+    }
+}
+
+async function saveStructureToFirestore() {
+    try {
+        await db.collection("organisations").doc(communityId).update({
+            leadershipStructure: leadershipStructure,
+            updatedAt: FV.serverTimestamp()
+        });
+        showToast("Leadership structure saved successfully!");
+    } catch (err) {
+        console.error("Save structure error:", err);
+        showToast("Failed to save structure: " + err.message);
+    }
+}
 
 function resetForm() {
-
     $("officeTitle").value = "";
     $("occupantName").value = "";
     $("occupantEmail").value = "";
-
-    selectedOfficeId = null;
-
-    renderPermissions("permissionList", []);
-
-    $("editActions").style.display = "none";
-    $("cancelEditBtn").style.display = "none";
-    $("founderBox").style.display = "none";
-
-    $("formHeading").textContent = "Create Leadership Office";
+    $("termStart").value = "";
+    $("termEnd").value = "";
+    selectedPermissions.clear();
+    renderPermissionsGrid();
 }
 
-function showForm(level, office = null) {
+/* =====================================================
+   11. EDITING & PUSH UP / PUSH DOWN
+===================================================== */
+function selectOfficeForEdit(levelIndex, officeIndex) {
+    if (currentMode !== 'edit') return;
 
-    if (!canManage) return;
+    editingOfficeRef = { levelIndex, officeIndex };
+    const office = leadershipStructure[levelIndex][officeIndex];
 
-    workingLevel = Number(level) || 1;
-    selectedOfficeId = office ? office.id : null;
-
-    $("formPanel").style.display = "block";
-    $("formHeading").textContent = office
-        ? "Edit Leadership Office"
-        : "Create Leadership Office";
-
-    $("levelLabel").textContent =
-        "OFFICE LEVEL " + workingLevel;
-
-    $("officeTitle").value = office?.title || "";
-    $("occupantName").value = office?.occupantName || "";
-    $("occupantEmail").value = office?.email || "";
-
-    renderPermissions(
-        "permissionList",
-        office?.permissions || []
-    );
-
-    $("editActions").style.display =
-        office ? "flex" : "none";
-
-    $("cancelEditBtn").style.display =
-        office ? "inline-flex" : "none";
-
-    $("nextBtn").innerHTML =
-        "Next <i class='ph ph-arrow-right'></i>";
-
-    // Initial founder authority setup.
-    if (isFirstSetup && isFounder) {
-        $("founderBox").style.display = "block";
-        renderPermissions(
-            "founderPermissions",
-            founderPermissions
-        );
-    } else {
-        $("founderBox").style.display = "none";
-    }
-
+    $("officeTitle").value = office.title || "";
+    $("occupantName").value = office.occupantName || "";
+    $("occupantEmail").value = office.occupantEmail || "";
+    $("termStart").value = office.termStart || "";
+    $("termEnd").value = office.termEnd || "";
+    selectedPermissions = new Set(office.permissions || []);
+    renderPermissionsGrid();
     renderStructure();
-    $("formPanel").scrollIntoView({behavior:"smooth"});
+    updatePermissionUI();
+    
+    // Scroll form to top
+    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
 }
 
+async function saveEditedOffice() {
+    if (!editingOfficeRef) {
+        showToast("Select an office card below to edit first.");
+        return;
+    }
+    if (!validateForm()) return;
 
-/* =========================================
-   12. ADD AN OFFICE
-========================================= */
+    const { levelIndex, officeIndex } = editingOfficeRef;
+    const oldOffice = leadershipStructure[levelIndex][officeIndex];
 
-function addNewOffice() {
-
-    if (!canManage) return;
-
-    const highest = offices.length
-        ? Math.max(...offices.map(o => Number(o.level) || 1))
-        : 1;
-
-    resetForm();
-    showForm(highest + 1);
-}
-
-
-/* =========================================
-   13. EDIT AN OFFICE
-========================================= */
-
-function editOffice(id) {
-
-    if (!editingMode || !canManage) return;
-
-    const office = offices.find(o => o.id === id);
-    if (!office) return;
-
-    showForm(office.level, office);
-}
-
-
-/* =========================================
-   14. VALIDATE OFFICE INFORMATION
-========================================= */
-
-function collectOfficeData() {
-
-    const title = $("officeTitle").value.trim();
-    const occupantName = $("occupantName").value.trim();
-    const email = $("occupantEmail").value.trim();
-
-    // At least one of the three fields must be completed.
-    if (!title && !occupantName && !email) {
-        showMessage(
-            "Enter at least one detail: office name, occupant name or email.",
-            "error"
-        );
-        return null;
+    const newEmail = $("occupantEmail").value.trim();
+    let photoUrl = oldOffice.photoUrl || "";
+    if (newEmail) {
+        const found = await lookupProfileByEmail(newEmail);
+        if (found && found.photoURL) photoUrl = found.photoURL;
     }
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showMessage("Please enter a valid email address.", "error");
-        return null;
-    }
-
-    const permissions =
-        getSelectedPermissions("permissionList");
-
-    return {
-        id: selectedOfficeId || makeId(),
-        level: workingLevel,
-        title,
-        occupantName,
-        email,
-        permissions,
-        updatedAt: new Date().toISOString()
-    };
-}
-
-
-/* =========================================
-   15. SAVE STRUCTURE TO FIRESTORE
-========================================= */
-
-async function saveStructure() {
-
-    const update = {
-        leadershipStructure: offices,
-        leadershipUpdatedAt:
-            firebase.firestore.FieldValue.serverTimestamp()
+    const updatedOffice = {
+        title: $("officeTitle").value.trim() || "Untitled Office",
+        occupantName: $("occupantName").value.trim(),
+        occupantEmail: newEmail,
+        photoUrl,
+        termStart: $("termStart").value,
+        termEnd: $("termEnd").value,
+        permissions: [...selectedPermissions]
     };
 
-    if (isFirstSetup && isFounder) {
-        update.founderPermissions =
-            founderPermissions;
+    // Archive previous occupant if changed
+    if (oldOffice.occupantName && oldOffice.occupantName !== updatedOffice.occupantName) {
+        previousLeaders.push({
+            title: oldOffice.title,
+            occupantName: oldOffice.occupantName,
+            occupantEmail: oldOffice.occupantEmail,
+            photoUrl: oldOffice.photoUrl || "",
+            termStart: oldOffice.termStart || "Unknown",
+            termEnd: oldOffice.termEnd || "Ended",
+            archivedAt: new Date().toISOString()
+        });
+
+        // Save previous leaders alongside structure
+        try {
+            await db.collection("organisations").doc(communityId).update({
+                previousLeaders: previousLeaders
+            });
+        } catch (e) { console.warn(e); }
     }
 
-    await db.collection("organisations")
-        .doc(communityId)
-        .update(update);
-
-    communityData = {
-        ...communityData,
-        ...update
-    };
-}
-
-
-/* =========================================
-   16. NEXT BUTTON
-========================================= */
-
-async function nextOffice() {
-
-    if (!canManage) return;
-
-    const officeData = collectOfficeData();
-    if (!officeData) return;
-
-    const button = $("nextBtn");
-    button.disabled = true;
-    button.textContent = "Saving...";
-
-    try {
-
-        if (selectedOfficeId) {
-
-            const index = offices.findIndex(o =>
-                o.id === selectedOfficeId
-            );
-
-            if (index !== -1) {
-                offices[index] = {
-                    ...offices[index],
-                    ...officeData
-                };
-            }
-
-        } else {
-            offices.push(officeData);
-        }
-
-        // Capture founder permissions during first construction.
-        if (isFirstSetup && isFounder) {
-            founderPermissions =
-                getSelectedPermissions("founderPermissions");
-        }
-
-        await saveStructure();
-
-        pendingOfficeId = officeData.id;
-
-        isFirstSetup = false;
-
-        determineAuthority();
-        renderStructure();
-
-        $("continuationQuestion").textContent =
-            `Is there any other office with the same authority and roles as "${officeData.title || "this office"}"?`;
-
-        $("continuationModal").classList.add("active");
-
-    } catch(error) {
-        console.error(error);
-        showMessage(
-            "Could not save the leadership structure. Check your connection and permissions.",
-            "error"
-        );
-    } finally {
-        button.disabled = false;
-        button.innerHTML =
-            "Next <i class='ph ph-arrow-right'></i>";
-    }
-}
-
-
-/* =========================================
-   17. CONTINUATION OPTIONS
-========================================= */
-
-function closeContinuation() {
-    $("continuationModal").classList.remove("active");
-}
-
-function chooseContinuation(answer) {
-
-    closeContinuation();
-
-    const lastOffice = offices.find(o =>
-        o.id === pendingOfficeId
-    );
-
-    if (!lastOffice) return;
-
-    if (answer === "same") {
-
-        // Another office with equal authority.
-        resetForm();
-        showForm(lastOffice.level);
-
-        showToast("Create another office at the same level.");
-
-    } else if (answer === "below") {
-
-        // Proceed vertically.
-        resetForm();
-        showForm(lastOffice.level + 1);
-
-        showToast("Proceeding to the next office level.");
-
-    } else if (answer === "finish") {
-
-        resetForm();
-        $("formPanel").style.display = "none";
-
-        editingMode = false;
-        isFirstSetup = false;
-
-        $("currentBtn").classList.add("active");
-        $("editBtn").classList.remove("active");
-
-        renderStructure();
-
-        showToast("Leadership structure saved successfully.");
-    }
-}
-
-
-/* =========================================
-   18. PUSH UP AND PUSH DOWN
-   INSERT MISSING OFFICE LEVELS
-========================================= */
-
-async function insertLevel(direction) {
-
-    if (!canManage || !selectedOfficeId) return;
-
-    const office = selectedOffice();
-    if (!office) return;
-
-    const oldLevel = Number(office.level) || 1;
-
-    if (direction === "up") {
-
-        // Make space immediately above the selected level.
-        offices = offices.map(item => ({
-            ...item,
-            level: Number(item.level) >= oldLevel
-                ? Number(item.level) + 1
-                : Number(item.level)
-        }));
-
-        resetForm();
-        showForm(oldLevel);
-
-    } else if (direction === "down") {
-
-        // Make space immediately below the selected level.
-        offices = offices.map(item => ({
-            ...item,
-            level: Number(item.level) > oldLevel
-                ? Number(item.level) + 1
-                : Number(item.level)
-        }));
-
-        resetForm();
-        showForm(oldLevel + 1);
-    }
-
-    try {
-        await saveStructure();
-        renderStructure();
-        showToast("Space created for a missing leadership office.");
-    } catch(error) {
-        console.error(error);
-        showToast("Could not save the new level.");
-    }
-}
-
-
-/* =========================================
-   19. DELETE OFFICE
-========================================= */
-
-async function deleteOffice(id) {
-
-    if (!canManage) return;
-
-    const office = offices.find(o => o.id === id);
-    if (!office) return;
-
-    if (!confirm(
-        `Delete the office "${office.title || "Unnamed Office"}"?`
-    )) return;
-
-    const previous = [...offices];
-
-    offices = offices.filter(o => o.id !== id);
-
-    try {
-        await saveStructure();
-
-        if (selectedOfficeId === id) {
-            resetForm();
-        }
-
-        renderStructure();
-        showToast("Office deleted successfully.");
-
-    } catch(error) {
-        offices = previous;
-        renderStructure();
-        console.error(error);
-        showToast("Failed to delete office.");
-    }
-}
-
-
-/* =========================================
-   20. CANCEL / RESET FORM
-========================================= */
-
-function cancelForm() {
-    resetForm();
-    $("formPanel").style.display = "block";
-    $("formHeading").textContent =
-        "Select an Office to Edit";
-    $("levelLabel").textContent = "EDIT MODE";
+    leadershipStructure[levelIndex][officeIndex] = updatedOffice;
     renderStructure();
+    saveStructureToFirestore();
 }
 
+function pushUp() {
+    if (currentMode !== 'edit' || !editingOfficeRef) {
+        showToast("Select an office first.");
+        return;
+    }
+    const { levelIndex, officeIndex } = editingOfficeRef;
+    leadershipStructure[levelIndex].splice(officeIndex, 0, {
+        title: "New Office Space",
+        occupantName: "",
+        occupantEmail: "",
+        photoUrl: "",
+        termStart: "",
+        termEnd: "",
+        permissions: []
+    });
+    editingOfficeRef.officeIndex = officeIndex;
+    renderStructure();
+    showToast("Created space above/before selected office.");
+}
+
+function pushDown() {
+    if (currentMode !== 'edit' || !editingOfficeRef) {
+        showToast("Select an office first.");
+        return;
+    }
+    const { levelIndex, officeIndex } = editingOfficeRef;
+    leadershipStructure[levelIndex].splice(officeIndex + 1, 0, {
+        title: "New Office Space",
+        occupantName: "",
+        occupantEmail: "",
+        photoUrl: "",
+        termStart: "",
+        termEnd: "",
+        permissions: []
+    });
+    renderStructure();
+    showToast("Created space below/after selected office.");
+}
+
+/* =====================================================
+   12. REMOVE OFFICE
+===================================================== */
+function removeSelectedOffice() {
+    if (!editingOfficeRef) return;
+    if (!userHasPermission('remove_structure')) {
+        showToast("You do not have permission to remove offices.");
+        return;
+    }
+    const { levelIndex, officeIndex } = editingOfficeRef;
+    const office = leadershipStructure[levelIndex][officeIndex];
+    pendingRemoveTarget = { levelIndex, officeIndex };
+    
+    $("removeModalDesc").textContent = `Remove "${office.title || 'this office'}" (${office.occupantName || 'Vacant'}) from the leadership structure?`;
+    $("removeModal").classList.add("active");
+}
+
+async function confirmRemoveOffice() {
+    if (!pendingRemoveTarget) return;
+    const { levelIndex, officeIndex } = pendingRemoveTarget;
+    pendingRemoveTarget = null;
+    closeModal('removeModal');
+
+    const removed = leadershipStructure[levelIndex][officeIndex];
+    leadershipStructure[levelIndex].splice(officeIndex, 1);
+    
+    // If office had an occupant, archive them to previous leaders
+    if (removed && removed.occupantName) {
+        previousLeaders.push({
+            title: removed.title,
+            occupantName: removed.occupantName,
+            occupantEmail: removed.occupantEmail,
+            photoUrl: removed.photoUrl || "",
+            termStart: removed.termStart || "Unknown",
+            termEnd: removed.termEnd || "Removed",
+            archivedAt: new Date().toISOString()
+        });
+    }
+
+    if (leadershipStructure[levelIndex].length === 0) {
+        leadershipStructure.splice(levelIndex, 1);
+    }
+    
+    editingOfficeRef = null;
+    resetForm();
+    renderStructure();
+    updatePermissionUI();
+    
+    try {
+        await db.collection("organisations").doc(communityId).update({
+            leadershipStructure: leadershipStructure,
+            previousLeaders: previousLeaders,
+            updatedAt: FV.serverTimestamp()
+        });
+    } catch (e) { console.warn(e); }
+    
+    showToast("Office removed from structure.");
+}
+
+function closeModal(id) {
+    $(id).classList.remove("active");
+}
+
+/* =====================================================
+   13. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3500);
+}
 </script>
 </body>
 </html>
