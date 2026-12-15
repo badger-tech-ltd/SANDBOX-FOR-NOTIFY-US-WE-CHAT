@@ -1678,25 +1678,29 @@ let noticeViewerCreated = new Set();
 })();
 
 
-
 /* ---------- PROFILE PHOTO ---------- */
 
 function noticeAvatar(photo, name) {
     const safeName = esc(name || "User");
+    const initial = esc(
+        (name || "U").trim().charAt(0).toUpperCase()
+    );
 
-    if (photo) {
+    // Use the Firestore photoURL
+    const photoURL = photo ? String(photo).trim() : "";
+
+    if (photoURL) {
         return `
             <img
-                src="${esc(photo)}"
+                src="${esc(photoURL)}"
                 alt="${safeName}"
                 class="notice-person-avatar"
-                onerror="this.outerHTML='<div class=&quot;notice-person-avatar notice-person-fallback&quot;>${esc((name || "U").trim().charAt(0).toUpperCase())}</div>'"
+                onerror="this.outerHTML='<div class=&quot;notice-person-avatar notice-person-fallback&quot;>${initial}</div>'"
             >
         `;
     }
 
-    const initial = esc((name || "U").trim().charAt(0).toUpperCase());
-
+    // Show the user's initial if no photo exists
     return `
         <div class="notice-person-avatar notice-person-fallback">
             ${initial}
