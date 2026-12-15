@@ -46,6 +46,66 @@
             align-items: center;
         }
 
+        /* INSTALL APP SECTION */
+.install-app-row {
+    background: var(--white);
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+}
+
+.install-app-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--black);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.install-app-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.install-app-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.install-app-description {
+    font-size: 12px;
+    color: var(--gray);
+    line-height: 1.5;
+}
+
+.install-app-btn {
+    border: none;
+    background: var(--black);
+    color: var(--white);
+    border-radius: var(--radius-full);
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.install-app-btn:disabled {
+    background: var(--light-gray);
+    color: var(--gray);
+    cursor: default;
+}
+
         /* Loading Overlay */
         .page-loader {
             position: fixed;
@@ -437,6 +497,25 @@
 
         <!-- Menu List -->
         <section class="menu-section">
+
+                    <!-- INSTALL APP -->
+        <section class="install-app-row">
+            <div class="install-app-icon">
+                <i class="ph ph-download-simple"></i>
+            </div>
+
+            <div class="install-app-copy">
+                <div class="install-app-title">Install Notify Us We Chat</div>
+                <div class="install-app-description">
+                    Install the app on your device for easier access.
+                </div>
+            </div>
+
+            <button type="button" class="install-app-btn" id="installAppBtn">
+                Install App
+            </button>
+        </section>
+            
             <a href="edit-complete-profile.html" class="menu-item">
                 <i class="ph ph-user-circle"></i>
                 <div class="menu-item-text">Complete Profile Details</div>
@@ -715,5 +794,99 @@
             }
         });
     </script>
+
+    <script>
+    // NOTIFY US WE CHAT - APP INSTALLATION
+
+    let deferredInstallPrompt = null;
+
+    const installButton = document.getElementById('installAppBtn');
+
+    function isAppInstalled() {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+               window.navigator.standalone === true;
+    }
+
+    function showInstalledState() {
+        installButton.textContent = 'App Installed';
+        installButton.disabled = true;
+    }
+
+    function showInstallState() {
+        installButton.textContent = 'Install App';
+        installButton.disabled = false;
+    }
+
+    // Check whether the app is already running as an installed app
+    if (isAppInstalled()) {
+        showInstalledState();
+    }
+
+    // Capture the browser's installation prompt
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+
+        deferredInstallPrompt = event;
+
+        if (!isAppInstalled()) {
+            showInstallState();
+        }
+    });
+
+    // Install button action
+    installButton.addEventListener('click', async () => {
+
+        if (isAppInstalled()) {
+            showInstalledState();
+            return;
+        }
+
+        if (!deferredInstallPrompt) {
+            alert(
+                'Installation is not currently available through this button. ' +
+                'Open your browser menu and select "Install app" or "Add to Home screen" if available.'
+            );
+            return;
+        }
+
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+
+        installButton.disabled = true;
+        installButton.textContent = 'Installing...';
+
+        try {
+            await promptEvent.prompt();
+
+            const choice = await promptEvent.userChoice;
+
+            if (choice.outcome === 'accepted') {
+                installButton.textContent = 'Installing...';
+            } else {
+                showInstallState();
+            }
+
+        } catch (error) {
+            console.error('App installation error:', error);
+            showInstallState();
+        }
+    });
+
+    // Browser confirms successful installation
+    window.addEventListener('appinstalled', () => {
+        showInstalledState();
+        deferredInstallPrompt = null;
+    });
+
+    // Update display when standalone mode changes
+    window.matchMedia('(display-mode: standalone)')
+        .addEventListener('change', (event) => {
+            if (event.matches) {
+                showInstalledState();
+            } else {
+                showInstallState();
+            }
+        });
+</script>
 </body>
 </html>
