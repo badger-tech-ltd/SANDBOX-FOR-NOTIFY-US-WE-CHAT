@@ -1,195 +1,134 @@
 
-/* NotifyUs Service Worker
-   Handles PWA caching, installation support
-   and basic offline functionality.
-*/
+/* =========================================
+   NOTIFY US WE CHAT — SERVICE WORKER
+   ========================================= */
 
-const CACHE_PREFIX = "notifyus-";
-const CACHE_VERSION = "v2";
-const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
+const CACHE_NAME = "notifyus-shell-v2";
 
-// Core application files.
 const APP_SHELL = [
     "./",
     "./index.html",
-    "./manifest.json",
     "./install.js",
-    "./cache-manager.js"
+    "./site.webmanifest",
+    "./manifest.json",
+    "./favicon.ico",
+    "./favicon-32x32.png",
+    "./favicon-16x16.png",
+    "./apple-touch-icon.png"
 ];
 
-// Install and cache the basic application shell.
+/* =========================================
+   INSTALL — CACHE APP FILES
+   ========================================= */
+
 self.addEventListener("install", event => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(APP_SHELL))
-            .catch(error => {
-                console.error(
-                    "NotifyUs: Initial caching failed:",
-                    error
-                );
-            })
-    );
+        (async () => {
+            const cache = await caches.open(CACHE_NAME);
 
-    self.skipWaiting();
+            await Promise.allSettled(
+                APP_SHELL.map(async file => {
+                    try {
+                        const response = await fetch(file);
+
+                        if (response.ok) {
+                            await cache.put(file, response);
+                        }
+                    } catch (error) {
+                        console.warn("Could not cache:", file);
+                    }
+                })
+            );
+
+            await self.skipWaiting();
+        })()
+    );
 });
 
-// Activate and remove old NotifyUs cache versions.
+/* =========================================
+   ACTIVATE — REMOVE OLD CACHES
+   ========================================= */
+
 self.addEventListener("activate", event => {
     event.waitUntil(
-        caches.keys().then(cacheNames => {
-            return Promise.all(
+        (async () => {
+            const cacheNames = await caches.keys();
+
+            await Promise.all(
                 cacheNames
-                    .filter(name =>
-                        name.startsWith(CACHE_PREFIX) &&
-                        name !== CACHE_NAME
-                    )
+                    .filter(name => name !== CACHE_NAME)
                     .map(name => caches.delete(name))
             );
-        }).then(() => self.clients.claim())
+
+            await self.clients.claim();
+        })()
     );
 });
 
-// Do not cache external services or non-GET requests.
-function shouldIgnoreRequest(url, request) {
-    if (request.method !== "GET") return true;
+/* =========================================
+   FETCH — LOAD CACHED FILES
+   ========================================= */
 
-    if (url.origin !== self.location.origin) return true;
-
-    const ignoredPaths = [
-        "/__/auth/",
-        "/identitytoolkit.googleapis.com/",
-        "/firestore.googleapis.com/",
-        "/firebaseio.com/",
-        "/googleapis.com/"
-    ];
-
-    return ignoredPaths.some(path =>
-        url.href.includes(path)
-    );
-}
-
-// Network-first strategy for website pages.
-async function handlePageRequest(request) {
-    try {
-        const response = await fetch(request);
-
-        if (response && response.ok) {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put(request, response.clone());
-        }
-
-        return response;
-
-    } catch (error) {
-        const cachedPage = await caches.match(request);
-
-        if (cachedPage) return cachedPage;
-
-        const homePage = await caches.match("./index.html");
-
-        if (homePage) return homePage;
-
-        return new Response(
-            "You are offline. Please reconnect to the internet and try again.",
-            {
-                status: 503,
-                statusText: "Offline",
-                headers: {
-                    "Content-Type": "text/plain; charset=utf-8"
-                }
-            }
-        );
-    }
-}
-
-// Cache-first strategy for static files.
-async function handleStaticRequest(request) {
-    const cachedFile = await caches.match(request);
-
-    if (cachedFile) return cachedFile;
-
-    try {
-        const response = await fetch(request);
-
-        if (response && response.ok) {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put(request, response.clone());
-        }
-
-        return response;
-
-    } catch (error) {
-        return new Response(
-            "Resource unavailable offline.",
-            {
-                status: 503,
-                statusText: "Offline"
-            }
-        );
-    }
-}
-
-// Intercept website requests.
 self.addEventListener("fetch", event => {
     const request = event.request;
+
+    // Only handle GET requests.
+    if (request.method !== "GET") return;
+
     const url = new URL(request.url);
 
-    if (shouldIgnoreRequest(url, request)) return;
+    // Only cache files from this website.
+    if (url.origin !== self.location.origin) return;
 
+    // HTML navigation: network first, cached fallback.
     if (request.mode === "navigate") {
-        event.respondWith(handlePageRequest(request));
+        event.respondWith(
+            (async () => {
+                try {
+                    const response = await fetch(request);
+
+                    if (response.ok) {
+                        const cache = await caches.open(CACHE_NAME);
+                        await cache.put("./index.html", response.clone());
+                    }
+
+                    return response;
+
+                } catch (error) {
+                    return (
+                        await caches.match(request) ||
+                        await caches.match("./index.html") ||
+                        Response.error()
+                    );
+                }
+            })()
+        );
+
         return;
     }
 
-    const staticFile =
-        /\.(css|js|png|jpg|jpeg|webp|svg|gif|ico|woff2?|ttf|json)$/i
-            .test(url.pathname);
+    // Other resources: cache first, network fallback.
+    event.respondWith(
+        (async () => {
+            const cachedResponse = await caches.match(request);
 
-    if (staticFile) {
-        event.respondWith(handleStaticRequest(request));
-    }
-});
+            if (cachedResponse) {
+                return cachedResponse;
+            }
 
-// Receive commands from cache-manager.js.
-self.addEventListener("message", event => {
-    if (!event.data || !event.data.action) return;
+            try {
+                const response = await fetch(request);
 
-    // Clear NotifyUs-managed caches.
-    if (event.data.action === "CLEAR_NOTIFYUS_CACHE") {
-        event.waitUntil(
-            caches.keys().then(cacheNames => {
-                return Promise.all(
-                    cacheNames
-                        .filter(name =>
-                            name.startsWith(CACHE_PREFIX)
-                        )
-                        .map(name => caches.delete(name))
-                );
-            }).then(() => {
-                if (event.ports && event.ports[0]) {
-                    event.ports[0].postMessage({
-                        success: true
-                    });
+                if (response.ok) {
+                    const cache = await caches.open(CACHE_NAME);
+                    await cache.put(request, response.clone());
                 }
-            })
-        );
-    }
 
-    // Get NotifyUs cache status.
-    if (event.data.action === "GET_NOTIFYUS_CACHE_STATUS") {
-        event.waitUntil(
-            caches.keys().then(cacheNames => {
-                const notifyUsCaches = cacheNames.filter(name =>
-                    name.startsWith(CACHE_PREFIX)
-                );
+                return response;
 
-                if (event.ports && event.ports[0]) {
-                    event.ports[0].postMessage({
-                        success: true,
-                        caches: notifyUsCaches
-                    });
-                }
-            })
-        );
-    }
+            } catch (error) {
+                return Response.error();
+            }
+        })()
+    );
 });
