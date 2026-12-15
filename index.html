@@ -190,20 +190,7 @@
         }
         .switch-community-btn:hover { background: var(--light-gray); }
 
-        .community-bar.no-community { justify-content: center; gap: 8px; flex-wrap: nowrap; }
-        .community-bar.no-community .btn-join,
-        .community-bar.no-community .btn-register {
-            flex: 0 1 auto;
-            min-width: 0;
-            white-space: nowrap;
-            padding: 8px 14px;
-            font-size: 12px;
-        }
-        @media (max-width: 360px) {
-            .community-bar.no-community { gap: 6px; padding: 0 8px; }
-            .community-bar.no-community .btn-join,
-            .community-bar.no-community .btn-register { padding: 7px 10px; font-size: 11px; }
-        }
+        .community-bar.no-community { justify-content: center; gap: 12px; }
         .btn-join { background: var(--black); color: var(--white); padding: 8px 20px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; }
         .btn-register { background: transparent; color: var(--black); border: 1px solid var(--black); padding: 8px 20px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; }
 
@@ -510,7 +497,21 @@
         >
             <span class="ai-symbol">Ai</span>
         </a>
-<!-- Notifications -->
+
+        <!-- Install App -->
+<button
+    type="button"
+    id="installAppBtn"
+    class="install-app-btn"
+    hidden
+    aria-label="Install Notify Us We Chat"
+    title="Install Notify Us We Chat"
+>
+    <i class="ph ph-download-simple"></i>
+    <span>App</span>
+</button>
+
+        <!-- Notifications -->
         <button
             class="icon-btn bell-btn"
             onclick="window.location.href='notifications.html'"
@@ -538,10 +539,6 @@
 
             <div class="notice-header">
                 <h1 class="page-title">Notice Board</h1>
-                <button type="button" id="installAppBtn" class="install-icon-btn"
-                    aria-label="Install Notify Us We Chat" title="Install Notify Us We Chat">
-                    <i class="ph ph-download-simple"></i>
-                </button>
                 <a href="raise-concern.html" class="raise-concern-btn">
                     <span>＋</span> Raise a Concern
                 </a>
@@ -817,52 +814,74 @@
 
         function renderWelcomeState() {
             const container = $("noticesContainer");
-            if (!container) return;
-
-            const welcomeNotices = [
-                {
-                    id: "notifyus-welcome-setup",
-                    title: "You're All Set Up",
-                    message: "Your account is ready. Join or create a community to unlock official announcements, chats, polls, and more.",
-                    authorName: "Notify Us We Chat",
-                    authorPosition: "Official Platform",
-                    authorPhoto: NOTIFY_LOGO,
-                    isDefaultNotice: true
-                },
-                {
-                    id: "notifyus-welcome-one-app",
-                    title: "One App, Every Place",
-                    message: "Whether it's a university, a company, a hospital, a ministry or a village — NotifyUs keeps every community organised, connected, and informed.",
-                    authorName: "Notify Us We Chat",
-                    authorPosition: "Official Platform",
-                    authorPhoto: NOTIFY_LOGO,
-                    isDefaultNotice: true
-                }
-            ];
-
-            cachedNoticesAll = welcomeNotices;
+            const now = new Date();
+            const t1 = new Date(now.getTime() - 3600000);
+            const t2 = new Date(now.getTime() - 86400000);
 
             container.innerHTML = `
-                <div class="default-message">
-                    <i class="ph ph-megaphone"></i>
-                    <h3>Welcome to Notify Us We Chat</h3>
-                    <p>We are glad to have you here. Stay informed and connected — at university, at work, in your community, and in your personal life.</p>
-                    <p>Join a community to see its official announcements here.</p>
-                    <div class="welcome-actions">
+                <div class="notice-card" style="text-align:center;">
+                    <h3 style="font-size:17px;font-weight:800;">Welcome to NotifyUsWeChat</h3>
+                    <p style="font-size:13.5px;color:var(--gray);line-height:1.6;">
+                        We are glad to have you here. NotifyUs helps you stay informed and connected — at university, at work, in your community, and in your personal life. Join a community to see its official announcements appear right here on your Notice Board.
+                    </p>
+                    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
                         <button class="btn-join" onclick="openJoinModal()">Join Community</button>
                         <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
                     </div>
                 </div>
-                ${welcomeNotices.map(notice => renderNoticeCard(notice)).join("")}
-            `;
 
-            loadNoticeUserActions(welcomeNotices);
-            // A real view is recorded the first time this signed-in user sees each default notice.
-            welcomeNotices.forEach(notice => {
-                recordNoticeView(notice.id).catch(error =>
-                    console.warn("Default notice view:", error)
-                );
-            });
+                <article class="notice-card">
+                    <div class="notice-header-row">
+                        <div class="org-info">
+                            <img src="${NOTIFY_LOGO}" class="org-avatar" alt="NotifyUs">
+                            <div class="org-details">
+                                <div class="org-name-row">
+                                    <span class="org-name">Notify Us We Chat</span>
+                                    <i class="ph-fill ph-seal-check verified-badge"></i>
+                                </div>
+                                <span class="org-position">Official Platform</span>
+                                <span class="org-handle-time">${fmtDate(t1)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notice-content">
+                        <div class="notice-title">You're All Set Up</div>
+                        <div>Your account is ready. Join or create a community to unlock official announcements, chats, polls, and more.</div>
+                    </div>
+                    <div class="notice-actions">
+                        <button class="action-btn"><i class="ph ph-heart"></i> 0</button>
+                        <button class="action-btn"><i class="ph ph-chart-bar"></i> 0</button>
+                        <button class="action-btn"><i class="ph ph-chat-circle"></i> 0</button>
+                        <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 0</button>
+                    </div>
+                </article>
+
+                <article class="notice-card">
+                    <div class="notice-header-row">
+                        <div class="org-info">
+                            <img src="${NOTIFY_LOGO}" class="org-avatar" alt="NotifyUs">
+                            <div class="org-details">
+                                <div class="org-name-row">
+                                    <span class="org-name">Notify Us We Chat</span>
+                                    <i class="ph-fill ph-seal-check verified-badge"></i>
+                                </div>
+                                <span class="org-position">Official Platform</span>
+                                <span class="org-handle-time">${fmtDate(t2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notice-content">
+                        <div class="notice-title">One App, Every Place</div>
+                        <div>Whether it's a university, a company, a hospital, a ministry or a village — NotifyUs keeps every community organised, connected, and informed.</div>
+                    </div>
+                    <div class="notice-actions">
+                        <button class="action-btn"><i class="ph ph-heart"></i> 0</button>
+                        <button class="action-btn"><i class="ph ph-chart-bar"></i> 0</button>
+                        <button class="action-btn"><i class="ph ph-chat-circle"></i> 0</button>
+                        <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 0</button>
+                    </div>
+                </article>
+            `;
         }
 
         /* =====================================================
@@ -1131,11 +1150,6 @@ let noticeViewerCreated = new Set();
     const styles = document.createElement("style");
 
     styles.textContent = `
-
-        /* ==============================
-           NOTICE PROFILE & ACTIONS
-        ============================== */
-
         .notice-person-avatar {
             width: 46px;
             height: 46px;
@@ -1217,11 +1231,6 @@ let noticeViewerCreated = new Set();
             overflow-wrap: anywhere;
         }
 
-
-        /* ==============================
-           MEDIA VIEWER
-        ============================== */
-
         .notice-overlay {
             position: fixed;
             inset: 0;
@@ -1268,102 +1277,48 @@ let noticeViewerCreated = new Set();
             font-size: 25px;
         }
 
-
-        /* ==============================
-           COMMENTS MODAL
-        ============================== */
-
         .notice-comments-panel {
-            background: #fff;
+            background: white;
             width: 100%;
-            max-width: 580px;
-            height: min(680px, 85vh);
+            max-width: 600px;
             max-height: 85vh;
-            border-radius: 22px;
+            border-radius: 18px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            color: #111827;
-            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+            color: #111;
         }
 
-        /* Header */
-
         .notice-comments-header {
-            padding: 17px 20px;
-            min-height: 62px;
+            padding: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #eeeeee;
-            flex-shrink: 0;
+            border-bottom: 1px solid #e5e5e5;
         }
 
         .notice-comments-header h3 {
-            font-size: 19px;
+            font-size: 17px;
             font-weight: 800;
-            margin: 0;
-            color: #111827;
         }
-
-        .notice-comments-header button {
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #555;
-            font-size: 22px;
-            background: transparent;
-        }
-
-        .notice-comments-header button:hover {
-            background: #f3f4f6;
-        }
-
-
-        /* Scrollable comments area */
 
         .notice-comments-list {
-            padding: 18px 16px;
+            padding: 14px;
             overflow-y: auto;
-            overflow-x: hidden;
             flex: 1;
             min-height: 120px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            background: #fff;
-            overscroll-behavior: contain;
         }
-
-        .notice-comments-list::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .notice-comments-list::-webkit-scrollbar-thumb {
-            background: #d1d5db;
-            border-radius: 10px;
-        }
-
-
-        /* Individual comment */
 
         .notice-comment {
             display: flex;
-            align-items: flex-start;
             gap: 10px;
-            width: 100%;
-            margin: 0;
-            flex: 0 0 auto;
+            margin-bottom: 16px;
         }
 
         .notice-comment img,
         .notice-comment-avatar {
-            width: 40px;
-            height: 40px;
-            min-width: 40px;
+            width: 35px;
+            height: 35px;
             border-radius: 50%;
             object-fit: cover;
             flex-shrink: 0;
@@ -1375,287 +1330,136 @@ let noticeViewerCreated = new Set();
             justify-content: center;
             background: #e8eef8;
             color: #334155;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
         }
-
-
-        /* Comment bubble */
 
         .notice-comment-body {
             background: #f3f4f6;
-            border-radius: 5px 17px 17px 17px;
-            padding: 11px 14px;
+            border-radius: 12px;
+            padding: 9px 12px;
             min-width: 0;
-            max-width: calc(100% - 50px);
             flex: 1;
-            height: auto;
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: flex-start;
-            text-align: left;
         }
-
-
-        /* Commenter's name */
 
         .notice-comment-name {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
-            color: #172033;
-            margin: 0 0 6px;
-            padding: 0;
-            text-align: left;
-            width: 100%;
-            line-height: 1.4;
+            margin-bottom: 4px;
         }
-
-
-        /* Actual message */
 
         .notice-comment-text {
-            font-size: 14px;
+            font-size: 13px;
             line-height: 1.5;
-            color: #30343b;
             overflow-wrap: anywhere;
-            word-break: normal;
             white-space: pre-wrap;
-            text-align: left;
-            width: 100%;
-            margin: 0;
-            padding: 0;
         }
-
-
-        /* Time */
 
         .notice-comment-time {
-            color: #8a8f98;
-            font-size: 11px;
-            margin-top: 8px;
-            text-align: left;
-            width: 100%;
-            line-height: 1.3;
+            color: #777;
+            font-size: 10px;
+            margin-top: 5px;
         }
-
-
-        /* Empty comments */
-
-        .notice-comment-empty {
-            text-align: center;
-            color: #8a8f98;
-            font-size: 13px;
-            padding: 35px 10px;
-            margin: auto;
-        }
-
-
-        /* ==============================
-           COMMENT INPUT AREA
-        ============================== */
 
         .notice-comment-form {
-            padding: 13px 16px;
+            padding: 12px;
             display: flex;
-            align-items: center;
-            gap: 10px;
-            border-top: 1px solid #eeeeee;
-            background: #fff;
-            flex-shrink: 0;
+            gap: 8px;
+            border-top: 1px solid #e5e5e5;
         }
 
         .notice-comment-form input {
             flex: 1;
             min-width: 0;
-            height: 48px;
-            border: 1px solid #dedede;
-            border-radius: 28px;
-            padding: 0 17px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            padding: 11px 14px;
             outline: none;
-            font-size: 14px;
-            color: #222;
-            background: #fff;
-            transition: border-color .2s, box-shadow .2s;
-        }
-
-        .notice-comment-form input:focus {
-            border-color: #1a73e8;
-            box-shadow: 0 0 0 3px rgba(26,115,232,.08);
+            font-size: 13px;
         }
 
         .notice-comment-form button {
-            width: 48px;
-            height: 48px;
-            min-width: 48px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             background: #1a73e8;
             color: white;
-            font-size: 21px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: background .2s, transform .2s;
+            font-size: 19px;
         }
 
-        .notice-comment-form button:hover {
-            background: #155fc0;
-            transform: scale(1.04);
+        .notice-comment-empty {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            padding: 25px 10px;
         }
 
-        .notice-comment-form button:disabled {
-            opacity: .55;
-            cursor: not-allowed;
-        }
-
-
-        /* ==============================
-           MOBILE RESPONSIVENESS
-        ============================== */
-
-        @media (max-width: 600px) {
-
-            .notice-comments-panel {
-                width: 100%;
-                max-width: 100%;
-                height: 82vh;
-                max-height: 82vh;
-                border-radius: 22px;
+        @media (max-width: 500px) {
+            .notice-actions {
+                gap: 2px;
             }
 
-            .notice-comments-header {
-                padding: 15px 17px;
+            .notice-action-btn {
+                font-size: 11px;
+                padding: 6px 3px;
             }
 
-            .notice-comments-header h3 {
-                font-size: 18px;
-            }
-
-            .notice-comments-list {
-                padding: 15px 12px;
-                gap: 15px;
-            }
-
-            .notice-comment img,
-            .notice-comment-avatar {
-                width: 36px;
-                height: 36px;
-                min-width: 36px;
-            }
-
-            .notice-comment-body {
-                padding: 10px 12px;
-                border-radius: 5px 15px 15px 15px;
-            }
-
-            .notice-comment-name {
-                font-size: 12px;
-            }
-
-            .notice-comment-text {
-                font-size: 14px;
-            }
-
-            .notice-comment-form {
-                padding: 11px 12px;
-                gap: 8px;
-            }
-
-            .notice-comment-form input {
-                height: 46px;
-                font-size: 13px;
-            }
-
-            .notice-comment-form button {
-                width: 46px;
-                height: 46px;
-                min-width: 46px;
+            .notice-action-btn i {
+                font-size: 17px;
             }
         }
-
     `;
 
     document.head.appendChild(styles);
 
     document.body.insertAdjacentHTML("beforeend", `
-
-        <!-- MEDIA VIEWER -->
-
-        <div class="notice-overlay"
-             id="noticeMediaViewer"
+        <div class="notice-overlay" id="noticeMediaViewer"
              onclick="closeNoticeMediaViewer()">
-
             <button class="notice-overlay-close"
                     onclick="closeNoticeMediaViewer()">
                 <i class="ph ph-x"></i>
             </button>
-
             <div class="notice-viewer-content"
                  id="noticeViewerContent"
-                 onclick="event.stopPropagation()">
-            </div>
-
+                 onclick="event.stopPropagation()"></div>
         </div>
 
-
-        <!-- COMMENTS MODAL -->
-
-        <div class="notice-overlay"
-             id="noticeCommentsOverlay"
+        <div class="notice-overlay" id="noticeCommentsOverlay"
              onclick="closeNoticeComments()"
              style="background:rgba(0,0,0,.55);">
-
             <div class="notice-comments-panel"
                  onclick="event.stopPropagation()">
 
                 <div class="notice-comments-header">
-
                     <h3>Comments</h3>
-
                     <button onclick="closeNoticeComments()"
-                            aria-label="Close comments">
+                            style="font-size:23px;color:#555;">
                         <i class="ph ph-x"></i>
                     </button>
-
                 </div>
-
 
                 <div class="notice-comments-list"
                      id="noticeCommentsList">
-
                     <div class="notice-comment-empty">
                         Loading comments...
                     </div>
-
                 </div>
-
 
                 <form class="notice-comment-form"
                       onsubmit="submitNoticeComment(event)">
-
                     <input id="noticeCommentInput"
                            type="text"
                            maxlength="1000"
                            placeholder="Write a comment..."
                            autocomplete="off"
                            required>
-
-                    <button type="submit"
-                            aria-label="Send comment">
-
+                    <button type="submit" aria-label="Send comment">
                         <i class="ph ph-paper-plane-right"></i>
-
                     </button>
-
                 </form>
-
             </div>
-
         </div>
-
     `);
-
 })();
 
 
@@ -1663,25 +1467,20 @@ let noticeViewerCreated = new Set();
 
 function noticeAvatar(photo, name) {
     const safeName = esc(name || "User");
-    const initial = esc(
-        (name || "U").trim().charAt(0).toUpperCase()
-    );
 
-    // Use the Firestore photoURL
-    const photoURL = photo ? String(photo).trim() : "";
-
-    if (photoURL) {
+    if (photo) {
         return `
             <img
-                src="${esc(photoURL)}"
+                src="${esc(photo)}"
                 alt="${safeName}"
                 class="notice-person-avatar"
-                onerror="this.outerHTML='<div class=&quot;notice-person-avatar notice-person-fallback&quot;>${initial}</div>'"
+                onerror="this.outerHTML='<div class=&quot;notice-person-avatar notice-person-fallback&quot;>${esc((name || "U").trim().charAt(0).toUpperCase())}</div>'"
             >
         `;
     }
 
-    // Show the user's initial if no photo exists
+    const initial = esc((name || "U").trim().charAt(0).toUpperCase());
+
     return `
         <div class="notice-person-avatar notice-person-fallback">
             ${initial}
@@ -1801,9 +1600,7 @@ function renderNoticeCard(notice) {
         notice.authorRole ||
         "Community member";
 
-    const dateStr = notice.createdAt || notice.publishedAt
-        ? fmtDate(notice.createdAt || notice.publishedAt)
-        : (notice.isDefaultNotice ? "Platform notice" : "Just now");
+    const dateStr = fmtDate(notice.createdAt || notice.publishedAt);
 
     const textContent =
         notice.message ||
@@ -2027,33 +1824,6 @@ function refreshNoticeCard(noticeId) {
 }
 
 
-/* ---------- LAZY-CREATE PLATFORM DEFAULT NOTICE ---------- */
-async function ensureDefaultNoticeDocument(noticeId) {
-    const notice = cachedNoticesAll.find(item => item.id === noticeId);
-    if (!notice || !notice.isDefaultNotice) return db.collection("notices").doc(noticeId);
-
-    const ref = db.collection("notices").doc(noticeId);
-    const snap = await ref.get();
-    if (!snap.exists) {
-        await ref.set({
-            isPlatformDefault: true,
-            title: notice.title,
-            message: notice.message,
-            authorId: "notifyus-platform",
-            authorName: "Notify Us We Chat",
-            authorPosition: "Official Platform",
-            authorPhoto: NOTIFY_LOGO,
-            communityId: "__platform__",
-            createdAt: FV.serverTimestamp(),
-            likes: 0,
-            views: 0,
-            comments: 0,
-            saves: 0
-        });
-    }
-    return ref;
-}
-
 /* ---------- RECORD VIEWS ---------- */
 
 async function recordNoticeView(noticeId) {
@@ -2062,7 +1832,7 @@ async function recordNoticeView(noticeId) {
     if (noticeViewerCreated.has(noticeId)) return;
     noticeViewerCreated.add(noticeId);
 
-    const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+    const noticeRef = db.collection("notices").doc(noticeId);
     const viewerRef = noticeRef.collection("views").doc(currentUser.uid);
 
     try {
@@ -2095,7 +1865,7 @@ window.toggleNoticeLike = async function(noticeId) {
         return;
     }
 
-    const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+    const noticeRef = db.collection("notices").doc(noticeId);
     const likeRef = noticeRef.collection("likes").doc(currentUser.uid);
 
     try {
@@ -2144,7 +1914,7 @@ window.toggleNoticeSave = async function(noticeId) {
         return;
     }
 
-    const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+    const noticeRef = db.collection("notices").doc(noticeId);
     const saveRef = noticeRef.collection("saves").doc(currentUser.uid);
 
     try {
@@ -2361,7 +2131,7 @@ window.submitNoticeComment = async function(event) {
     if (sendButton) sendButton.disabled = true;
 
     try {
-        const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+        const noticeRef = db.collection("notices").doc(noticeId);
         const commentRef = noticeRef.collection("comments").doc();
 
         const commentData = {
@@ -2836,13 +2606,5 @@ window.renderNoticeCard = renderNoticeCard;
     </script>
 
     <script src="./install.js"></script>
-    <script>
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./service-worker.js")
-                    .catch(error => console.warn("Offline cache unavailable:", error));
-            });
-        }
-    </script>
 </body>
 </html>
