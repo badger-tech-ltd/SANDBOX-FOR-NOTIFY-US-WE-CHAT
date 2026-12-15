@@ -451,6 +451,185 @@
             font-size: 11px;
         }
 
+
+        
+/* =====================================================
+   POST TEXT ALIGNMENT
+===================================================== */
+
+/* Keep text directly aligned with the author's name.
+   No paragraph indentation or extra left offset. */
+.post-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.post-text-wrap {
+    margin: 0 0 10px 0;
+    padding: 0;
+    text-indent: 0;
+}
+
+.post-text {
+    margin: 0;
+    padding: 0;
+    text-indent: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   ELECTION POLL CONTAINER
+===================================================== */
+
+.poll-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    padding: 14px;
+    margin: 12px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.poll-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.poll-heading .post-avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.poll-author-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.poll-author-name {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.poll-time {
+    color: #777;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.poll-status {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.poll-status.closed {
+    background: #f3f3f3;
+    color: #666;
+}
+
+.poll-title {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin: 5px 0 7px;
+}
+
+.poll-description {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #444;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+}
+
+.poll-position {
+    border-top: 1px solid #ededed;
+    padding-top: 13px;
+    margin-top: 13px;
+}
+
+.poll-position-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    margin-bottom: 9px;
+}
+
+.poll-candidate {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #e9e9e9;
+    border-radius: 11px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.poll-candidate:has(input:checked) {
+    background: #eff6ff;
+    border-color: #1a73e8;
+}
+
+.poll-candidate input {
+    width: 18px;
+    height: 18px;
+    accent-color: #1a73e8;
+    flex-shrink: 0;
+}
+
+.poll-candidate-name {
+    font-size: 13px;
+    font-weight: 600;
+    flex: 1;
+}
+
+.poll-candidate-email {
+    font-size: 10px;
+    color: #777;
+    display: block;
+    margin-top: 2px;
+}
+
+.poll-vote-button {
+    width: 100%;
+    background: #1a73e8;
+    color: white;
+    border-radius: 25px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 15px;
+}
+
+.poll-vote-button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+.poll-footnote {
+    font-size: 11px;
+    color: #777;
+    text-align: center;
+    margin-top: 9px;
+}
+
+.poll-results {
+    font-size: 12px;
+    color: #666;
+    margin-top: 8px;
+}
+
+
         /* --- EMPTY STATE --- */
         .empty-state {
             text-align: center;
@@ -856,10 +1035,17 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+
 <script>
-/* =====================================================
+/* =========================================================
+   NOTIFYUS — POSTS, POLLS, VIEWS & MEDIA FEED
+   Firebase + Firestore
+========================================================= */
+
+/* =========================================================
    1. FIREBASE CONFIGURATION
-===================================================== */
+========================================================= */
+
 const firebaseConfig = {
     apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
     authDomain: "notify-us-we-chat.firebaseapp.com",
@@ -871,61 +1057,98 @@ const firebaseConfig = {
     measurementId: "G-0PL9C5GG1W"
 };
 
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
 
 const auth = firebase.auth();
 const db = firebase.firestore();
 const FV = firebase.firestore.FieldValue;
+
+/* =========================================================
+   2. HELPERS
+========================================================= */
+
 const $ = id => document.getElementById(id);
 
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-}[c]));
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+}[char]));
 
-const initials = n => String(n || "?")
-    .trim().split(/\s+/).slice(0, 2)
-    .map(w => w[0] || "").join("").toUpperCase();
-
-function formatCount(value) {
-    const n = Number(value) || 0;
-    if (n < 1000) return String(n);
-    if (n < 1000000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-    if (n < 1000000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "m";
-    return (n / 1000000000).toFixed(1).replace(/\.0$/, "") + "b";
-}
+const initials = name =>
+    String(name || "?")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word[0] || "")
+        .join("")
+        .toUpperCase();
 
 function getTime(value) {
     if (!value) return 0;
-    if (value.toDate) return value.toDate().getTime();
-    if (value.seconds) return value.seconds * 1000;
-    return new Date(value).getTime() || 0;
+
+    if (value.toDate) {
+        return value.toDate().getTime();
+    }
+
+    if (value.seconds) {
+        return value.seconds * 1000;
+    }
+
+    const date = new Date(value).getTime();
+    return Number.isFinite(date) ? date : 0;
 }
 
 function timeAgo(value) {
     if (!value) return "just now";
-    const d = new Date(getTime(value));
-    if (isNaN(d.getTime())) return "just now";
 
-    const sec = Math.floor((Date.now() - d.getTime()) / 1000);
-    if (sec < 60) return sec + "s";
+    const timestamp = getTime(value);
+    if (!timestamp) return "just now";
 
-    const min = Math.floor(sec / 60);
-    if (min < 60) return min + "m";
+    const seconds = Math.floor((Date.now() - timestamp) / 1000);
 
-    const hr = Math.floor(min / 60);
-    if (hr < 24) return hr + "h";
+    if (seconds < 60) return seconds + "s";
 
-    const day = Math.floor(hr / 24);
-    if (day < 30) return day + "d";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes + "m";
 
-    return d.toLocaleDateString([], { day: "numeric", month: "short" });
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + "h";
+
+    const days = Math.floor(hours / 24);
+    if (days < 30) return days + "d";
+
+    return new Date(timestamp).toLocaleDateString([], {
+        day: "numeric",
+        month: "short"
+    });
 }
 
-/* =====================================================
-   2. APPLICATION STATE
-===================================================== */
+function showToast(message) {
+    const toast = $("toast");
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3200);
+}
+
+/* =========================================================
+   3. STATE
+========================================================= */
+
 let currentUser = null;
 let userProfile = {};
+
 let allPosts = [];
 let allPolls = [];
 
@@ -933,21 +1156,423 @@ let followingIds = new Set();
 let connectedIds = new Set();
 
 let postListeners = [];
-let commentListeners = [];
 let pollListeners = [];
+let commentListeners = [];
 
 let pendingDeletePostId = null;
 let activeReplyingTo = null;
+
 let carouselTimers = new Map();
+
 let tiktokItems = [];
+let tiktokObserver = null;
 
-let postViewObserver = null;
-const viewedPostsThisSession = new Set();
-const contestantProfileCache = new Map();
+let viewObserver = null;
+let observedViewIds = new Set();
+let viewTimers = new Map();
 
-/* =====================================================
-   3. AUTHENTICATION AND INITIALIZATION
-===================================================== */
+let submittedPolls = new Set();
+
+const VIEW_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+/* =========================================================
+   4. INJECT LAYOUT FIXES
+   These styles fix the media viewer scrolling and alignment.
+========================================================= */
+
+(function injectNotifyUsStyles() {
+    if ($("notifyus-feed-js-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "notifyus-feed-js-styles";
+
+    style.textContent = `
+        /* POST TEXT ALIGNMENT */
+
+        .post-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .post-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .post-text-wrap {
+            margin: 2px 0 10px !important;
+            padding: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        .post-text {
+            margin: 0 !important;
+            padding: 0 !important;
+            text-indent: 0 !important;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* POLL CONTAINER */
+
+        .poll-card {
+            background: var(--card, #fff);
+            border: 1px solid var(--border, #e7e7e7);
+            border-radius: 16px;
+            padding: 14px;
+            margin: 12px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+            min-width: 0;
+        }
+
+        .poll-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .poll-heading .post-avatar {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border-radius: 50%;
+        }
+
+        .poll-heading .post-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .poll-author-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .poll-author-name {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .poll-time {
+            font-size: 11px;
+            color: var(--gray, #777);
+            margin-top: 2px;
+        }
+
+        .poll-status {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            white-space: nowrap;
+        }
+
+        .poll-status.closed {
+            background: #f1f1f1;
+            color: #666;
+        }
+
+        .poll-title {
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.4;
+            margin: 5px 0 7px;
+        }
+
+        .poll-description {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text, #444);
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+        }
+
+        .poll-position {
+            border-top: 1px solid var(--border, #eee);
+            padding-top: 13px;
+            margin-top: 13px;
+        }
+
+        .poll-position-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            margin-bottom: 9px;
+        }
+
+        .poll-candidate {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid var(--border, #e9e9e9);
+            border-radius: 11px;
+            margin-bottom: 7px;
+            cursor: pointer;
+        }
+
+        .poll-candidate:has(input:checked) {
+            background: #eff6ff;
+            border-color: #1a73e8;
+        }
+
+        .poll-candidate input {
+            width: 18px;
+            height: 18px;
+            accent-color: #1a73e8;
+            flex-shrink: 0;
+        }
+
+        .poll-candidate-name {
+            font-size: 13px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .poll-candidate-email {
+            display: block;
+            font-size: 10px;
+            color: var(--gray, #777);
+            margin-top: 2px;
+        }
+
+        .poll-vote-button {
+            width: 100%;
+            background: #1a73e8;
+            color: white;
+            border-radius: 25px;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 15px;
+            border: 0;
+        }
+
+        .poll-vote-button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .poll-footnote {
+            font-size: 11px;
+            color: var(--gray, #777);
+            text-align: center;
+            margin-top: 9px;
+        }
+
+        /* TIKTOK-STYLE MEDIA VIEWER */
+
+        #tiktokViewer {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 99999 !important;
+            overflow: hidden !important;
+            background: #000 !important;
+            width: 100% !important;
+            height: 100dvh !important;
+        }
+
+        #tiktokScroll {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            overscroll-behavior-y: contain !important;
+            scroll-snap-type: y mandatory !important;
+            -webkit-overflow-scrolling: touch !important;
+            scrollbar-width: none !important;
+        }
+
+        #tiktokScroll::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        .tiktok-item {
+            position: relative !important;
+            width: 100% !important;
+            height: 100dvh !important;
+            min-height: 100dvh !important;
+            overflow: hidden !important;
+            scroll-snap-align: start !important;
+            scroll-snap-stop: always !important;
+            background: #000 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .tiktok-item > img,
+        .tiktok-item > video {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+            background: #000 !important;
+        }
+
+        .tiktok-overlay-top {
+            position: absolute !important;
+            top: max(14px, env(safe-area-inset-top)) !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 5 !important;
+            padding: 10px 14px !important;
+            pointer-events: none !important;
+        }
+
+        .tiktok-close {
+            pointer-events: auto !important;
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 50% !important;
+            border: 0 !important;
+            color: white !important;
+            background: rgba(0,0,0,.45) !important;
+            font-size: 20px !important;
+        }
+
+        /* Author and action buttons share one row.
+           This moves the author's name higher. */
+
+        .tiktok-bottom-area {
+            position: absolute !important;
+            z-index: 6 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: max(14px, env(safe-area-inset-bottom)) !important;
+            padding: 12px 14px !important;
+            color: #fff !important;
+            background: linear-gradient(
+                transparent,
+                rgba(0,0,0,.55)
+            ) !important;
+        }
+
+        .tiktok-bottom-row {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            min-height: 44px !important;
+        }
+
+        .tiktok-user-row {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            min-width: 0 !important;
+            flex: 1 !important;
+        }
+
+        .tiktok-avatar {
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 50% !important;
+            overflow: hidden !important;
+            flex-shrink: 0 !important;
+            background: #555 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: #fff !important;
+            font-size: 12px !important;
+            font-weight: 800 !important;
+        }
+
+        .tiktok-avatar img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+        }
+
+        .tiktok-username {
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            color: #fff !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        .tiktok-actions {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 13px !important;
+            flex-shrink: 0 !important;
+            position: static !important;
+        }
+
+        .tiktok-action-btn {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 2px !important;
+            padding: 3px !important;
+            border: 0 !important;
+            background: transparent !important;
+            color: white !important;
+            font-size: 17px !important;
+        }
+
+        .tiktok-action-btn span {
+            font-size: 10px !important;
+        }
+
+        .tiktok-caption {
+            position: static !important;
+            margin-top: 7px !important;
+            padding: 0 2px !important;
+            max-width: 100% !important;
+            color: #fff !important;
+        }
+
+        .tiktok-caption .tiktok-user-row {
+            display: none !important;
+        }
+
+        .tiktok-post-text {
+            font-size: 12px !important;
+            line-height: 1.4 !important;
+            color: #fff !important;
+            overflow-wrap: anywhere !important;
+            max-height: 65px !important;
+            overflow: hidden !important;
+        }
+
+        @media (max-width: 480px) {
+            .tiktok-actions {
+                gap: 9px !important;
+            }
+
+            .tiktok-username {
+                max-width: 105px !important;
+            }
+
+            .tiktok-bottom-area {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+})();
+
+/* =========================================================
+   5. INITIALIZATION
+========================================================= */
+
 auth.onAuthStateChanged(async user => {
     if (!user) {
         location.replace("login.html");
@@ -957,64 +1582,83 @@ auth.onAuthStateChanged(async user => {
     currentUser = user;
 
     try {
-        const uSnap = await db.collection("users").doc(user.uid).get();
-        if (uSnap.exists) userProfile = uSnap.data();
+        const userSnap = await db.collection("users")
+            .doc(user.uid)
+            .get();
 
-        try {
-            const followSnap = await db.collection("follows")
-                .where("followerId", "==", user.uid).get();
-
-            followSnap.forEach(doc => {
-                followingIds.add(doc.data().followingId);
-            });
-        } catch (e) {
-            console.warn("Following load:", e);
+        if (userSnap.exists) {
+            userProfile = userSnap.data();
         }
 
+        // Following accounts
+        try {
+            const followSnap = await db.collection("follows")
+                .where("followerId", "==", user.uid)
+                .get();
+
+            followSnap.forEach(doc => {
+                const data = doc.data();
+                if (data.followingId) {
+                    followingIds.add(data.followingId);
+                }
+            });
+        } catch (error) {
+            console.warn("Following load:", error);
+        }
+
+        // Shared organisation memberships
         try {
             const membershipSnap = await db.collection("memberships")
-                .where("userId", "==", user.uid).get();
+                .where("userId", "==", user.uid)
+                .get();
 
-            const orgIds = membershipSnap.docs
-                .map(d => d.data().organisationId)
+            const organisationIds = membershipSnap.docs
+                .map(doc => doc.data().organisationId)
                 .filter(Boolean);
 
-            for (const orgId of orgIds) {
+            for (const organisationId of organisationIds) {
                 const members = await db.collection("memberships")
-                    .where("organisationId", "==", orgId)
-                    .limit(200).get();
+                    .where("organisationId", "==", organisationId)
+                    .limit(200)
+                    .get();
 
-                members.forEach(m => {
-                    if (m.data().userId !== user.uid) {
-                        connectedIds.add(m.data().userId);
+                members.forEach(doc => {
+                    const memberId = doc.data().userId;
+
+                    if (memberId && memberId !== user.uid) {
+                        connectedIds.add(memberId);
                     }
                 });
             }
-        } catch (e) {
-            console.warn("Membership load:", e);
+        } catch (error) {
+            console.warn("Membership load:", error);
         }
 
-        await loadPosts();
-        await loadPolls();
+        loadPosts();
+        loadPolls();
 
-    } catch (err) {
-        console.error("Initialization error:", err);
+    } catch (error) {
+        console.error("Initialization error:", error);
         showToast("Failed to load feed.");
     } finally {
-        if ($("pageLoader")) $("pageLoader").style.display = "none";
+        if ($("pageLoader")) {
+            $("pageLoader").style.display = "none";
+        }
     }
 });
 
-/* =====================================================
-   4. LOAD POSTS
-===================================================== */
-async function loadPosts() {
-    postListeners.forEach(unsub => {
-        try { unsub(); } catch {}
+/* =========================================================
+   6. LOAD POSTS
+========================================================= */
+
+function loadPosts() {
+    postListeners.forEach(unsubscribe => {
+        try { unsubscribe(); } catch {}
     });
+
     postListeners = [];
 
-    const unsub = db.collection("posts")
+    const unsubscribe = db.collection("posts")
         .orderBy("createdAt", "desc")
         .limit(100)
         .onSnapshot(snapshot => {
@@ -1024,24 +1668,27 @@ async function loadPosts() {
             }));
 
             renderCombinedFeed();
-        }, err => {
-            console.error("Posts listener:", err);
-            showToast("Could not load posts: " + err.message);
+
+        }, error => {
+            console.error("Posts listener:", error);
+            showToast("Could not load posts: " + error.message);
         });
 
-    postListeners.push(unsub);
+    postListeners.push(unsubscribe);
 }
 
-/* =====================================================
-   5. LOAD POLLS
-===================================================== */
-async function loadPolls() {
-    pollListeners.forEach(unsub => {
-        try { unsub(); } catch {}
+/* =========================================================
+   7. LOAD POLLS
+========================================================= */
+
+function loadPolls() {
+    pollListeners.forEach(unsubscribe => {
+        try { unsubscribe(); } catch {}
     });
+
     pollListeners = [];
 
-    const unsub = db.collection("publicPolls")
+    const unsubscribe = db.collection("publicPolls")
         .orderBy("createdAt", "desc")
         .limit(100)
         .onSnapshot(snapshot => {
@@ -1051,35 +1698,190 @@ async function loadPolls() {
             }));
 
             renderCombinedFeed();
-        }, err => {
-            console.error("Poll listener:", err);
-            showToast("Could not load polls: " + err.message);
+
+        }, error => {
+            console.error("Poll listener:", error);
+            showToast("Could not load polls: " + error.message);
         });
 
-    pollListeners.push(unsub);
+    pollListeners.push(unsubscribe);
 }
 
-/* =====================================================
-   6. COMBINED FEED
-===================================================== */
-function renderCombinedFeed() {
-    const posts = sortPosts(allPosts);
+/* =========================================================
+   8. COMBINE POSTS AND POLLS
+========================================================= */
 
+function renderCombinedFeed() {
     const combined = [
-        ...posts.map(p => ({
-            ...p,
-            feedType: "post",
-            feedTime: getTime(p.createdAt)
+        ...allPosts.map(post => ({
+            ...post,
+            feedType: "post"
         })),
-        ...allPolls.map(p => ({
-            ...p,
-            feedType: "poll",
-            feedTime: getTime(p.createdAt)
+
+        ...allPolls.map(poll => ({
+            ...poll,
+            feedType: "poll"
         }))
-    ].sort((a, b) => b.feedTime - a.feedTime);
+    ];
+
+    combined.sort((a, b) => {
+        return getTime(b.createdAt) - getTime(a.createdAt);
+    });
 
     renderFeed(combined);
 }
+
+/* =========================================================
+   9. VIEW TRACKING
+   - 50% visible for at least 1 second
+   - Repeat view after 24 hours
+   - Reach counts a user once permanently
+========================================================= */
+
+function setupViewTracking() {
+    if (viewObserver) {
+        viewObserver.disconnect();
+    }
+
+    viewTimers.forEach(timer => clearTimeout(timer));
+    viewTimers.clear();
+
+    observedViewIds.clear();
+
+    if (!("IntersectionObserver" in window)) {
+        console.warn("IntersectionObserver is not supported.");
+        return;
+    }
+
+    viewObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            const element = entry.target;
+            const contentId = element.dataset.viewId;
+            const contentType = element.dataset.viewType;
+
+            if (!contentId || !contentType) return;
+
+            const key = contentType + "_" + contentId;
+
+            if (
+                entry.isIntersecting &&
+                entry.intersectionRatio >= 0.5
+            ) {
+                if (viewTimers.has(key)) return;
+
+                const timer = setTimeout(() => {
+                    viewTimers.delete(key);
+
+                    if (!element.isConnected) return;
+
+                    const rect = element.getBoundingClientRect();
+                    const visibleHeight = Math.max(
+                        0,
+                        Math.min(rect.bottom, window.innerHeight) -
+                        Math.max(rect.top, 0)
+                    );
+
+                    const ratio = rect.height > 0
+                        ? visibleHeight / rect.height
+                        : 0;
+
+                    if (ratio >= 0.5) {
+                        recordQualifiedView(contentType, contentId);
+                    }
+                }, 1000);
+
+                viewTimers.set(key, timer);
+
+            } else {
+                if (viewTimers.has(key)) {
+                    clearTimeout(viewTimers.get(key));
+                    viewTimers.delete(key);
+                }
+            }
+        });
+    }, {
+        threshold: [0, 0.5, 1]
+    });
+
+    document.querySelectorAll("[data-view-id][data-view-type]")
+        .forEach(element => viewObserver.observe(element));
+}
+
+async function recordQualifiedView(contentType, contentId) {
+    if (!currentUser) return;
+
+    const key = contentType + "_" + contentId;
+
+    if (observedViewIds.has(key)) return;
+    observedViewIds.add(key);
+
+    const collectionName = contentType === "poll"
+        ? "publicPolls"
+        : "posts";
+
+    const contentRef = db.collection(collectionName).doc(contentId);
+
+    const reachRef = db.collection("contentViewReach")
+        .doc(`${contentType}_${contentId}_${currentUser.uid}`);
+
+    const cooldownRef = db.collection("contentViewCooldown")
+        .doc(`${contentType}_${contentId}_${currentUser.uid}`);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const contentSnap = await transaction.get(contentRef);
+            const reachSnap = await transaction.get(reachRef);
+            const cooldownSnap = await transaction.get(cooldownRef);
+
+            if (!contentSnap.exists) return;
+
+            const lastViewedAt = cooldownSnap.exists
+                ? getTime(cooldownSnap.data().lastViewedAt)
+                : 0;
+
+            const now = Date.now();
+
+            if (
+                lastViewedAt &&
+                now - lastViewedAt < VIEW_COOLDOWN_MS
+            ) {
+                return;
+            }
+
+            const updates = {
+                views: FV.increment(1)
+            };
+
+            if (!reachSnap.exists) {
+                updates.reachCount = FV.increment(1);
+
+                transaction.set(reachRef, {
+                    userId: currentUser.uid,
+                    contentId,
+                    contentType,
+                    firstViewedAt: FV.serverTimestamp()
+                });
+            }
+
+            transaction.set(cooldownRef, {
+                userId: currentUser.uid,
+                contentId,
+                contentType,
+                lastViewedAt: FV.serverTimestamp()
+            });
+
+            transaction.update(contentRef, updates);
+        });
+
+    } catch (error) {
+        console.error("View tracking error:", error);
+        observedViewIds.delete(key);
+    }
+}
+
+/* =========================================================
+   10. SORT POSTS
+========================================================= */
 
 function sortPosts(posts) {
     const now = Date.now();
@@ -1088,11 +1890,16 @@ function sortPosts(posts) {
         const ageA = (now - getTime(a.createdAt)) / 3600000;
         const ageB = (now - getTime(b.createdAt)) / 3600000;
 
-        const likesA = Array.isArray(a.likedBy) ? a.likedBy.length : 0;
-        const likesB = Array.isArray(b.likedBy) ? b.likedBy.length : 0;
+        const likesA = Array.isArray(a.likedBy)
+            ? a.likedBy.length
+            : 0;
 
-        const scoreA = likesA / Math.max(1, ageA);
-        const scoreB = likesB / Math.max(1, ageB);
+        const likesB = Array.isArray(b.likedBy)
+            ? b.likedBy.length
+            : 0;
+
+        const trendA = likesA / Math.max(1, ageA);
+        const trendB = likesB / Math.max(1, ageB);
 
         const recentA = ageA <= 24;
         const recentB = ageB <= 24;
@@ -1100,17 +1907,28 @@ function sortPosts(posts) {
         if (recentA && !recentB) return -1;
         if (!recentA && recentB) return 1;
 
-        if (recentA && recentB) return scoreB - scoreA;
+        if (recentA && recentB) {
+            return trendB - trendA;
+        }
 
-        const followA = followingIds.has(a.authorId) || connectedIds.has(a.authorId);
-        const followB = followingIds.has(b.authorId) || connectedIds.has(b.authorId);
+        const connectedA =
+            followingIds.has(a.authorId) ||
+            connectedIds.has(a.authorId);
 
-        if (followA && !followB) return -1;
-        if (!followA && followB) return 1;
+        const connectedB =
+            followingIds.has(b.authorId) ||
+            connectedIds.has(b.authorId);
 
-        return scoreB - scoreA;
+        if (connectedA && !connectedB) return -1;
+        if (!connectedA && connectedB) return 1;
+
+        return trendB - trendA;
     });
 }
+
+/* =========================================================
+   11. RENDER FEED
+========================================================= */
 
 function renderFeed(items) {
     const container = $("feedContainer");
@@ -1124,215 +1942,184 @@ function renderFeed(items) {
                 <i class="ph ph-file-text"></i>
                 No posts or polls yet.<br>
                 Tap "New Post" to create the first one.
-            </div>`;
+            </div>
+        `;
+
+        setupViewTracking();
         return;
     }
 
     items.forEach(item => {
-        if (item.feedType === "poll") {
-            container.appendChild(createPollCard(item));
-        } else {
-            container.appendChild(createPostCard(item));
+        const element = item.feedType === "poll"
+            ? createPollCard(item)
+            : createPostCard(item);
+
+        if (element) {
+            container.appendChild(element);
         }
     });
 
-    setupPostViewTracking();
+    setupViewTracking();
 }
 
-/* =====================================================
-   7. ACCURATE POST VIEWS
-   At least 50% visible for one second.
-   One view per authenticated UID per post.
-===================================================== */
-function setupPostViewTracking() {
-    if (!("IntersectionObserver" in window)) return;
+/* =========================================================
+   12. CREATE POST CARD
+========================================================= */
 
-    if (postViewObserver) postViewObserver.disconnect();
-
-    postViewObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            const card = entry.target;
-            const postId = card.dataset.postId;
-
-            if (!postId || viewedPostsThisSession.has(postId)) return;
-
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-                if (card.dataset.viewTimer) return;
-
-                card.dataset.viewTimer = setTimeout(async () => {
-                    delete card.dataset.viewTimer;
-
-                    if (!card.isConnected) return;
-
-                    const rect = card.getBoundingClientRect();
-                    const visible = Math.max(
-                        0,
-                        Math.min(rect.bottom, window.innerHeight) -
-                        Math.max(rect.top, 0)
-                    );
-
-                    if (visible / Math.max(rect.height, 1) < 0.5) return;
-
-                    viewedPostsThisSession.add(postId);
-                    await recordSinglePostView(postId);
-                }, 1000);
-            } else if (card.dataset.viewTimer) {
-                clearTimeout(card.dataset.viewTimer);
-                delete card.dataset.viewTimer;
-            }
-        });
-    }, { threshold: [0, 0.5, 1] });
-
-    document.querySelectorAll(".post-card[data-post-id]").forEach(card => {
-        postViewObserver.observe(card);
-    });
-}
-
-async function recordSinglePostView(postId) {
-    if (!currentUser) return;
-
-    const postRef = db.collection("posts").doc(postId);
-    const viewRef = postRef.collection("views").doc(currentUser.uid);
-
-    try {
-        await db.runTransaction(async transaction => {
-            const viewSnap = await transaction.get(viewRef);
-            if (viewSnap.exists) return;
-
-            const postSnap = await transaction.get(postRef);
-            if (!postSnap.exists) return;
-
-            transaction.set(viewRef, {
-                userId: currentUser.uid,
-                viewedAt: FV.serverTimestamp()
-            });
-
-            transaction.update(postRef, {
-                views: FV.increment(1)
-            });
-        });
-    } catch (err) {
-        console.error("View recording error:", err);
-    }
-}
-
-/* =====================================================
-   8. POST CARD
-===================================================== */
 function createPostCard(post) {
     const card = document.createElement("article");
+
     card.className = "post-card";
     card.id = "post-" + post.id;
-    card.dataset.postId = post.id;
 
-    const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
-    const repostedBy = Array.isArray(post.repostedBy) ? post.repostedBy : [];
+    card.dataset.viewId = post.id;
+    card.dataset.viewType = "post";
+
+    const likedBy = Array.isArray(post.likedBy)
+        ? post.likedBy
+        : [];
 
     const isLiked = likedBy.includes(currentUser.uid);
     const isOwn = post.authorId === currentUser.uid;
+
+    const repostedBy = Array.isArray(post.repostedBy)
+        ? post.repostedBy
+        : [];
+
     const isReposted = repostedBy.includes(currentUser.uid);
 
-    const attachments = Array.isArray(post.attachments) ? post.attachments : [];
-    const images = attachments.filter(a => a.type === "image");
-    const videos = attachments.filter(a => a.type === "video");
-    const docs = attachments.filter(a => a.type !== "image" && a.type !== "video");
+    const attachments = Array.isArray(post.attachments)
+        ? post.attachments
+        : [];
+
+    const images = attachments.filter(item => item.type === "image");
+    const videos = attachments.filter(item => item.type === "video");
+
+    const docs = attachments.filter(item =>
+        item.type !== "image" && item.type !== "video"
+    );
 
     let mediaHtml = "";
 
     if (images.length === 1) {
         mediaHtml += `
-            <div class="post-media-single" onclick="openTikTokViewer('${esc(post.id)}')">
+            <div class="post-media-single"
+                onclick="openTikTokViewer('${esc(post.id)}')">
                 <img src="${esc(images[0].url)}" alt="">
-            </div>`;
+            </div>
+        `;
     } else if (images.length > 1) {
-        const slides = images.map(img => `
+        const slides = images.map(image => `
             <div class="carousel-slide">
-                <img src="${esc(img.url)}" alt=""
-                     onclick="openTikTokViewer('${esc(post.id)}')">
-            </div>`).join("");
+                <img src="${esc(image.url)}"
+                    alt=""
+                    onclick="openTikTokViewer('${esc(post.id)}')">
+            </div>
+        `).join("");
 
-        const dots = images.map((_, i) =>
-            `<div class="carousel-dot ${i === 0 ? "active" : ""}"></div>`
-        ).join("");
+        const dots = images.map((_, index) => `
+            <div class="carousel-dot ${index === 0 ? "active" : ""}"></div>
+        `).join("");
 
         mediaHtml += `
             <div class="post-media-wrap" id="carousel-${esc(post.id)}">
-                <div class="carousel-track" data-index="0">${slides}</div>
+                <div class="carousel-track" data-index="0">
+                    ${slides}
+                </div>
+
                 <div class="carousel-dots">${dots}</div>
+
                 <button class="media-pause-btn"
                     onclick="toggleCarouselPause('${esc(post.id)}', event)">
                     <i class="ph ph-pause"></i>
                 </button>
-            </div>`;
+            </div>
+        `;
     }
 
-    videos.forEach(video => {
+    videos.forEach(() => {
         mediaHtml += `
             <div class="post-media-single"
-                 onclick="openTikTokViewer('${esc(post.id)}')">
-                <video src="${esc(video.url)}" preload="metadata" muted></video>
+                onclick="openTikTokViewer('${esc(post.id)}')">
                 <div class="video-play-overlay">
                     <i class="ph ph-play-circle"></i>
                 </div>
-            </div>`;
+                <video src="${esc(videos[0].url)}"
+                    preload="metadata"
+                    muted></video>
+            </div>
+        `;
     });
 
-    docs.forEach(doc => {
+    docs.forEach(documentFile => {
         mediaHtml += `
-            <a class="doc-attachment" href="${esc(doc.url)}"
-               target="_blank" rel="noopener">
+            <a class="doc-attachment"
+                href="${esc(documentFile.url)}"
+                target="_blank"
+                rel="noopener">
                 <i class="ph ph-file-text"></i>
                 <div class="doc-info">
-                    <strong>${esc(doc.name || "Document")}</strong>
+                    <strong>${esc(documentFile.name || "Document")}</strong>
                     <span>Tap to open</span>
                 </div>
-            </a>`;
+            </a>
+        `;
     });
 
     const avatarHtml = post.authorPhoto
-        ? `<img src="${esc(post.authorPhoto)}" alt=""
-             onclick="openProfileLightbox('${esc(post.authorPhoto)}', event)">`
+        ? `<img src="${esc(post.authorPhoto)}" alt="">`
         : initials(post.authorName || "U");
 
     card.innerHTML = `
         <div class="post-left">
             <div class="post-avatar"
-                 onclick="openProfileLightbox('${esc(post.authorPhoto || "")}', event)">
+                onclick="openProfileLightbox('${esc(post.authorPhoto || "")}', event)">
                 ${avatarHtml}
             </div>
         </div>
 
         <div class="post-main">
-            ${post.repostedFrom
-                ? `<span class="reposted-label">Reposted from ${esc(post.repostedFrom)}</span>`
-                : ""}
+
+            ${post.repostedFrom ? `
+                <span class="reposted-label">
+                    Reposted from ${esc(post.repostedFrom)}
+                </span>
+            ` : ""}
 
             <div class="post-header-row">
                 <div class="post-author-meta">
                     <span class="post-author-name"
-                          onclick="goToInbox('${esc(post.authorId)}')">
+                        onclick="goToInbox('${esc(post.authorId)}')">
                         ${esc(post.authorName || "User")}
                     </span>
-                    <span class="post-time">· ${timeAgo(post.createdAt)}</span>
+
+                    <span class="post-time">
+                        · ${timeAgo(post.createdAt)}
+                    </span>
                 </div>
 
                 ${isOwn ? `
-                    <button class="post-more-btn" title="Delete"
+                    <button class="post-more-btn"
+                        title="Delete"
                         onclick="promptDelete('${esc(post.id)}', event)">
                         <i class="ph ph-trash"></i>
-                    </button>` : ""}
+                    </button>
+                ` : ""}
             </div>
 
-            ${post.title
-                ? `<div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">
-                    ${esc(post.title)}</div>`
-                : ""}
+            ${post.title ? `
+                <div style="font-weight:800;font-size:14.5px;margin:2px 0 4px;">
+                    ${esc(post.title)}
+                </div>
+            ` : ""}
 
             <div class="post-text-wrap">
                 <div class="post-text clamped" id="text-${esc(post.id)}">
                     ${esc(post.message || "")}
                 </div>
-                <span class="read-more-btn" id="more-${esc(post.id)}"
+
+                <span class="read-more-btn"
+                    id="more-${esc(post.id)}"
                     onclick="toggleReadMore('${esc(post.id)}', event)">
                     Read more
                 </span>
@@ -1341,418 +2128,474 @@ function createPostCard(post) {
             ${mediaHtml}
 
             <div class="post-actions">
+
                 <button class="action-item ${isLiked ? "liked" : ""}"
                     id="like-${esc(post.id)}"
                     onclick="toggleLike('${esc(post.id)}', event)">
                     <i class="ph ${isLiked ? "ph-fill ph-heart" : "ph-heart"}"></i>
-                    <span id="like-count-${esc(post.id)}">${formatCount(likedBy.length)}</span>
+                    <span id="like-count-${esc(post.id)}">
+                        ${likedBy.length}
+                    </span>
                 </button>
 
                 <button class="action-item"
                     onclick="toggleComments('${esc(post.id)}', event)">
                     <i class="ph ph-chat-circle"></i>
                     <span id="comment-count-${esc(post.id)}">
-                        ${formatCount(post.commentsCount || 0)}
+                        ${post.commentsCount || 0}
                     </span>
                 </button>
 
                 <button class="action-item ${isReposted ? "reposted" : ""}"
                     onclick="toggleRepost('${esc(post.id)}', event)">
                     <i class="ph ph-arrows-clockwise"></i>
-                    <span>${formatCount(repostedBy.length)}</span>
+                    <span>Repost</span>
                 </button>
 
                 <button class="action-item"
                     onclick="openTikTokViewer('${esc(post.id)}')">
                     <i class="ph ph-eye"></i>
-                    <span>${formatCount(post.views || 0)}</span>
+                    <span>${post.views || 0}</span>
                 </button>
+
             </div>
 
             <div class="comments-section" id="comments-${esc(post.id)}">
+
                 <div class="comment-input-row">
-                    <input type="text" id="comment-input-${esc(post.id)}"
+                    <input type="text"
+                        id="comment-input-${esc(post.id)}"
                         placeholder="Write a comment...">
+
                     <button class="comment-send-btn"
-                        onclick="sendComment('${esc(post.id)}')">Send</button>
+                        onclick="sendComment('${esc(post.id)}')">
+                        Send
+                    </button>
                 </div>
-                <div class="comments-list" id="comments-list-${esc(post.id)}"></div>
+
+                <div class="comments-list"
+                    id="comments-list-${esc(post.id)}">
+                </div>
+
             </div>
         </div>
     `;
 
     setTimeout(() => {
-        const textEl = card.querySelector(`#text-${CSS.escape(post.id)}`);
-        const moreBtn = card.querySelector(`#more-${CSS.escape(post.id)}`);
+        const textElement = $(`text-${post.id}`);
+        const moreButton = $(`more-${post.id}`);
 
-        if (textEl && moreBtn && textEl.scrollHeight <= textEl.clientHeight + 2) {
-            moreBtn.style.display = "none";
+        if (!textElement || !moreButton) return;
+
+        if (textElement.scrollHeight <= textElement.clientHeight + 2) {
+            moreButton.style.display = "none";
         }
     }, 60);
 
-    if (images.length > 1) startCarousel(post.id, images.length);
+    if (images.length > 1) {
+        startCarousel(post.id, images.length);
+    }
 
     return card;
 }
 
-/* =====================================================
-   9. POLL CARD AND CONTESTANT PROFILES
-===================================================== */
-async function getContestantPhoto(email) {
-    if (!email) return "";
-
-    const key = email.toLowerCase();
-    if (contestantProfileCache.has(key)) {
-        return contestantProfileCache.get(key);
-    }
-
-    try {
-        const snap = await db.collection("users")
-            .where("email", "==", key)
-            .limit(1).get();
-
-        let photo = "";
-        if (!snap.empty) {
-            const data = snap.docs[0].data();
-            photo = data.photoURL || data.photoUrl || data.profilePhoto || data.photo || "";
-        }
-
-        contestantProfileCache.set(key, photo);
-        return photo;
-    } catch (err) {
-        console.warn("Contestant photo lookup:", err);
-        contestantProfileCache.set(key, "");
-        return "";
-    }
-}
-
-function getPositionEndTime(position) {
-    return getTime(position.endTime);
-}
-
-function positionHasEnded(position) {
-    const end = getPositionEndTime(position);
-    return end > 0 && Date.now() >= end;
-}
-
-function pollLocalVoteKey(pollId, positionId) {
-    return `notifyus_poll_${pollId}_${positionId}_${currentUser.uid}`;
-}
+/* =========================================================
+   13. CREATE POLL CARD
+   Supports multiple offices/positions in one election.
+========================================================= */
 
 function createPollCard(poll) {
     const card = document.createElement("article");
-    card.className = "post-card poll-card";
+
+    card.className = "poll-card";
     card.id = "poll-" + poll.id;
 
-    const positions = Array.isArray(poll.positions) ? poll.positions : [];
+    card.dataset.viewId = poll.id;
+    card.dataset.viewType = "poll";
+
+    const positions = Array.isArray(poll.positions)
+        ? poll.positions
+        : [];
+
+    const creatorName = poll.creatorName || "User";
+
+    const avatarHtml = poll.creatorPhoto
+        ? `<img src="${esc(poll.creatorPhoto)}" alt="">`
+        : initials(creatorName);
+
+    const now = Date.now();
+
+    const hasOpenPosition = positions.some(position => {
+        const end = getTime(position.endTime);
+        return !end || end > now;
+    });
+
+    const positionsHtml = positions.map((position, positionIndex) => {
+        const contestants = Array.isArray(position.contestants)
+            ? position.contestants
+            : [];
+
+        const positionId = position.id || `position_${positionIndex}`;
+
+        const endTime = getTime(position.endTime);
+        const positionOpen = !endTime || endTime > now;
+
+        const candidatesHtml = contestants.map((candidate, index) => {
+            const candidateId = candidate.id ||
+                candidate.email ||
+                `${positionId}_candidate_${index}`;
+
+            return `
+                <label class="poll-candidate">
+                    <input
+                        type="radio"
+                        name="poll_${esc(poll.id)}_${esc(positionId)}"
+                        value="${esc(candidateId)}"
+                        ${positionOpen ? "" : "disabled"}
+                    >
+
+                    <span class="poll-candidate-name">
+                        ${esc(candidate.name || "Candidate")}
+
+                        ${candidate.email ? `
+                            <span class="poll-candidate-email">
+                                ${esc(candidate.email)}
+                            </span>
+                        ` : ""}
+                    </span>
+                </label>
+            `;
+        }).join("");
+
+        return `
+            <section class="poll-position"
+                data-position-id="${esc(positionId)}"
+                data-position-open="${positionOpen ? "1" : "0"}">
+
+                <div class="poll-position-title">
+                    ${esc(position.title || "Position")}
+                </div>
+
+                ${candidatesHtml || `
+                    <div class="poll-results">
+                        No candidates added.
+                    </div>
+                `}
+
+                ${endTime ? `
+                    <div class="poll-footnote">
+                        ${positionOpen ? "Voting closes" : "Voting closed"}:
+                        ${new Date(endTime).toLocaleString()}
+                    </div>
+                ` : ""}
+            </section>
+        `;
+    }).join("");
+
+    const alreadyVoted = submittedPolls.has(poll.id);
 
     card.innerHTML = `
-        <div class="post-main" style="width:100%;">
-            <div class="post-header-row">
-                <div class="post-author-meta">
-                    <span class="post-author-name">${esc(poll.creatorName || "User")}</span>
-                    <span class="post-time">· ${timeAgo(poll.createdAt)}</span>
+        <div class="poll-heading">
+
+            <div class="post-avatar">
+                ${avatarHtml}
+            </div>
+
+            <div class="poll-author-info">
+                <div class="poll-author-name">
+                    ${esc(creatorName)}
                 </div>
-                <span style="font-size:11px;font-weight:700;color:var(--gray);">
-                    <i class="ph ph-chart-bar"></i> POLL
-                </span>
+
+                <div class="poll-time">
+                    ${timeAgo(poll.createdAt)}
+                </div>
             </div>
 
-            <div style="font-size:17px;font-weight:800;margin:8px 0 14px;">
-                ${esc(poll.title || "Untitled poll")}
-            </div>
+            <span class="poll-status ${hasOpenPosition ? "" : "closed"}">
+                ${hasOpenPosition ? "Voting open" : "Voting closed"}
+            </span>
 
-            <div class="poll-positions"></div>
+        </div>
+
+        <div class="poll-title">
+            ${esc(poll.title || "Election poll")}
+        </div>
+
+        <div class="poll-description">
+            ${esc(poll.description || "Select one candidate for each position.")}
+        </div>
+
+        ${positionsHtml}
+
+        ${hasOpenPosition ? `
+            <button class="poll-vote-button"
+                ${alreadyVoted ? "disabled" : ""}
+                onclick="submitPollVotes('${esc(poll.id)}', event)">
+                ${alreadyVoted ? "Votes submitted" : "Submit votes"}
+            </button>
+        ` : `
+            <div class="poll-footnote">
+                Voting is closed.
+            </div>
+        `}
+
+        <div class="poll-footnote">
+            Select one candidate for every open position.
         </div>
     `;
-
-    const wrapper = card.querySelector(".poll-positions");
-
-    if (!positions.length) {
-        wrapper.innerHTML = `<p>No positions available.</p>`;
-        return card;
-    }
-
-    positions.forEach(position => {
-        const block = document.createElement("section");
-        block.className = "poll-position";
-        block.style.cssText =
-            "border-top:1px solid var(--border,#eee);padding:14px 0;margin-top:8px;";
-
-        const ended = positionHasEnded(position);
-        const contestants = Array.isArray(position.contestants)
-            ? position.contestants : [];
-
-        block.innerHTML = `
-            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-                <strong style="font-size:14px;">${esc(position.title || "Position")}</strong>
-                <span style="font-size:11px;color:${ended ? "#d14343" : "#16834a"};font-weight:700;">
-                    ${ended ? "Voting ended" : "Voting open"}
-                </span>
-            </div>
-            <div style="font-size:11px;color:var(--gray);margin:4px 0 10px;">
-                ${ended ? "Final results" : "Choose one contestant"}
-            </div>
-            <div class="poll-contestants"></div>
-        `;
-
-        const contestantWrap = block.querySelector(".poll-contestants");
-
-        contestants.forEach((contestant, index) => {
-            const contestantId = String(contestant.id || contestant.email || index);
-            const votes = Number(contestant.voteCount || 0);
-            const totalVotes = contestants.reduce(
-                (sum, c) => sum + Number(c.voteCount || 0), 0
-            );
-
-            const percent = totalVotes
-                ? Math.round((votes / totalVotes) * 100)
-                : 0;
-
-            const row = document.createElement("div");
-            row.className = "poll-contestant";
-            row.style.cssText =
-                "display:flex;align-items:center;gap:10px;padding:9px 0;";
-
-            const photo = contestant.photoURL || contestant.photoUrl || "";
-
-            row.innerHTML = `
-                <div class="poll-contestant-avatar"
-                     style="width:42px;height:42px;flex-shrink:0;border-radius:50%;
-                            overflow:hidden;background:#eee;display:flex;align-items:center;
-                            justify-content:center;font-weight:700;cursor:pointer;">
-                    ${photo
-                        ? `<img src="${esc(photo)}" alt=""
-                             style="width:100%;height:100%;object-fit:cover;"
-                             onclick="openProfileLightbox('${esc(photo)}', event)">`
-                        : initials(contestant.name)}
-                </div>
-
-                <div style="flex:1;min-width:0;">
-                    <div style="font-size:13px;font-weight:700;">
-                        ${esc(contestant.name || "Contestant")}
-                    </div>
-
-                    <div class="poll-result-area"
-                         style="display:${ended ? "block" : "none"};margin-top:5px;">
-                        <div style="height:6px;background:#eee;border-radius:10px;overflow:hidden;">
-                            <div style="height:100%;width:${percent}%;background:#2563eb;border-radius:10px;"></div>
-                        </div>
-                        <div style="font-size:11px;color:var(--gray);margin-top:3px;">
-                            ${formatCount(votes)} votes · ${percent}%
-                        </div>
-                    </div>
-                </div>
-
-                <button class="poll-vote-btn"
-                    style="border:0;border-radius:20px;padding:8px 14px;
-                           background:#172554;color:white;font-weight:700;
-                           cursor:pointer;display:${ended ? "none" : "block"};"
-                    onclick="voteInPoll('${esc(poll.id)}',
-                        '${esc(position.id)}',
-                        '${esc(contestantId)}', event)">
-                    Vote
-                </button>
-            `;
-
-            contestantWrap.appendChild(row);
-
-            if (photo) {
-                row.querySelector(".poll-contestant-avatar")
-                    .addEventListener("click", event => {
-                        if (event.target.tagName !== "IMG") {
-                            openProfileLightbox(photo, event);
-                        }
-                    });
-            } else if (contestant.email) {
-                getContestantPhoto(contestant.email).then(url => {
-                    if (!url || !row.isConnected) return;
-                    const avatar = row.querySelector(".poll-contestant-avatar");
-                    avatar.innerHTML = `
-                        <img src="${esc(url)}" alt=""
-                             style="width:100%;height:100%;object-fit:cover;"
-                             onclick="openProfileLightbox('${esc(url)}', event)">`;
-                });
-            }
-
-            if (ended) {
-                const area = row.querySelector(".poll-result-area");
-                area.style.display = "block";
-            }
-        });
-
-        const total = contestants.reduce(
-            (sum, c) => sum + Number(c.voteCount || 0), 0
-        );
-
-        const resultFooter = document.createElement("div");
-        resultFooter.style.cssText =
-            "font-size:11px;color:var(--gray);margin-top:8px;";
-        resultFooter.textContent =
-            `${formatCount(total)} ${ended ? "final votes" : "votes recorded"}`;
-
-        block.appendChild(resultFooter);
-        wrapper.appendChild(block);
-
-        // If the current user has voted, show the results while voting remains open.
-        const key = pollLocalVoteKey(poll.id, position.id);
-        if (localStorage.getItem(key)) {
-            block.querySelectorAll(".poll-result-area").forEach(el => {
-                el.style.display = "block";
-            });
-            block.querySelectorAll(".poll-vote-btn").forEach(btn => {
-                btn.style.display = "none";
-            });
-        }
-    });
 
     return card;
 }
 
-/* =====================================================
-   10. VOTE IN POLL
-   One vote per Firebase UID per position.
-   Vote documents are not displayed publicly.
-===================================================== */
-async function voteInPoll(pollId, positionId, contestantId, event) {
+/* =========================================================
+   14. SUBMIT POLL BALLOT
+   One ballot per Firebase account for the entire poll.
+========================================================= */
+
+async function submitPollVotes(pollId, event) {
     if (event) event.stopPropagation();
-    if (!currentUser) return;
 
-    const pollRef = db.collection("publicPolls").doc(pollId);
-    const voteRef = pollRef.collection("positions")
-        .doc(positionId).collection("votes").doc(currentUser.uid);
-
-    const localKey = pollLocalVoteKey(pollId, positionId);
-
-    if (localStorage.getItem(localKey)) {
-        showToast("You have already voted in this position.");
+    if (!currentUser) {
+        showToast("Please sign in to vote.");
         return;
     }
 
-    try {
-        await db.runTransaction(async transaction => {
-            const voteSnap = await transaction.get(voteRef);
-            if (voteSnap.exists) {
-                throw new Error("You have already voted in this position.");
-            }
+    if (submittedPolls.has(pollId)) {
+        showToast("You have already submitted your ballot.");
+        return;
+    }
 
-            const pollSnap = await transaction.get(pollRef);
-            if (!pollSnap.exists) throw new Error("Poll not found.");
+    const card = $(`poll-${pollId}`);
+    const poll = allPolls.find(item => item.id === pollId);
 
-            const poll = pollSnap.data();
-            const positions = Array.isArray(poll.positions) ? [...poll.positions] : [];
+    if (!card || !poll) return;
 
-            const index = positions.findIndex(p => String(p.id) === String(positionId));
-            if (index === -1) throw new Error("Position not found.");
+    const positions = Array.isArray(poll.positions)
+        ? poll.positions
+        : [];
 
-            const position = { ...positions[index] };
+    const selections = [];
 
-            if (positionHasEnded(position)) {
-                throw new Error("Voting for this position has ended.");
-            }
+    for (let index = 0; index < positions.length; index++) {
+        const position = positions[index];
 
-            // Check whether this user is allowed to vote in selected communities.
-            if (position.votersMode === "communities") {
-                const allowed = Array.isArray(position.allowedCommunityIds)
-                    ? position.allowedCommunityIds : [];
+        const positionId = position.id || `position_${index}`;
+        const endTime = getTime(position.endTime);
 
-                const memberships = await db.collection("memberships")
-                    .where("userId", "==", currentUser.uid).get();
+        if (endTime && endTime <= Date.now()) {
+            continue;
+        }
 
-                const myCommunities = memberships.docs
-                    .map(d => d.data().organisationId);
-
-                if (!allowed.some(id => myCommunities.includes(id))) {
-                    throw new Error("You are not eligible to vote in this poll.");
-                }
-            }
-
-            const contestants = Array.isArray(position.contestants)
-                ? [...position.contestants] : [];
-
-            const contestantIndex = contestants.findIndex((c, i) =>
-                String(c.id || c.email || i) === String(contestantId)
+        const selected = Array.from(card.querySelectorAll("input[type=radio]"))
+            .find(input =>
+                input.name === `poll_${pollId}_${positionId}` &&
+                input.checked
             );
 
-            if (contestantIndex === -1) {
-                throw new Error("Contestant not found.");
+        if (!selected) {
+            showToast("Please select a candidate for " +
+                (position.title || "every open position") + ".");
+            return;
+        }
+
+        const contestants = Array.isArray(position.contestants)
+            ? position.contestants
+            : [];
+
+        const candidate = contestants.find((item, candidateIndex) => {
+            const id = item.id ||
+                item.email ||
+                `${positionId}_candidate_${candidateIndex}`;
+
+            return id === selected.value;
+        });
+
+        if (!candidate) {
+            showToast("A selected candidate could not be found.");
+            return;
+        }
+
+        selections.push({
+            positionId,
+            positionTitle: position.title || "Position",
+            candidateId: selected.value,
+            candidateName: candidate.name || "Candidate"
+        });
+    }
+
+    if (!selections.length) {
+        showToast("There are no open positions to vote for.");
+        return;
+    }
+
+    const button = card.querySelector(".poll-vote-button");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Submitting...";
+    }
+
+    try {
+        const pollRef = db.collection("publicPolls").doc(pollId);
+
+        const voterRef = pollRef.collection("voters")
+            .doc(currentUser.uid);
+
+        await db.runTransaction(async transaction => {
+            const pollSnap = await transaction.get(pollRef);
+            const voterSnap = await transaction.get(voterRef);
+
+            if (!pollSnap.exists) {
+                throw new Error("This poll no longer exists.");
             }
 
-            contestants[contestantIndex] = {
-                ...contestants[contestantIndex],
-                voteCount: Number(contestants[contestantIndex].voteCount || 0) + 1
-            };
+            if (voterSnap.exists) {
+                throw new Error("You have already voted in this election.");
+            }
 
-            position.contestants = contestants;
-            positions[index] = position;
+            const latestPoll = pollSnap.data();
+            const latestPositions = Array.isArray(latestPoll.positions)
+                ? latestPoll.positions
+                : [];
 
-            transaction.set(voteRef, {
-                contestantId: contestantId,
-                votedAt: FV.serverTimestamp()
+            const voteRefs = selections.map(selection =>
+                pollRef
+                    .collection("positions")
+                    .doc(selection.positionId)
+                    .collection("votes")
+                    .doc(currentUser.uid)
+            );
+
+            const voteSnapshots = [];
+
+            // Complete all reads before writing.
+            for (const ref of voteRefs) {
+                voteSnapshots.push(await transaction.get(ref));
+            }
+
+            if (voteSnapshots.some(snapshot => snapshot.exists)) {
+                throw new Error("A vote already exists for this election.");
+            }
+
+            // Verify positions are still open.
+            selections.forEach(selection => {
+                const latestPosition = latestPositions.find(position =>
+                    position.id === selection.positionId
+                );
+
+                if (!latestPosition) {
+                    throw new Error("An election position has changed.");
+                }
+
+                const endTime = getTime(latestPosition.endTime);
+
+                if (endTime && endTime <= Date.now()) {
+                    throw new Error("Voting has closed for " +
+                        selection.positionTitle + ".");
+                }
             });
 
-            transaction.update(pollRef, {
-                positions: positions
+            selections.forEach((selection, index) => {
+                transaction.set(voteRefs[index], {
+                    voterId: currentUser.uid,
+                    candidateId: selection.candidateId,
+                    candidateName: selection.candidateName,
+                    positionId: selection.positionId,
+                    positionTitle: selection.positionTitle,
+                    votedAt: FV.serverTimestamp()
+                });
+            });
+
+            transaction.set(voterRef, {
+                voterId: currentUser.uid,
+                selections,
+                submittedAt: FV.serverTimestamp()
             });
         });
 
-        localStorage.setItem(localKey, "1");
-        showToast("Your vote has been recorded.");
+        submittedPolls.add(pollId);
 
-    } catch (err) {
-        console.error("Voting error:", err);
-        showToast(err.message || "Could not record your vote.");
+        card.querySelectorAll("input").forEach(input => {
+            input.disabled = true;
+        });
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Votes submitted";
+        }
+
+        showToast("Your votes have been submitted successfully.");
+
+    } catch (error) {
+        console.error("Poll voting error:", error);
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Submit votes";
+        }
+
+        showToast(error.message || "Could not submit your votes.");
     }
 }
 
-/* =====================================================
-   11. READ MORE / LESS
-===================================================== */
+/* =========================================================
+   15. READ MORE / LESS
+========================================================= */
+
 function toggleReadMore(postId, event) {
     event.stopPropagation();
 
-    const textEl = $(`text-${postId}`);
-    const btn = $(`more-${postId}`);
-    if (!textEl || !btn) return;
+    const textElement = $(`text-${postId}`);
+    const button = $(`more-${postId}`);
 
-    if (textEl.classList.contains("clamped")) {
-        textEl.classList.remove("clamped");
-        btn.textContent = "Read less";
-        btn.classList.remove("read-more-btn");
-        btn.classList.add("read-less-btn");
+    if (!textElement || !button) return;
+
+    if (textElement.classList.contains("clamped")) {
+        textElement.classList.remove("clamped");
+        button.textContent = "Read less";
+        button.classList.remove("read-more-btn");
+        button.classList.add("read-less-btn");
     } else {
-        textEl.classList.add("clamped");
-        btn.textContent = "Read more";
-        btn.classList.remove("read-less-btn");
-        btn.classList.add("read-more-btn");
+        textElement.classList.add("clamped");
+        button.textContent = "Read more";
+        button.classList.remove("read-less-btn");
+        button.classList.add("read-more-btn");
     }
 }
 
-/* =====================================================
-   12. CAROUSEL
-===================================================== */
+/* =========================================================
+   16. IMAGE CAROUSEL
+========================================================= */
+
 function startCarousel(postId, count) {
     if (carouselTimers.has(postId)) {
         clearInterval(carouselTimers.get(postId));
     }
 
     let index = 0;
-    const wrap = $(`carousel-${postId}`);
-    if (!wrap) return;
 
-    const track = wrap.querySelector(".carousel-track");
-    const dots = wrap.querySelectorAll(".carousel-dot");
+    const wrapper = $(`carousel-${postId}`);
+    if (!wrapper) return;
+
+    const track = wrapper.querySelector(".carousel-track");
+    const dots = wrapper.querySelectorAll(".carousel-dot");
+
+    if (!track) return;
 
     const timer = setInterval(() => {
-        if (!track.isConnected) {
-            clearInterval(timer);
-            carouselTimers.delete(postId);
+        const pauseButton = wrapper.querySelector(".media-pause-btn");
+
+        if (pauseButton && pauseButton.dataset.paused === "1") {
             return;
         }
 
         index = (index + 1) % count;
+
         track.style.transform = `translateX(-${index * 100}%)`;
-        dots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+
+        dots.forEach((dot, dotIndex) => {
+            dot.classList.toggle("active", dotIndex === index);
+        });
     }, 5000);
 
     carouselTimers.set(postId, timer);
@@ -1761,21 +2604,23 @@ function startCarousel(postId, count) {
 function toggleCarouselPause(postId, event) {
     event.stopPropagation();
 
-    const wrap = $(`carousel-${postId}`);
-    if (!wrap) return;
+    const wrapper = $(`carousel-${postId}`);
+    if (!wrapper) return;
 
-    const btn = wrap.querySelector(".media-pause-btn");
-    const icon = btn.querySelector("i");
-    const paused = btn.dataset.paused === "1";
+    const button = wrapper.querySelector(".media-pause-btn");
+    const icon = button.querySelector("i");
+
+    const paused = button.dataset.paused === "1";
 
     if (paused) {
-        btn.dataset.paused = "0";
+        button.dataset.paused = "0";
         icon.className = "ph ph-pause";
 
-        const count = wrap.querySelectorAll(".carousel-slide").length;
+        const count = wrapper.querySelectorAll(".carousel-slide").length;
         startCarousel(postId, count);
+
     } else {
-        btn.dataset.paused = "1";
+        button.dataset.paused = "1";
         icon.className = "ph ph-play";
 
         if (carouselTimers.has(postId)) {
@@ -1785,15 +2630,21 @@ function toggleCarouselPause(postId, event) {
     }
 }
 
-/* =====================================================
-   13. PROFILE LIGHTBOX
-===================================================== */
+/* =========================================================
+   17. PROFILE LIGHTBOX
+========================================================= */
+
 function openProfileLightbox(url, event) {
     if (event) event.stopPropagation();
-    if (!url || !$("profileLightboxImg")) return;
+    if (!url) return;
 
-    $("profileLightboxImg").src = url;
-    $("profileLightbox").classList.add("active");
+    if ($("profileLightboxImg")) {
+        $("profileLightboxImg").src = url;
+    }
+
+    if ($("profileLightbox")) {
+        $("profileLightbox").classList.add("active");
+    }
 }
 
 function closeProfileLightbox() {
@@ -1802,115 +2653,152 @@ function closeProfileLightbox() {
     }
 }
 
-/* =====================================================
-   14. OPEN INBOX
-===================================================== */
+/* =========================================================
+   18. OPEN INBOX
+========================================================= */
+
 function goToInbox(authorId) {
-    if (!authorId || !currentUser || authorId === currentUser.uid) return;
+    if (!authorId || authorId === currentUser.uid) return;
 
-    const convId = [currentUser.uid, authorId].sort().join("_");
+    const conversationId = [
+        currentUser.uid,
+        authorId
+    ].sort().join("_");
 
-    db.collection("conversations").doc(convId).get()
-        .then(snap => {
-            if (!snap.exists) {
-                return db.collection("conversations").doc(convId).set({
-                    type: "direct",
-                    participants: [currentUser.uid, authorId],
-                    createdAt: FV.serverTimestamp(),
-                    updatedAt: FV.serverTimestamp()
-                });
+    db.collection("conversations")
+        .doc(conversationId)
+        .get()
+        .then(snapshot => {
+            if (!snapshot.exists) {
+                return db.collection("conversations")
+                    .doc(conversationId)
+                    .set({
+                        type: "direct",
+                        participants: [currentUser.uid, authorId],
+                        createdAt: FV.serverTimestamp(),
+                        updatedAt: FV.serverTimestamp()
+                    });
             }
         })
         .then(() => {
-            location.href = `inbox.html?type=direct&id=${encodeURIComponent(convId)}`;
+            location.href =
+                `inbox.html?type=direct&id=${encodeURIComponent(conversationId)}`;
         })
-        .catch(err => {
-            console.error("Inbox redirect error:", err);
+        .catch(error => {
+            console.error("Inbox redirect error:", error);
             showToast("Could not open inbox.");
         });
 }
 
-/* =====================================================
-   15. LIKE TOGGLE
-===================================================== */
+/* =========================================================
+   19. LIKE TOGGLE
+========================================================= */
+
 async function toggleLike(postId, event) {
-    if (event) event.stopPropagation();
+    event.stopPropagation();
 
     const postRef = db.collection("posts").doc(postId);
 
     try {
-        const snap = await postRef.get();
-        if (!snap.exists) return;
+        const snapshot = await postRef.get();
+        if (!snapshot.exists) return;
 
-        const likedBy = Array.isArray(snap.data().likedBy)
-            ? snap.data().likedBy : [];
+        const data = snapshot.data();
 
-        if (likedBy.includes(currentUser.uid)) {
+        const likedBy = Array.isArray(data.likedBy)
+            ? data.likedBy
+            : [];
+
+        const liked = likedBy.includes(currentUser.uid);
+
+        if (liked) {
             await postRef.update({
                 likedBy: FV.arrayRemove(currentUser.uid)
             });
+
             showToast("Like removed.");
+
         } else {
             await postRef.update({
                 likedBy: FV.arrayUnion(currentUser.uid)
             });
+
             showToast("Liked.");
         }
-    } catch (err) {
-        console.error("Like error:", err);
+
+    } catch (error) {
+        console.error("Like error:", error);
         showToast("Could not update like.");
     }
 }
 
-/* =====================================================
-   16. REPOST TOGGLE
-   Does not change original post creation date.
-===================================================== */
+/* =========================================================
+   20. REPOST
+========================================================= */
+
 async function toggleRepost(postId, event) {
-    if (event) event.stopPropagation();
+    event.stopPropagation();
 
     const postRef = db.collection("posts").doc(postId);
 
     try {
-        await db.runTransaction(async transaction => {
-            const snap = await transaction.get(postRef);
-            if (!snap.exists) return;
+        const snapshot = await postRef.get();
+        if (!snapshot.exists) return;
 
-            const repostedBy = Array.isArray(snap.data().repostedBy)
-                ? snap.data().repostedBy : [];
+        const data = snapshot.data();
 
-            if (repostedBy.includes(currentUser.uid)) {
-                transaction.update(postRef, {
-                    repostedBy: FV.arrayRemove(currentUser.uid)
-                });
-            } else {
-                transaction.update(postRef, {
-                    repostedBy: FV.arrayUnion(currentUser.uid)
-                });
-            }
-        });
-    } catch (err) {
-        console.error("Repost error:", err);
-        showToast("Could not update repost.");
+        const repostedBy = Array.isArray(data.repostedBy)
+            ? data.repostedBy
+            : [];
+
+        const alreadyReposted = repostedBy.includes(currentUser.uid);
+
+        if (alreadyReposted) {
+            await postRef.update({
+                repostedBy: FV.arrayRemove(currentUser.uid),
+                repostedByMe: false
+            });
+
+            showToast("Repost undone.");
+
+        } else {
+            await postRef.update({
+                repostedBy: FV.arrayUnion(currentUser.uid),
+                repostedByMe: true,
+                repostedFrom: data.authorName || "User",
+                createdAt: FV.serverTimestamp(),
+                updatedAt: FV.serverTimestamp()
+            });
+
+            showToast("Reposted.");
+        }
+
+    } catch (error) {
+        console.error("Repost error:", error);
+        showToast("Could not repost.");
     }
 }
 
-/* =====================================================
-   17. COMMENTS AND REPLIES
-===================================================== */
+/* =========================================================
+   21. COMMENTS
+========================================================= */
+
 function toggleComments(postId, event) {
-    if (event) event.stopPropagation();
+    event.stopPropagation();
 
     const section = $(`comments-${postId}`);
     if (!section) return;
 
-    if (section.classList.contains("show")) {
+    const isOpen = section.classList.contains("show");
+
+    if (isOpen) {
         section.classList.remove("show");
         return;
     }
 
     section.classList.add("show");
     activeReplyingTo = null;
+
     listenToComments(postId);
 }
 
@@ -1918,24 +2806,34 @@ function listenToComments(postId) {
     const list = $(`comments-list-${postId}`);
     if (!list) return;
 
-    const unsub = db.collection("posts").doc(postId)
+    const unsubscribe = db.collection("posts")
+        .doc(postId)
         .collection("comments")
         .orderBy("createdAt", "desc")
         .limit(50)
         .onSnapshot(snapshot => {
-            const comments = snapshot.docs.map(d => ({
-                id: d.id,
-                ...d.data()
+            const comments = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
             }));
 
-            comments.sort((a, b) => getTime(a.createdAt) - getTime(b.createdAt));
+            comments.sort((a, b) =>
+                getTime(a.createdAt) - getTime(b.createdAt)
+            );
+
             renderComments(postId, comments);
-        }, err => {
-            console.error("Comments listener:", err);
-            list.innerHTML = "Failed to load comments.";
+
+        }, error => {
+            console.error("Comments listener:", error);
+
+            list.innerHTML = `
+                <div style="font-size:12px;color:var(--gray);">
+                    Failed to load comments.
+                </div>
+            `;
         });
 
-    commentListeners.push(unsub);
+    commentListeners.push(unsubscribe);
 }
 
 function renderComments(postId, comments) {
@@ -1946,53 +2844,73 @@ function renderComments(postId, comments) {
         list.innerHTML = `
             <div style="font-size:12px;color:var(--gray);text-align:center;padding:6px;">
                 No comments yet.
-            </div>`;
+            </div>
+        `;
         return;
     }
 
-    const topLevel = comments.filter(c => !c.replyTo);
-    const replies = comments.filter(c => c.replyTo);
+    const topLevel = comments.filter(comment => !comment.replyTo);
+    const replies = comments.filter(comment => comment.replyTo);
 
     list.innerHTML = topLevel.map(comment =>
         renderCommentItem(
             comment,
-            replies.filter(reply => reply.replyTo === comment.id),
-            postId
+            replies.filter(reply => reply.replyTo === comment.id)
         )
     ).join("");
 }
 
-function renderCommentItem(comment, replies, postId) {
+function renderCommentItem(comment, replies) {
     const repliesHtml = replies.map(reply => `
         <div class="comment-reply-item">
             <div class="comment-header">
-                <span class="comment-author">${esc(reply.authorName || "User")}</span>
-                <span class="comment-time">${timeAgo(reply.createdAt)}</span>
+                <span class="comment-author">
+                    ${esc(reply.authorName || "User")}
+                </span>
+
+                <span class="comment-time">
+                    ${timeAgo(reply.createdAt)}
+                </span>
             </div>
-            <div class="comment-body">${esc(reply.body)}</div>
+
+            <div class="comment-body">
+                ${esc(reply.body)}
+            </div>
         </div>
     `).join("");
 
     return `
         <div class="comment-item">
+
             <div class="comment-header">
-                <span class="comment-author">${esc(comment.authorName || "User")}</span>
-                <span class="comment-time">${timeAgo(comment.createdAt)}</span>
+                <span class="comment-author">
+                    ${esc(comment.authorName || "User")}
+                </span>
+
+                <span class="comment-time">
+                    ${timeAgo(comment.createdAt)}
+                </span>
             </div>
 
-            <div class="comment-body">${esc(comment.body)}</div>
+            <div class="comment-body">
+                ${esc(comment.body)}
+            </div>
 
             <div class="comment-reply-btn"
-                onclick="startReplyTo('${esc(postId)}',
-                    '${esc(comment.id)}',
-                    '${esc(comment.authorName || "User")}')">
+                onclick="startReplyTo('${esc(comment.postId || "")}',
+                '${esc(comment.id)}',
+                '${esc(comment.authorName || "User")}')">
                 Reply
             </div>
 
-            ${replies.length
-                ? `<div class="comment-replies">${repliesHtml}</div>`
-                : ""}
-        </div>`;
+            ${replies.length ? `
+                <div class="comment-replies">
+                    ${repliesHtml}
+                </div>
+            ` : ""}
+
+        </div>
+    `;
 }
 
 function startReplyTo(postId, commentId, authorName) {
@@ -2006,6 +2924,7 @@ function startReplyTo(postId, commentId, authorName) {
     };
 
     const input = $(`comment-input-${postId}`);
+
     if (input) {
         input.value = `@${authorName} `;
         input.focus();
@@ -2022,48 +2941,48 @@ async function sendComment(postId) {
     if (!body) return;
 
     const commentData = {
-        postId: postId,
         authorId: currentUser.uid,
         authorName: userProfile.fullName || "User",
         body,
         createdAt: FV.serverTimestamp()
     };
 
-    if (activeReplyingTo && activeReplyingTo.postId === postId) {
+    if (
+        activeReplyingTo &&
+        activeReplyingTo.postId === postId
+    ) {
         commentData.replyTo = activeReplyingTo.commentId;
     }
 
     try {
-        await db.collection("posts").doc(postId)
-            .collection("comments").add(commentData);
+        await db.collection("posts")
+            .doc(postId)
+            .collection("comments")
+            .add(commentData);
 
-        await db.collection("posts").doc(postId).update({
-            commentsCount: FV.increment(1)
-        });
-
-        const post = allPosts.find(p => p.id === postId);
-        if (post) post.commentsCount = (post.commentsCount || 0) + 1;
-
-        const countEl = $(`comment-count-${postId}`);
-        if (countEl && post) {
-            countEl.textContent = formatCount(post.commentsCount);
-        }
+        await db.collection("posts")
+            .doc(postId)
+            .update({
+                commentsCount: FV.increment(1)
+            });
 
         input.value = "";
         activeReplyingTo = null;
-    } catch (err) {
-        console.error("Comment error:", err);
+
+    } catch (error) {
+        console.error("Comment error:", error);
         showToast("Could not send comment.");
     }
 }
 
-/* =====================================================
-   18. DELETE OWN POST
-===================================================== */
+/* =========================================================
+   22. DELETE POST
+========================================================= */
+
 function promptDelete(postId, event) {
     if (event) event.stopPropagation();
 
-    const post = allPosts.find(p => p.id === postId);
+    const post = allPosts.find(item => item.id === postId);
     if (!post) return;
 
     if (post.authorId !== currentUser.uid) {
@@ -2072,7 +2991,10 @@ function promptDelete(postId, event) {
     }
 
     pendingDeletePostId = postId;
-    $("deleteModal").classList.add("active");
+
+    if ($("deleteModal")) {
+        $("deleteModal").classList.add("active");
+    }
 }
 
 async function confirmDelete() {
@@ -2080,295 +3002,456 @@ async function confirmDelete() {
 
     const id = pendingDeletePostId;
     pendingDeletePostId = null;
+
     closeModal("deleteModal");
 
     try {
-        const commentsSnap = await db.collection("posts")
-            .doc(id).collection("comments").get();
+        const postRef = db.collection("posts").doc(id);
+
+        const commentsSnapshot = await postRef
+            .collection("comments")
+            .get();
 
         const batch = db.batch();
 
-        commentsSnap.docs.forEach(doc => batch.delete(doc.ref));
-        batch.delete(db.collection("posts").doc(id));
+        commentsSnapshot.docs.forEach(doc => {
+            batch.delete(doc.ref);
+        });
+
+        batch.delete(postRef);
 
         await batch.commit();
+
         showToast("Post deleted.");
-    } catch (err) {
-        console.error("Delete error:", err);
+
+    } catch (error) {
+        console.error("Delete error:", error);
         showToast("Could not delete post.");
     }
 }
 
 function closeModal(id) {
-    if ($(id)) $(id).classList.remove("active");
+    if ($(id)) {
+        $(id).classList.remove("active");
+    }
 }
 
-/* =====================================================
-   19. TIKTOK-STYLE MEDIA VIEWER
-===================================================== */
+/* =========================================================
+   23. TIKTOK-STYLE MEDIA VIEWER
+   Vertical scrolling is confined to #tiktokScroll.
+   Every media item occupies one screen.
+========================================================= */
+
 function openTikTokViewer(startPostId) {
     const postsWithMedia = sortPosts(allPosts).filter(post => {
         const attachments = Array.isArray(post.attachments)
-            ? post.attachments : [];
+            ? post.attachments
+            : [];
 
-        return attachments.some(a =>
-            a.type === "image" || a.type === "video"
+        return attachments.some(item =>
+            item.type === "image" || item.type === "video"
         );
     });
 
     if (!postsWithMedia.length) return;
 
-    tiktokItems = [];
     const scroll = $("tiktokScroll");
-    if (!scroll) return;
+    const viewer = $("tiktokViewer");
+
+    if (!scroll || !viewer) return;
+
+    if (tiktokObserver) {
+        tiktokObserver.disconnect();
+        tiktokObserver = null;
+    }
 
     scroll.innerHTML = "";
+    tiktokItems = [];
 
     postsWithMedia.forEach(post => {
         const attachments = Array.isArray(post.attachments)
-            ? post.attachments : [];
+            ? post.attachments
+            : [];
 
         attachments
-            .filter(a => a.type === "image" || a.type === "video")
+            .filter(item => item.type === "image" || item.type === "video")
             .forEach((media, index) => {
                 const item = document.createElement("div");
+
                 item.className = "tiktok-item";
                 item.dataset.postId = post.id;
+                item.dataset.mediaIndex = index;
 
                 const avatarHtml = post.authorPhoto
                     ? `<img src="${esc(post.authorPhoto)}" alt="">`
                     : initials(post.authorName || "U");
 
-                const mediaHtml = media.type === "video"
-                    ? `<video src="${esc(media.url)}" playsinline loop preload="auto"></video>`
-                    : `<img src="${esc(media.url)}" alt="">`;
+                let mediaHtml = "";
 
-                const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
-                const isLiked = likedBy.includes(currentUser.uid);
+                if (media.type === "video") {
+                    mediaHtml = `
+                        <video
+                            src="${esc(media.url)}"
+                            playsinline
+                            loop
+                            preload="metadata"
+                            muted>
+                        </video>
+                    `;
+                } else {
+                    mediaHtml = `
+                        <img
+                            src="${esc(media.url)}"
+                            alt="">
+                    `;
+                }
+
+                const likedBy = Array.isArray(post.likedBy)
+                    ? post.likedBy
+                    : [];
+
+                const liked = likedBy.includes(currentUser.uid);
+
+                const repostedBy = Array.isArray(post.repostedBy)
+                    ? post.repostedBy
+                    : [];
+
+                const reposted = repostedBy.includes(currentUser.uid);
 
                 item.innerHTML = `
                     ${mediaHtml}
 
                     <div class="tiktok-overlay-top">
-                        <button class="tiktok-close" onclick="closeTikTokViewer()">
+                        <button class="tiktok-close"
+                            onclick="closeTikTokViewer()">
                             <i class="ph ph-x"></i>
                         </button>
                     </div>
 
-                    <div class="tiktok-caption">
-                        <div class="tiktok-user-row">
-                            <div class="tiktok-avatar">${avatarHtml}</div>
-                            <span class="tiktok-username">${esc(post.authorName || "User")}</span>
+                    <div class="tiktok-bottom-area">
+
+                        <div class="tiktok-bottom-row">
+
+                            <div class="tiktok-user-row">
+
+                                <div class="tiktok-avatar">
+                                    ${avatarHtml}
+                                </div>
+
+                                <span class="tiktok-username">
+                                    ${esc(post.authorName || "User")}
+                                </span>
+
+                            </div>
+
+                            <div class="tiktok-actions">
+
+                                <button class="tiktok-action-btn ${liked ? "liked" : ""}"
+                                    onclick="toggleLike('${esc(post.id)}', event)">
+                                    <i class="ph ${liked ? "ph-fill ph-heart" : "ph-heart"}"></i>
+                                    <span>${likedBy.length}</span>
+                                </button>
+
+                                <button class="tiktok-action-btn"
+                                    onclick="scrollToCommentsFor('${esc(post.id)}')">
+                                    <i class="ph ph-chat-circle"></i>
+                                    <span>${post.commentsCount || 0}</span>
+                                </button>
+
+                                <button class="tiktok-action-btn ${reposted ? "reposted" : ""}"
+                                    onclick="toggleRepost('${esc(post.id)}', event)">
+                                    <i class="ph ph-arrows-clockwise"></i>
+                                    <span>Repost</span>
+                                </button>
+
+                                <button class="tiktok-action-btn"
+                                    onclick="downloadWithWatermark('${esc(media.url)}', '${esc(post.authorName || "User")}', event)">
+                                    <i class="ph ph-download-simple"></i>
+                                    <span>Save</span>
+                                </button>
+
+                            </div>
+
                         </div>
-                        <div class="tiktok-post-text">${esc(post.message || "")}</div>
-                    </div>
 
-                    <div class="tiktok-actions">
-                        <button class="tiktok-action-btn ${isLiked ? "liked" : ""}"
-                            onclick="toggleLike('${esc(post.id)}', event)">
-                            <i class="ph ${isLiked ? "ph-fill ph-heart" : "ph-heart"}"></i>
-                            <span>${formatCount(likedBy.length)}</span>
-                        </button>
+                        <div class="tiktok-caption">
+                            <div class="tiktok-post-text">
+                                ${esc(post.message || "")}
+                            </div>
+                        </div>
 
-                        <button class="tiktok-action-btn"
-                            onclick="scrollToCommentsFor('${esc(post.id)}')">
-                            <i class="ph ph-chat-circle"></i>
-                            <span>${formatCount(post.commentsCount || 0)}</span>
-                        </button>
-
-                        <button class="tiktok-action-btn"
-                            onclick="downloadWithWatermark('${esc(media.url)}',
-                                '${esc(post.authorName || "User")}', event)">
-                            <i class="ph ph-download-simple"></i>
-                            <span>Save</span>
-                        </button>
                     </div>
                 `;
 
                 scroll.appendChild(item);
+                tiktokItems.push(item);
             });
     });
 
-    const target = scroll.querySelector(
-        `.tiktok-item[data-post-id="${CSS.escape(startPostId)}"]`
+    viewer.classList.add("active");
+
+    // Prevent the background page from scrolling.
+    document.body.dataset.previousOverflow =
+        document.body.style.overflow || "";
+
+    document.body.style.overflow = "hidden";
+
+    // Scroll to the selected post.
+    const target = tiktokItems.find(item =>
+        item.dataset.postId === startPostId
     );
 
+    scroll.scrollTop = 0;
+
     if (target) {
-        setTimeout(() => target.scrollIntoView({ behavior: "auto" }), 50);
+        requestAnimationFrame(() => {
+            target.scrollIntoView({
+                behavior: "auto",
+                block: "start"
+            });
+
+            scroll.scrollTop = target.offsetTop;
+        });
     }
 
-    $("tiktokViewer").classList.add("active");
+    // Only the video belonging to the visible item plays.
+    tiktokObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            const item = entry.target;
+            const video = item.querySelector("video");
 
-    setTimeout(() => {
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                const video = entry.target.querySelector("video");
-                if (!video) return;
+            if (!video) return;
 
-                if (entry.isIntersecting) {
-                    video.muted = false;
-                    video.play().catch(() => {
-                        video.muted = true;
-                        video.play().catch(() => {});
-                    });
-                } else {
-                    video.pause();
-                }
-            });
-        }, { threshold: 0.6 });
-
-        scroll.querySelectorAll(".tiktok-item").forEach(item => {
-            observer.observe(item);
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+                video.play().catch(() => {
+                    video.muted = true;
+                    video.play().catch(() => {});
+                });
+            } else {
+                video.pause();
+            }
         });
+    }, {
+        root: scroll,
+        threshold: [0, 0.65, 1]
+    });
 
-        scroll._observer = observer;
-    }, 100);
+    tiktokItems.forEach(item => {
+        tiktokObserver.observe(item);
+    });
 }
 
 function closeTikTokViewer() {
     const scroll = $("tiktokScroll");
-    if (!scroll) return;
+    const viewer = $("tiktokViewer");
 
-    scroll.querySelectorAll("video").forEach(video => video.pause());
+    if (scroll) {
+        scroll.querySelectorAll("video").forEach(video => {
+            video.pause();
+            video.currentTime = 0;
+        });
+    }
 
-    if (scroll._observer) scroll._observer.disconnect();
+    if (tiktokObserver) {
+        tiktokObserver.disconnect();
+        tiktokObserver = null;
+    }
 
-    $("tiktokViewer").classList.remove("active");
+    if (viewer) {
+        viewer.classList.remove("active");
+    }
+
+    document.body.style.overflow =
+        document.body.dataset.previousOverflow || "";
 }
+
+/* =========================================================
+   24. OPEN COMMENTS FROM MEDIA VIEWER
+========================================================= */
 
 function scrollToCommentsFor(postId) {
     closeTikTokViewer();
 
-    const el = $(`post-${postId}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const postElement = $(`post-${postId}`);
+
+    if (postElement) {
+        postElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
 
     setTimeout(() => {
         const section = $(`comments-${postId}`);
+
         if (section && !section.classList.contains("show")) {
-            toggleComments(postId, { stopPropagation: () => {} });
+            toggleComments(postId, {
+                stopPropagation: () => {}
+            });
         }
-    }, 300);
+    }, 350);
 }
 
-/* =====================================================
-   20. DOWNLOAD WITH WATERMARK
-===================================================== */
+/* =========================================================
+   25. DOWNLOAD WITH WATERMARK
+========================================================= */
+
 async function downloadWithWatermark(url, authorName, event) {
     if (event) event.stopPropagation();
 
     showToast("Preparing download...");
 
     try {
-        const response = await fetch(url, { mode: "cors" });
+        const response = await fetch(url, {
+            mode: "cors"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not fetch media.");
+        }
+
         const blob = await response.blob();
-        const img = await createImageBitmap(blob);
+        const imageBitmap = await createImageBitmap(blob);
 
         const canvas = document.createElement("canvas");
-        canvas.width = img.width;
-        canvas.height = img.height;
 
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0);
+        canvas.width = imageBitmap.width;
+        canvas.height = imageBitmap.height;
 
-        const text = "notifyuswechat.com";
-        const fontSize = Math.max(16, Math.floor(canvas.width / 28));
+        const context = canvas.getContext("2d");
 
-        ctx.font = `bold ${fontSize}px Inter, Arial, sans-serif`;
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.strokeStyle = "rgba(0,0,0,0.6)";
-        ctx.lineWidth = 3;
+        context.drawImage(imageBitmap, 0, 0);
+
+        const watermark = "notifyuswechat.com";
+
+        const fontSize = Math.max(
+            16,
+            Math.floor(canvas.width / 28)
+        );
+
+        context.font = `bold ${fontSize}px Inter, Arial, sans-serif`;
+        context.fillStyle = "rgba(255,255,255,0.85)";
+        context.strokeStyle = "rgba(0,0,0,0.6)";
+        context.lineWidth = 3;
 
         const padding = fontSize * 0.6;
-        const textWidth = ctx.measureText(text).width;
+        const textWidth = context.measureText(watermark).width;
+
         const x = canvas.width - textWidth - padding;
         const y = canvas.height - padding;
 
-        ctx.strokeText(text, x, y);
-        ctx.fillText(text, x, y);
+        context.strokeText(watermark, x, y);
+        context.fillText(watermark, x, y);
 
-        canvas.toBlob(outBlob => {
-            if (!outBlob) {
-                showToast("Could not prepare image.");
+        canvas.toBlob(outputBlob => {
+            if (!outputBlob) {
+                showToast("Could not prepare download.");
                 return;
             }
 
-            const downloadUrl = URL.createObjectURL(outBlob);
-            const a = document.createElement("a");
+            const downloadUrl = URL.createObjectURL(outputBlob);
 
-            a.href = downloadUrl;
-            a.download = `notifyus_${Date.now()}.jpg`;
-            a.click();
+            const link = document.createElement("a");
+            link.href = downloadUrl;
+            link.download = `notifyus_${Date.now()}.jpg`;
 
-            URL.revokeObjectURL(downloadUrl);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => {
+                URL.revokeObjectURL(downloadUrl);
+            }, 1000);
+
             showToast("Downloaded with watermark.");
+
         }, "image/jpeg", 0.92);
 
-    } catch (err) {
-        console.error("Watermark error:", err);
-        window.open(url, "_blank");
-        showToast("Opened original. Watermark could not be applied.");
+    } catch (error) {
+        console.error("Watermark error:", error);
+
+        window.open(url, "_blank", "noopener");
+
+        showToast("Opened original media. Watermark unavailable.");
     }
 }
 
-/* =====================================================
-   21. TOAST
-===================================================== */
-function showToast(msg) {
-    const t = $("toast");
-    if (!t) return;
+/* =========================================================
+   26. CLEANUP
+========================================================= */
 
-    t.textContent = msg;
-    t.classList.add("show");
+function cleanupFeed() {
+    postListeners.forEach(unsubscribe => {
+        try { unsubscribe(); } catch {}
+    });
 
-    clearTimeout(showToast.timer);
+    pollListeners.forEach(unsubscribe => {
+        try { unsubscribe(); } catch {}
+    });
 
-    showToast.timer = setTimeout(() => {
-        t.classList.remove("show");
-    }, 3200);
+    commentListeners.forEach(unsubscribe => {
+        try { unsubscribe(); } catch {}
+    });
+
+    carouselTimers.forEach(timer => {
+        clearInterval(timer);
+    });
+
+    viewTimers.forEach(timer => {
+        clearTimeout(timer);
+    });
+
+    if (viewObserver) {
+        viewObserver.disconnect();
+        viewObserver = null;
+    }
+
+    if (tiktokObserver) {
+        tiktokObserver.disconnect();
+        tiktokObserver = null;
+    }
+
+    carouselTimers.clear();
+    viewTimers.clear();
 }
 
-/* =====================================================
-   22. EXPOSE FUNCTIONS FOR HTML BUTTONS
-===================================================== */
+/* =========================================================
+   27. GLOBAL FUNCTION REGISTRATION
+========================================================= */
+
 window.toggleReadMore = toggleReadMore;
 window.toggleCarouselPause = toggleCarouselPause;
+
 window.openProfileLightbox = openProfileLightbox;
 window.closeProfileLightbox = closeProfileLightbox;
+
 window.goToInbox = goToInbox;
+
 window.toggleLike = toggleLike;
 window.toggleRepost = toggleRepost;
+
 window.toggleComments = toggleComments;
 window.sendComment = sendComment;
 window.startReplyTo = startReplyTo;
+
 window.promptDelete = promptDelete;
 window.confirmDelete = confirmDelete;
 window.closeModal = closeModal;
+
 window.openTikTokViewer = openTikTokViewer;
 window.closeTikTokViewer = closeTikTokViewer;
 window.scrollToCommentsFor = scrollToCommentsFor;
+
 window.downloadWithWatermark = downloadWithWatermark;
-window.voteInPoll = voteInPoll;
 
-/* =====================================================
-   23. CLEANUP
-===================================================== */
-window.addEventListener("beforeunload", () => {
-    postListeners.forEach(unsub => {
-        try { unsub(); } catch {}
-    });
+window.submitPollVotes = submitPollVotes;
 
-    commentListeners.forEach(unsub => {
-        try { unsub(); } catch {}
-    });
+window.addEventListener("beforeunload", cleanupFeed);
 
-    pollListeners.forEach(unsub => {
-        try { unsub(); } catch {}
-    });
-
-    carouselTimers.forEach(timer => clearInterval(timer));
-
-    if (postViewObserver) postViewObserver.disconnect();
-});
+/* =========================================================
+   END OF NOTIFYUS FEED SCRIPT
+========================================================= */
 </script>
+
 </body>
 </html>
