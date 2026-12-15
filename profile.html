@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#F9F9F9">
     <title>My Profile | NotifyUs</title>
     
     <!-- Fonts -->
@@ -796,8 +799,6 @@
     </script>
 
     <script>
-    // NOTIFY US WE CHAT - APP INSTALLATION
-
     let deferredInstallPrompt = null;
 
     const installButton = document.getElementById('installAppBtn');
@@ -807,53 +808,37 @@
                window.navigator.standalone === true;
     }
 
-    function showInstalledState() {
-        installButton.textContent = 'App Installed';
-        installButton.disabled = true;
+    function updateInstallButton() {
+        if (isAppInstalled()) {
+            installButton.textContent = 'App Installed';
+            installButton.disabled = true;
+        } else {
+            installButton.textContent = 'Install App';
+            installButton.disabled = false;
+        }
     }
 
-    function showInstallState() {
-        installButton.textContent = 'Install App';
-        installButton.disabled = false;
-    }
+    updateInstallButton();
 
-    // Check whether the app is already running as an installed app
-    if (isAppInstalled()) {
-        showInstalledState();
-    }
-
-    // Capture the browser's installation prompt
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
-
         deferredInstallPrompt = event;
-
-        if (!isAppInstalled()) {
-            showInstallState();
-        }
+        updateInstallButton();
     });
 
-    // Install button action
     installButton.addEventListener('click', async () => {
-
         if (isAppInstalled()) {
-            showInstalledState();
+            updateInstallButton();
             return;
         }
 
         if (!deferredInstallPrompt) {
-            alert(
-                'Installation is not currently available through this button. ' +
-                'Open your browser menu and select "Install app" or "Add to Home screen" if available.'
-            );
+            alert('Please open the browser menu and select Install app or Add to Home screen.');
             return;
         }
 
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
-
-        installButton.disabled = true;
-        installButton.textContent = 'Installing...';
 
         try {
             await promptEvent.prompt();
@@ -863,30 +848,18 @@
             if (choice.outcome === 'accepted') {
                 installButton.textContent = 'Installing...';
             } else {
-                showInstallState();
+                updateInstallButton();
             }
-
         } catch (error) {
-            console.error('App installation error:', error);
-            showInstallState();
+            console.error('Installation error:', error);
+            updateInstallButton();
         }
     });
 
-    // Browser confirms successful installation
     window.addEventListener('appinstalled', () => {
-        showInstalledState();
         deferredInstallPrompt = null;
+        updateInstallButton();
     });
-
-    // Update display when standalone mode changes
-    window.matchMedia('(display-mode: standalone)')
-        .addEventListener('change', (event) => {
-            if (event.matches) {
-                showInstalledState();
-            } else {
-                showInstallState();
-            }
-        });
 </script>
 </body>
 </html>
