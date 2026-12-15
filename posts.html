@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Posts | NotifyUsWeChat</title>
 
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <!-- Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <style>
@@ -43,144 +45,291 @@
         }
 
         a { text-decoration: none; color: inherit; }
-        button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
 
         /* --- TOP HEADER --- */
         .top-header {
-            position: sticky; top: 0; z-index: 100;
+            position: sticky;
+            top: 0;
+            z-index: 100;
             background: rgba(255,255,255,0.96);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--light-gray);
             padding: 12px 16px;
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .top-header h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+        .top-header h1 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
         .compose-link {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: var(--black); color: var(--white);
-            padding: 8px 14px; border-radius: var(--radius-full);
-            font-size: 12px; font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--black);
+            color: var(--white);
+            padding: 8px 14px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 700;
         }
 
         /* --- FEED --- */
-        .feed-container { max-width: 650px; margin: 0 auto; display: flex; flex-direction: column; }
+        .feed-container {
+            max-width: 650px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
 
         .post-card {
             background: var(--white);
             border-bottom: 1px solid var(--light-gray);
             padding: 14px 16px;
-            display: flex; gap: 12px;
+            display: flex;
+            gap: 12px;
         }
+
         .post-left { flex-shrink: 0; }
         .post-avatar {
-            width: 44px; height: 44px; border-radius: 50%;
-            background: var(--black); color: var(--white);
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 16px; overflow: hidden; cursor: pointer;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--black);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            overflow: hidden;
+            cursor: pointer;
         }
-        .post-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-        .post-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .post-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
 
         .post-header-row {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 8px; margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
         }
-        .post-author-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-        .post-author-name { font-size: 14px; font-weight: 800; color: var(--black); cursor: pointer; padding: 0; }
+        .post-author-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+        .post-author-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--black);
+            cursor: pointer;
+        }
         .post-author-name:hover { text-decoration: underline; }
-        .post-time { font-size: 12px; color: var(--gray); }
+        .post-time {
+            font-size: 12px;
+            color: var(--gray);
+        }
         .reposted-label {
-            font-size: 11px; color: var(--gray); font-weight: 600;
-            display: flex; align-items: center; gap: 4px; margin-bottom: 2px;
+            font-size: 11px;
+            color: var(--gray);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
         }
 
         .post-more-btn {
-            color: var(--gray); font-size: 20px; padding: 4px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
+            color: var(--gray);
+            font-size: 20px;
+            padding: 4px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .post-more-btn:hover { background: var(--off-white); color: var(--black); }
 
-        .post-title { font-weight: 800; font-size: 14.5px; margin: 2px 0 4px; }
-
-        .post-text-wrap { margin: 2px 0 10px; padding: 0; text-indent: 0; }
+        /* Post text: aligned directly under author name, 4-line clamp */
+        .post-text-wrap {
+            margin: 0 0 10px 0;
+            padding: 0;
+            text-indent: 0;
+        }
         .post-text {
-            font-size: 14.5px; line-height: 1.45; color: var(--black);
-            margin: 0; padding: 0; text-indent: 0;
-            white-space: pre-wrap; overflow-wrap: anywhere;
+            margin: 0;
+            padding: 0;
+            text-indent: 0;
+            font-size: 14.5px;
+            line-height: 1.45;
+            color: var(--black);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
         .post-text.clamped {
-            display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
-        .read-more-btn {
-            font-size: 13px; font-weight: 700; color: var(--gray);
-            margin-top: 2px; display: inline-block; padding: 0;
+        .read-more-btn, .read-less-btn {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gray);
+            margin-top: 2px;
+            display: inline-block;
+            cursor: pointer;
         }
-        .read-more-btn:hover { color: var(--black); }
+        .read-more-btn:hover, .read-less-btn:hover { color: var(--black); }
 
-        /* --- MEDIA --- */
+        /* --- MEDIA CAROUSEL (auto-slides every 5s) --- */
         .post-media-wrap {
-            margin-top: 6px; margin-bottom: 10px;
-            border-radius: var(--radius-md); overflow: hidden;
-            border: 1px solid var(--light-gray); position: relative; background: #000;
+            margin-top: 6px;
+            margin-bottom: 10px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            position: relative;
+            background: #000;
         }
-        .carousel-track { display: flex; transition: transform 0.45s ease; width: 100%; }
-        .carousel-slide { min-width: 100%; position: relative; background: #000; }
-        .carousel-slide img { width: 100%; max-height: 420px; object-fit: cover; display: block; cursor: pointer; }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.45s ease;
+            width: 100%;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            position: relative;
+            background: #000;
+        }
+        .carousel-slide img {
+            width: 100%;
+            max-height: 420px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
         .carousel-dots {
-            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 5px; z-index: 2;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            z-index: 2;
         }
-        .carousel-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5); }
+        .carousel-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+        }
         .carousel-dot.active { background: #fff; }
         .media-pause-btn {
-            position: absolute; bottom: 10px; right: 10px;
-            width: 30px; height: 30px; border-radius: 50%;
-            background: rgba(0,0,0,0.6); color: white;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 15px; z-index: 2;
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            z-index: 2;
         }
 
         .post-media-single {
-            margin-top: 6px; margin-bottom: 10px;
-            border-radius: var(--radius-md); overflow: hidden;
-            border: 1px solid var(--light-gray); position: relative; background: #000; cursor: pointer;
+            margin-top: 6px;
+            margin-bottom: 10px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            position: relative;
+            background: #000;
+            cursor: pointer;
         }
-        .post-media-single img, .post-media-single video {
-            width: 100%; max-height: 420px; object-fit: cover; display: block;
+        .post-media-single img,
+        .post-media-single video {
+            width: 100%;
+            max-height: 420px;
+            object-fit: cover;
+            display: block;
         }
         .video-play-overlay {
-            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-            pointer-events: none; z-index: 1;
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
         }
         .video-play-overlay i {
-            font-size: 54px; color: rgba(255,255,255,0.9);
+            font-size: 54px;
+            color: rgba(255,255,255,0.9);
             filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
         }
 
         .doc-attachment {
-            display: flex; align-items: center; gap: 10px;
-            padding: 10px 12px; border: 1px solid var(--light-gray);
-            border-radius: var(--radius-md); background: var(--off-white);
-            margin-top: 6px; color: var(--black);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            background: var(--off-white);
+            margin-top: 6px;
+            color: var(--black);
         }
         .doc-attachment i { font-size: 24px; color: var(--primary-blue); }
         .doc-attachment .doc-info { flex: 1; min-width: 0; }
         .doc-attachment .doc-info strong {
-            display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            display: block;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .doc-attachment .doc-info span { font-size: 11px; color: var(--gray); }
 
         /* --- ACTION BAR --- */
         .post-actions {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-top: 8px; color: var(--gray); font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: var(--gray);
+            font-size: 12px;
         }
         .action-item {
-            display: flex; align-items: center; gap: 5px;
-            padding: 6px 8px; border-radius: var(--radius-full);
-            color: var(--gray); font-size: 12px; font-weight: 600;
-            transition: background 0.2s, color 0.2s; cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 8px;
+            border-radius: var(--radius-full);
+            color: var(--gray);
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+            cursor: pointer;
         }
         .action-item i { font-size: 18px; }
         .action-item:hover { background: var(--off-white); color: var(--black); }
@@ -189,290 +338,596 @@
 
         /* --- COMMENTS --- */
         .comments-section {
-            margin-top: 10px; padding-top: 10px;
-            border-top: 1px solid var(--light-gray); display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--light-gray);
+            display: none;
         }
         .comments-section.show { display: block; }
-        .comment-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+        .comment-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
         .comment-input-row input {
-            flex: 1; padding: 9px 12px;
-            border: 1px solid var(--light-gray); border-radius: var(--radius-full);
-            font-family: inherit; font-size: 14px; outline: none;
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-full);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
         }
         .comment-input-row input:focus { border-color: var(--black); }
         .comment-send-btn {
-            padding: 0 14px; border-radius: var(--radius-full);
-            background: var(--black); color: var(--white);
-            font-size: 12px; font-weight: 700;
+            padding: 0 14px;
+            border-radius: var(--radius-full);
+            background: var(--black);
+            color: var(--white);
+            font-size: 12px;
+            font-weight: 700;
         }
-        .comment-send-btn:disabled { opacity: .5; cursor: not-allowed; }
-        .replying-to-bar {
-            font-size: 11px; color: var(--gray); margin-bottom: 6px;
-            display: none; align-items: center; justify-content: space-between;
-        }
-        .replying-to-bar.show { display: flex; }
-        .replying-to-bar button { color: var(--error-red); font-weight: 700; font-size: 11px; }
 
         .comments-list { display: flex; flex-direction: column; gap: 10px; }
-        .comment-item { background: var(--off-white); border-radius: var(--radius-md); padding: 10px 12px; font-size: 13px; }
-        .comment-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+        .comment-item {
+            background: var(--off-white);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+        .comment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
         .comment-author { font-weight: 800; font-size: 12px; color: var(--black); }
         .comment-time { font-size: 10px; color: var(--gray); }
-        .comment-body { color: var(--dark-gray); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
-        .comment-reply-btn { font-size: 11px; font-weight: 700; color: var(--primary-blue); margin-top: 5px; padding: 0; }
+        .comment-body {
+            color: var(--dark-gray);
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .comment-reply-btn {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-top: 5px;
+            cursor: pointer;
+        }
         .comment-reply-btn:hover { text-decoration: underline; }
         .comment-replies {
-            margin-top: 8px; margin-left: 16px; padding-left: 10px;
+            margin-top: 8px;
+            margin-left: 16px;
+            padding-left: 10px;
             border-left: 2px solid var(--light-gray);
-            display: flex; flex-direction: column; gap: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
-        .comment-reply-item { background: var(--white); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px; }
-        .comments-empty { font-size: 12px; color: var(--gray); text-align: center; padding: 6px; }
+        .comment-reply-item {
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 12px;
+        }
 
-        /* --- POLL --- */
+        /* =====================================================
+           ELECTION POLL CONTAINER
+        ===================================================== */
         .poll-card {
-            background: #fff; border: 1px solid #e7e7e7; border-radius: 16px;
-            padding: 14px; margin: 12px 16px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.04); min-width: 0;
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 16px;
+            padding: 14px;
+            margin: 12px 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            min-width: 0;
         }
-        .poll-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-        .poll-heading .post-avatar { width: 40px; height: 40px; flex-shrink: 0; cursor: default; }
+        .poll-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .poll-heading .post-avatar {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+        }
         .poll-author-info { flex: 1; min-width: 0; }
         .poll-author-name { font-size: 13px; font-weight: 800; }
-        .poll-time { font-size: 11px; color: #777; margin-top: 2px; }
+        .poll-time { color: #777; font-size: 11px; margin-top: 2px; }
         .poll-status {
-            font-size: 10px; font-weight: 800; padding: 5px 9px; border-radius: 20px;
-            background: #e8f5e9; color: #2e7d32; white-space: nowrap;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            white-space: nowrap;
         }
-        .poll-status.closed { background: #f1f1f1; color: #666; }
+        .poll-status.closed { background: #f3f3f3; color: #666; }
         .poll-title { font-size: 16px; font-weight: 800; line-height: 1.4; margin: 5px 0 7px; }
-        .poll-description { font-size: 13px; line-height: 1.5; color: #444; margin-bottom: 12px; white-space: pre-wrap; }
-        .poll-position { border-top: 1px solid #eee; padding-top: 13px; margin-top: 13px; }
-        .poll-position-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 9px; }
+        .poll-description {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #444;
+            margin-bottom: 14px;
+            white-space: pre-wrap;
+        }
+        .poll-position {
+            border-top: 1px solid #ededed;
+            padding-top: 13px;
+            margin-top: 13px;
+        }
+        .poll-position-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            margin-bottom: 9px;
+        }
         .poll-candidate {
-            display: flex; align-items: center; gap: 10px; padding: 10px;
-            border: 1px solid #e9e9e9; border-radius: 11px; margin-bottom: 7px;
-            cursor: pointer; transition: background .2s, border-color .2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid #e9e9e9;
+            border-radius: 11px;
+            margin-bottom: 7px;
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
         }
         .poll-candidate:has(input:checked) { background: #eff6ff; border-color: #1a73e8; }
-        .poll-candidate:has(input:disabled) { cursor: not-allowed; opacity: .75; }
-        .poll-candidate input { width: 18px; height: 18px; accent-color: #1a73e8; flex-shrink: 0; }
+        .poll-candidate input {
+            width: 18px;
+            height: 18px;
+            accent-color: #1a73e8;
+            flex-shrink: 0;
+        }
         .poll-candidate-name { font-size: 13px; font-weight: 600; flex: 1; }
-        .poll-candidate-email { display: block; font-size: 10px; color: #777; margin-top: 2px; }
+        .poll-candidate-email { font-size: 10px; color: #777; display: block; margin-top: 2px; }
         .poll-vote-button {
-            width: 100%; background: #1a73e8; color: white; border-radius: 25px;
-            padding: 12px 16px; font-size: 13px; font-weight: 800; margin-top: 15px;
+            width: 100%;
+            background: #1a73e8;
+            color: white;
+            border-radius: 25px;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 15px;
         }
         .poll-vote-button:disabled { background: #aaa; cursor: not-allowed; }
         .poll-footnote { font-size: 11px; color: #777; text-align: center; margin-top: 9px; }
         .poll-results { font-size: 12px; color: #666; margin-top: 8px; }
 
         /* --- EMPTY STATE --- */
-        .empty-state { text-align: center; padding: 50px 20px; color: var(--gray); font-size: 14px; line-height: 1.7; }
-        .empty-state i { font-size: 48px; display: block; margin-bottom: 10px; color: #d1d5db; }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        .empty-state i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 10px;
+            color: #d1d5db;
+        }
 
         /* --- PROFILE LIGHTBOX --- */
         .profile-lightbox {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 3000;
-            display: none; align-items: center; justify-content: center; padding: 20px;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
         .profile-lightbox.active { display: flex; }
-        .profile-lightbox img { max-width: 85vw; max-height: 85vh; border-radius: 16px; object-fit: contain; }
-        .profile-lightbox .close-lb { position: absolute; top: 20px; right: 20px; color: white; font-size: 28px; }
+        .profile-lightbox img {
+            max-width: 85vw;
+            max-height: 85vh;
+            border-radius: 16px;
+            object-fit: contain;
+        }
+        .profile-lightbox .close-lb {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
 
-        /* --- TIKTOK-STYLE MEDIA VIEWER --- */
+        /* =====================================================
+           TIKTOK-STYLE MEDIA VIEWER
+           One image / video per vertical screen.
+        ===================================================== */
         .tiktok-viewer {
-            position: fixed; inset: 0; z-index: 99999; overflow: hidden;
-            background: #000; width: 100%; height: 100dvh; display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            background: #000;
+            z-index: 4000;
+            display: none;
+            overflow: hidden;
         }
         .tiktok-viewer.active { display: block; }
+
         .tiktok-scroll {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            overflow-y: auto; overflow-x: hidden;
-            overscroll-behavior-y: contain; scroll-snap-type: y mandatory;
-            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+            scroll-snap-type: y mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
         }
         .tiktok-scroll::-webkit-scrollbar { display: none; }
+
         .tiktok-item {
-            position: relative; width: 100%; height: 100dvh; min-height: 100dvh;
-            overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; background: #000;
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 100%;
+            flex-shrink: 0;
+            overflow: hidden;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            background: #000;
         }
-        .tiktok-item > img, .tiktok-item > video {
-            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000;
+        .tiktok-item > img,
+        .tiktok-item > video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
         }
+
         .tiktok-overlay-top {
-            position: absolute; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0;
-            z-index: 5; padding: 10px 14px; pointer-events: none;
+            position: absolute;
+            top: max(14px, env(safe-area-inset-top));
+            left: 0;
+            right: 0;
+            z-index: 5;
+            padding: 10px 14px;
+            pointer-events: none;
         }
         .tiktok-close {
-            pointer-events: auto; width: 40px; height: 40px; border-radius: 50%;
-            color: white; background: rgba(0,0,0,.45); font-size: 20px;
-            display: flex; align-items: center; justify-content: center;
+            pointer-events: auto;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            background: rgba(0,0,0,.45);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
+        /* Play/pause indicator for videos */
+        .tiktok-play-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 72px;
+            color: rgba(255,255,255,0.85);
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .2s;
+            z-index: 4;
+        }
+        .tiktok-item.paused .tiktok-play-indicator { opacity: 1; }
+
+        .tiktok-sound-badge {
+            position: absolute;
+            top: max(24px, calc(env(safe-area-inset-top) + 10px));
+            right: 16px;
+            z-index: 5;
+            background: rgba(0,0,0,.45);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        /* Bottom area: author name → message → actions */
         .tiktok-bottom-area {
-            position: absolute; z-index: 6; left: 0; right: 0;
-            bottom: 0; padding: 12px 14px max(14px, env(safe-area-inset-bottom));
-            color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.6));
+            position: absolute;
+            z-index: 6;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 40px 16px max(16px, env(safe-area-inset-bottom));
+            color: #fff;
+            background: linear-gradient(transparent, rgba(0,0,0,.65));
+            pointer-events: none;
         }
-        .tiktok-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
-        .tiktok-user-row { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+        .tiktok-bottom-area > * { pointer-events: auto; }
+
+        .tiktok-user-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            min-width: 0;
+        }
         .tiktok-avatar {
-            width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-            background: #555; display: flex; align-items: center; justify-content: center;
-            color: #fff; font-size: 12px; font-weight: 800; border: 2px solid #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #555;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
         }
         .tiktok-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .tiktok-username { font-size: 13px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .tiktok-actions { display: flex; align-items: center; justify-content: flex-end; gap: 13px; flex-shrink: 0; }
-        .tiktok-action-btn {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 2px; padding: 3px; color: white; font-size: 22px;
+        .tiktok-username {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
-        .tiktok-action-btn i { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
-        .tiktok-action-btn span { font-size: 10px; font-weight: 700; }
-        .tiktok-action-btn.liked i { color: #ff4d4f; }
-        .tiktok-action-btn.reposted i { color: #4ade80; }
-        .tiktok-caption { margin-top: 7px; padding: 0 2px; max-width: 100%; color: #fff; }
         .tiktok-post-text {
-            font-size: 12px; line-height: 1.4; color: #fff; overflow-wrap: anywhere;
-            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #f3f4f6;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 10px;
         }
-        @media (max-width: 480px) {
-            .tiktok-actions { gap: 9px; }
-            .tiktok-username { max-width: 105px; }
-            .tiktok-bottom-area { padding-left: 10px; padding-right: 10px; }
+        .tiktok-actions {
+            display: flex;
+            align-items: center;
+            gap: 26px;
         }
+        .tiktok-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 2px;
+        }
+        .tiktok-action-btn i {
+            font-size: 26px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        .tiktok-action-btn.liked { color: #ff4d4f; }
+        .tiktok-action-btn.reposted { color: #4caf50; }
 
         /* --- BOTTOM NAVIGATION --- */
         .bottom-nav {
-            position: fixed; bottom: 0; left: 0; right: 0;
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
             height: var(--bottom-nav-height);
-            background: rgba(255,255,255,0.98); backdrop-filter: blur(12px);
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(12px);
             border-top: 1px solid var(--light-gray);
-            display: flex; justify-content: space-around; align-items: center;
-            padding: 0 8px; z-index: 100;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 8px;
+            z-index: 100;
         }
         .nav-item {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 4px; color: var(--gray); font-size: 22px; flex: 1; max-width: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--gray);
+            font-size: 22px;
+            flex: 1;
+            max-width: 70px;
         }
         .nav-item span { font-size: 10px; font-weight: 600; }
         .nav-item.active { color: var(--black); }
-        .create-btn-container { position: relative; width: 60px; display: flex; justify-content: center; align-items: center; z-index: 101; }
+
+        .create-btn-container {
+            position: relative;
+            width: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+        }
         .create-btn {
-            width: 52px; height: 52px; border-radius: 50%;
-            background: var(--primary-blue); color: var(--white);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 28px; box-shadow: 0 4px 12px rgba(26,115,232,0.35); margin-top: -20px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(26,115,232,0.35);
+            margin-top: -20px;
         }
 
         .floating-menu-btn {
-            position: fixed; bottom: calc(var(--bottom-nav-height) + 20px); right: 20px;
-            width: 56px; height: 56px; border-radius: 50%;
-            background: var(--white); color: var(--black);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 26px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            border: 1px solid var(--light-gray); z-index: 90;
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + 20px);
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border: 1px solid var(--light-gray);
+            z-index: 90;
         }
 
+        /* Toast */
         .toast {
-            position: fixed; bottom: calc(var(--bottom-nav-height) + 85px); left: 50%;
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + 85px);
+            left: 50%;
             transform: translateX(-50%);
-            background: var(--black); color: var(--white);
-            padding: 10px 18px; border-radius: var(--radius-full);
-            font-size: 12px; font-weight: 600; z-index: 100000;
-            box-shadow: var(--shadow-md); opacity: 0; pointer-events: none;
-            transition: opacity 0.3s; max-width: 90%; text-align: center;
+            background: var(--black);
+            color: var(--white);
+            padding: 10px 18px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 5000;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            max-width: 90%;
+            text-align: center;
         }
         .toast.show { opacity: 1; }
 
+        /* Loader */
         .loader {
-            position: fixed; inset: 0; background: var(--white);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 9999; gap: 12px;
+            position: fixed;
+            inset: 0;
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            gap: 12px;
         }
         .spinner {
-            width: 28px; height: 28px; border: 3px solid var(--light-gray);
-            border-top-color: var(--black); border-radius: 50%; animation: spin 0.8s linear infinite;
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--light-gray);
+            border-top-color: var(--black);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* Delete modal */
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.5);
             backdrop-filter: blur(4px); z-index: 2500;
             display: flex; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            padding: 20px;
         }
         .modal-overlay.active { opacity: 1; pointer-events: auto; }
-        .modal-content { background: var(--white); width: 100%; max-width: 380px; border-radius: var(--radius-lg); padding: 22px; text-align: center; }
+        .modal-content {
+            background: var(--white); width: 100%; max-width: 380px;
+            border-radius: var(--radius-lg); padding: 22px;
+            text-align: center;
+        }
         .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
         .modal-desc { font-size: 13px; color: var(--gray); margin-bottom: 18px; }
         .modal-options { display: flex; flex-direction: column; gap: 8px; }
         .modal-opt-btn {
             width: 100%; padding: 12px; border-radius: var(--radius-md);
-            font-size: 13px; font-weight: 700;
-            border: 1px solid var(--light-gray); background: var(--white); color: var(--black);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black);
         }
-        .modal-opt-btn.danger { color: var(--error-red); border-color: #ffcdd2; background: #ffebee; }
-
-        .sr-only {
-            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-            overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+        .modal-opt-btn.danger {
+            color: var(--error-red); border-color: #ffcdd2; background: #ffebee;
         }
     </style>
 </head>
 <body>
 
-<div class="loader" id="pageLoader" role="status">
+<!-- Loader -->
+<div class="loader" id="pageLoader">
     <div class="spinner"></div>
     <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading posts...</span>
 </div>
 
+<!-- Top Header -->
 <header class="top-header">
     <h1>Posts</h1>
     <a href="create.html" class="compose-link">
-        <i class="ph ph-plus" aria-hidden="true"></i> New Post
+        <i class="ph ph-plus"></i> New Post
     </a>
 </header>
 
+<!-- Feed -->
 <main class="feed-container" id="feedContainer"></main>
 
-<nav class="bottom-nav" aria-label="Main">
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
     <button class="nav-item" onclick="location.href='index.html'">
-        <i class="ph ph-house" aria-hidden="true"></i><span>Notices</span>
+        <i class="ph ph-house"></i><span>Notices</span>
     </button>
     <button class="nav-item" onclick="location.href='chats.html'">
-        <i class="ph ph-chat-circle" aria-hidden="true"></i><span>Chats</span>
+        <i class="ph ph-chat-circle"></i><span>Chats</span>
     </button>
     <div class="create-btn-container">
-        <button class="create-btn" onclick="location.href='create.html'" aria-label="Create post">
-            <i class="ph ph-plus" aria-hidden="true"></i>
+        <button class="create-btn" onclick="location.href='create.html'">
+            <i class="ph ph-plus"></i>
         </button>
     </div>
-    <button class="nav-item active" aria-current="page" onclick="location.href='posts.html'">
-        <i class="ph ph-file-text" aria-hidden="true"></i><span>Posts</span>
+    <button class="nav-item active" onclick="location.href='posts.html'">
+        <i class="ph ph-file-text"></i><span>Posts</span>
     </button>
     <button class="nav-item" onclick="location.href='profile.html'">
-        <i class="ph ph-user" aria-hidden="true"></i><span>Profile</span>
+        <i class="ph ph-user"></i><span>Profile</span>
     </button>
 </nav>
 
+<!-- Floating Menu Button -->
 <button class="floating-menu-btn" onclick="location.href='menu.html'" aria-label="Menu">
-    <i class="ph ph-list" aria-hidden="true"></i>
+    <i class="ph ph-list"></i>
 </button>
 
-<div class="profile-lightbox" id="profileLightbox" onclick="closeProfileLightbox()" role="dialog" aria-label="Profile photo">
-    <button class="close-lb" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
-    <img id="profileLightboxImg" src="" alt="Profile photo">
+<!-- Profile Picture Lightbox -->
+<div class="profile-lightbox" id="profileLightbox" onclick="closeProfileLightbox()">
+    <i class="ph ph-x close-lb"></i>
+    <img id="profileLightboxImg" src="" alt="">
 </div>
 
-<div class="tiktok-viewer" id="tiktokViewer" role="dialog" aria-label="Media viewer">
+<!-- TikTok-style Media Viewer -->
+<div class="tiktok-viewer" id="tiktokViewer">
     <div class="tiktok-scroll" id="tiktokScroll"></div>
 </div>
 
-<div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
     <div class="modal-content">
-        <div class="modal-title" id="deleteModalTitle">Delete Post</div>
+        <div class="modal-title">Delete Post</div>
         <div class="modal-desc">Are you sure you want to permanently delete this post?</div>
         <div class="modal-options">
             <button class="modal-opt-btn danger" onclick="confirmDelete()">Yes, delete</button>
@@ -481,8 +936,10 @@
     </div>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- Toast -->
+<div class="toast" id="toast"></div>
 
+<!-- Firebase Compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -490,51 +947,33 @@
 <script>
 /* =========================================================
    NOTIFYUS — POSTS, POLLS, VIEWS & MEDIA FEED
+   Firebase + Firestore
 ========================================================= */
 
-/* 1. FIREBASE CONFIGURATION
-   Paste your real Web API key below. Firebase web keys are not secret,
-   but your Firestore security rules must enforce who can write what. */
+/* 1. FIREBASE CONFIGURATION */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
 
- // Firebase Config
-        const firebaseConfig = {
-            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-            authDomain: "notify-us-we-chat.firebaseapp.com",
-            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-            projectId: "notify-us-we-chat",
-            storageBucket: "notify-us-we-chat.firebasestorage.app",
-            messagingSenderId: "791536387032",
-            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-            measurementId: "G-0PL9C5GG1W"
-        };
-
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
 const FV = firebase.firestore.FieldValue;
 
 /* 2. HELPERS */
-
 const $ = id => document.getElementById(id);
-const arr = value => Array.isArray(value) ? value : [];
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[char]));
-
-// Safe JS string literal for inline handlers: onclick="fn(${js(value)})".
-// The browser HTML-decodes the attribute first, leaving a valid JSON string,
-// so names like O'Brien or "'); alert(1)//" can no longer break out.
-const js = value => esc(JSON.stringify(String(value ?? "")));
-
-function safeUrl(url) {
-    const value = String(url || "").trim();
-    if (/^(https?:|blob:)/i.test(value) || /^data:image\//i.test(value)) return value;
-    return "";
-}
 
 const initials = name =>
     String(name || "?").trim().split(/\s+/).slice(0, 2)
@@ -549,6 +988,7 @@ function getTime(value) {
 }
 
 function timeAgo(value) {
+    if (!value) return "just now";
     const timestamp = getTime(value);
     if (!timestamp) return "just now";
 
@@ -573,15 +1013,7 @@ function showToast(message) {
     showToast.timer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-const positionIdOf = (position, index) => position.id || `position_${index}`;
-const candidateIdOf = (candidate, positionId, index) =>
-    candidate.id || candidate.email || `${positionId}_candidate_${index}`;
-
-const myName = () => userProfile.fullName || currentUser.displayName || "User";
-const myPhoto = () => userProfile.photoURL || userProfile.photo || currentUser.photoURL || "";
-
 /* 3. STATE */
-
 let currentUser = null;
 let userProfile = {};
 
@@ -591,51 +1023,28 @@ let allPolls = [];
 let followingIds = new Set();
 let connectedIds = new Set();
 
-let postUnsubscribe = null;
-let pollUnsubscribe = null;
-const commentListeners = new Map();
-
-// UI state that must survive live re-renders.
-const openComments = new Set();
-const expandedTexts = new Set();
-const commentDrafts = new Map();
-const replyTargets = new Map();
+let postListeners = [];
+let pollListeners = [];
+let commentListeners = new Map();
 
 let pendingDeletePostId = null;
+let activeReplyingTo = null;
 
-const carouselTimers = new Map();
-const pausedCarousels = new Set();
+let carouselTimers = new Map();
 
 let tiktokItems = [];
 let tiktokObserver = null;
 
 let viewObserver = null;
-const observedViewIds = new Set();
-const viewTimers = new Map();
+let observedViewIds = new Set();
+let viewTimers = new Map();
 
-const submittedPolls = new Set();
-const checkedBallots = new Set();
-const pendingActions = new Set();
+let submittedPolls = new Set();
 
 const VIEW_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 /* 4. INITIALIZATION */
-
-const firebaseConfigured = !firebaseConfig.apiKey.startsWith("YOUR_");
-
-if (!firebaseConfigured) {
-    $("pageLoader").style.display = "none";
-    $("feedContainer").innerHTML = `
-        <div class="empty-state">
-            <i class="ph ph-key"></i>
-            Firebase is not configured yet.<br>
-            Paste your Web API key into <strong>firebaseConfig.apiKey</strong>
-            in <code>public/posts.html</code> to load the feed.
-        </div>
-    `;
-}
-
-if (firebaseConfigured) auth.onAuthStateChanged(async user => {
+auth.onAuthStateChanged(async user => {
     if (!user) {
         location.replace("login.html");
         return;
@@ -650,6 +1059,7 @@ if (firebaseConfigured) auth.onAuthStateChanged(async user => {
         try {
             const followSnap = await db.collection("follows")
                 .where("followerId", "==", user.uid).get();
+
             followSnap.forEach(doc => {
                 const data = doc.data();
                 if (data.followingId) followingIds.add(data.followingId);
@@ -663,22 +1073,26 @@ if (firebaseConfigured) auth.onAuthStateChanged(async user => {
                 .where("userId", "==", user.uid).get();
 
             const organisationIds = membershipSnap.docs
-                .map(doc => doc.data().organisationId).filter(Boolean);
+                .map(doc => doc.data().organisationId)
+                .filter(Boolean);
 
-            const memberSnaps = await Promise.all(organisationIds.map(id =>
-                db.collection("memberships").where("organisationId", "==", id).limit(200).get()
-            ));
+            for (const organisationId of organisationIds) {
+                const members = await db.collection("memberships")
+                    .where("organisationId", "==", organisationId)
+                    .limit(200).get();
 
-            memberSnaps.forEach(snap => snap.forEach(doc => {
-                const memberId = doc.data().userId;
-                if (memberId && memberId !== user.uid) connectedIds.add(memberId);
-            }));
+                members.forEach(doc => {
+                    const memberId = doc.data().userId;
+                    if (memberId && memberId !== user.uid) connectedIds.add(memberId);
+                });
+            }
         } catch (error) {
             console.warn("Membership load:", error);
         }
 
         loadPosts();
         loadPolls();
+
     } catch (error) {
         console.error("Initialization error:", error);
         showToast("Failed to load feed.");
@@ -687,13 +1101,14 @@ if (firebaseConfigured) auth.onAuthStateChanged(async user => {
     }
 });
 
-/* 5. LOAD POSTS & POLLS */
-
+/* 5. LOAD POSTS */
 function loadPosts() {
-    if (postUnsubscribe) postUnsubscribe();
+    postListeners.forEach(unsub => { try { unsub(); } catch {} });
+    postListeners = [];
 
-    postUnsubscribe = db.collection("posts")
-        .orderBy("createdAt", "desc").limit(100)
+    const unsubscribe = db.collection("posts")
+        .orderBy("createdAt", "desc")
+        .limit(100)
         .onSnapshot(snapshot => {
             allPosts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             renderCombinedFeed();
@@ -701,51 +1116,30 @@ function loadPosts() {
             console.error("Posts listener:", error);
             showToast("Could not load posts: " + error.message);
         });
+
+    postListeners.push(unsubscribe);
 }
 
+/* 6. LOAD POLLS */
 function loadPolls() {
-    if (pollUnsubscribe) pollUnsubscribe();
+    pollListeners.forEach(unsub => { try { unsub(); } catch {} });
+    pollListeners = [];
 
-    pollUnsubscribe = db.collection("publicPolls")
-        .orderBy("createdAt", "desc").limit(100)
+    const unsubscribe = db.collection("publicPolls")
+        .orderBy("createdAt", "desc")
+        .limit(100)
         .onSnapshot(snapshot => {
             allPolls = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             renderCombinedFeed();
-            checkExistingBallots(allPolls);
         }, error => {
             console.error("Poll listener:", error);
             showToast("Could not load polls: " + error.message);
         });
+
+    pollListeners.push(unsubscribe);
 }
 
-// The "already voted" state used to live only in memory, so a reload let
-// users see an active "Submit votes" button again. Read it from Firestore.
-function checkExistingBallots(polls) {
-    polls.forEach(poll => {
-        if (checkedBallots.has(poll.id)) return;
-        checkedBallots.add(poll.id);
-
-        db.collection("publicPolls").doc(poll.id)
-            .collection("voters").doc(currentUser.uid).get()
-            .then(snapshot => {
-                if (!snapshot.exists) return;
-                submittedPolls.add(poll.id);
-                refreshPollCard(poll.id);
-            })
-            .catch(error => console.warn("Ballot check:", error));
-    });
-}
-
-function refreshPollCard(pollId) {
-    const existing = $(`poll-${pollId}`);
-    const poll = allPolls.find(item => item.id === pollId);
-    if (!existing || !poll) return;
-
-    const replacement = createPollCard(poll);
-    existing.replaceWith(replacement);
-    if (viewObserver) viewObserver.observe(replacement);
-}
-
+/* 7. COMBINE POSTS AND POLLS */
 function renderCombinedFeed() {
     const combined = [
         ...allPosts.map(post => ({ ...post, feedType: "post" })),
@@ -753,14 +1147,14 @@ function renderCombinedFeed() {
     ];
 
     combined.sort((a, b) => getTime(b.createdAt) - getTime(a.createdAt));
+
     renderFeed(combined);
 }
 
-/* 6. VIEW TRACKING
+/* 8. VIEW TRACKING
    - 50% visible for at least 1 second
    - Repeat view after 24 hours
    - Reach counts a user once permanently */
-
 function setupViewTracking() {
     if (viewObserver) viewObserver.disconnect();
 
@@ -794,6 +1188,7 @@ function setupViewTracking() {
                 }, 1000);
 
                 viewTimers.set(key, timer);
+
             } else if (viewTimers.has(key)) {
                 clearTimeout(viewTimers.get(key));
                 viewTimers.delete(key);
@@ -814,8 +1209,10 @@ async function recordQualifiedView(contentType, contentId) {
 
     const collectionName = contentType === "poll" ? "publicPolls" : "posts";
     const contentRef = db.collection(collectionName).doc(contentId);
-    const reachRef = db.collection("contentViewReach").doc(`${contentType}_${contentId}_${currentUser.uid}`);
-    const cooldownRef = db.collection("contentViewCooldown").doc(`${contentType}_${contentId}_${currentUser.uid}`);
+    const reachRef = db.collection("contentViewReach")
+        .doc(`${contentType}_${contentId}_${currentUser.uid}`);
+    const cooldownRef = db.collection("contentViewCooldown")
+        .doc(`${contentType}_${contentId}_${currentUser.uid}`);
 
     try {
         await db.runTransaction(async transaction => {
@@ -825,7 +1222,9 @@ async function recordQualifiedView(contentType, contentId) {
 
             if (!contentSnap.exists) return;
 
-            const lastViewedAt = cooldownSnap.exists ? getTime(cooldownSnap.data().lastViewedAt) : 0;
+            const lastViewedAt = cooldownSnap.exists
+                ? getTime(cooldownSnap.data().lastViewedAt) : 0;
+
             if (lastViewedAt && Date.now() - lastViewedAt < VIEW_COOLDOWN_MS) return;
 
             const updates = { views: FV.increment(1) };
@@ -833,13 +1232,17 @@ async function recordQualifiedView(contentType, contentId) {
             if (!reachSnap.exists) {
                 updates.reachCount = FV.increment(1);
                 transaction.set(reachRef, {
-                    userId: currentUser.uid, contentId, contentType,
+                    userId: currentUser.uid,
+                    contentId,
+                    contentType,
                     firstViewedAt: FV.serverTimestamp()
                 });
             }
 
             transaction.set(cooldownRef, {
-                userId: currentUser.uid, contentId, contentType,
+                userId: currentUser.uid,
+                contentId,
+                contentType,
                 lastViewedAt: FV.serverTimestamp()
             });
 
@@ -851,8 +1254,7 @@ async function recordQualifiedView(contentType, contentId) {
     }
 }
 
-/* 7. SORT POSTS (used by the media viewer) */
-
+/* 9. SORT POSTS (used for the media viewer order) */
 function sortPosts(posts) {
     const now = Date.now();
 
@@ -860,8 +1262,11 @@ function sortPosts(posts) {
         const ageA = (now - getTime(a.createdAt)) / 3600000;
         const ageB = (now - getTime(b.createdAt)) / 3600000;
 
-        const trendA = arr(a.likedBy).length / Math.max(1, ageA);
-        const trendB = arr(b.likedBy).length / Math.max(1, ageB);
+        const likesA = Array.isArray(a.likedBy) ? a.likedBy.length : 0;
+        const likesB = Array.isArray(b.likedBy) ? b.likedBy.length : 0;
+
+        const trendA = likesA / Math.max(1, ageA);
+        const trendB = likesB / Math.max(1, ageB);
 
         const recentA = ageA <= 24;
         const recentB = ageB <= 24;
@@ -880,33 +1285,23 @@ function sortPosts(posts) {
     });
 }
 
-/* 8. RENDER FEED
-   Every snapshot rebuilds the feed, so timers and listeners from the
-   previous render are cleaned up and open comments/drafts are restored. */
+/* 9b. Feed order = posts and polls by newest first */
 
+/* 10. RENDER FEED */
 function renderFeed(items) {
     const container = $("feedContainer");
     if (!container) return;
 
-    openComments.forEach(postId => {
-        const input = $(`comment-input-${postId}`);
-        if (input) commentDrafts.set(postId, input.value);
-    });
-
-    const focusedId = document.activeElement && document.activeElement.id;
-
+    // Stop old carousel timers before rebuilding the feed
     carouselTimers.forEach(timer => clearInterval(timer));
     carouselTimers.clear();
-
-    commentListeners.forEach(unsubscribe => { try { unsubscribe(); } catch {} });
-    commentListeners.clear();
 
     container.innerHTML = "";
 
     if (!items.length) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="ph ph-file-text" aria-hidden="true"></i>
+                <i class="ph ph-file-text"></i>
                 No posts or polls yet.<br>
                 Tap "New Post" to create the first one.
             </div>
@@ -915,69 +1310,53 @@ function renderFeed(items) {
         return;
     }
 
-    const fragment = document.createDocumentFragment();
     items.forEach(item => {
-        const element = item.feedType === "poll" ? createPollCard(item) : createPostCard(item);
-        if (element) fragment.appendChild(element);
-    });
-    container.appendChild(fragment);
+        const element = item.feedType === "poll"
+            ? createPollCard(item)
+            : createPostCard(item);
 
-    // Carousels must start after cards are in the DOM; previously they were
-    // started on detached cards, so they never advanced.
-    container.querySelectorAll("[data-carousel-count]").forEach(card => {
-        startCarousel(card.dataset.postId, Number(card.dataset.carouselCount));
-    });
-
-    openComments.forEach(postId => {
-        const section = $(`comments-${postId}`);
-        if (!section) {
-            openComments.delete(postId);
-            return;
-        }
-        section.classList.add("show");
-        const input = $(`comment-input-${postId}`);
-        if (input && commentDrafts.has(postId)) input.value = commentDrafts.get(postId);
-        updateReplyBar(postId);
-        listenToComments(postId);
-    });
-
-    if (focusedId && $(focusedId)) $(focusedId).focus();
-
-    requestAnimationFrame(() => {
-        container.querySelectorAll(".post-text").forEach(textElement => {
-            const postId = textElement.dataset.postId;
-            const button = $(`more-${postId}`);
-            if (!button || expandedTexts.has(postId)) return;
-            if (textElement.scrollHeight <= textElement.clientHeight + 2) {
-                button.style.display = "none";
-            }
-        });
+        if (element) container.appendChild(element);
     });
 
     setupViewTracking();
 }
 
-/* 9. POST CARD */
+/* 11. CREATE POST CARD */
+function createPostCard(post) {
+    const card = document.createElement("article");
 
-function renderPostMedia(post, images, videos, docs) {
-    let html = "";
-    const pid = js(post.id);
+    card.className = "post-card";
+    card.id = "post-" + post.id;
+    card.dataset.viewId = post.id;
+    card.dataset.viewType = "post";
+
+    const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+    const isLiked = likedBy.includes(currentUser.uid);
+    const isOwn = post.authorId === currentUser.uid;
+
+    const repostedBy = Array.isArray(post.repostedBy) ? post.repostedBy : [];
+    const isReposted = repostedBy.includes(currentUser.uid);
+
+    const attachments = Array.isArray(post.attachments) ? post.attachments : [];
+
+    const images = attachments.filter(item => item.type === "image");
+    const videos = attachments.filter(item => item.type === "video");
+    const docs = attachments.filter(item => item.type !== "image" && item.type !== "video");
+
+    let mediaHtml = "";
 
     if (images.length === 1) {
-        html += `
-            <div class="post-media-single" role="button" tabindex="0"
-                aria-label="Open media viewer"
-                onclick="openTikTokViewer(${pid})">
-                <img src="${esc(images[0].url)}" alt="${esc(images[0].alt || "Post image")}" loading="lazy">
+        mediaHtml += `
+            <div class="post-media-single"
+                onclick="openTikTokViewer('${esc(post.id)}', 0)">
+                <img src="${esc(images[0].url)}" alt="">
             </div>
         `;
     } else if (images.length > 1) {
         const slides = images.map((image, index) => `
             <div class="carousel-slide">
-                <img src="${esc(image.url)}"
-                    alt="${esc(image.alt || `Post image ${index + 1} of ${images.length}`)}"
-                    loading="lazy"
-                    onclick="openTikTokViewer(${pid})">
+                <img src="${esc(image.url)}" alt=""
+                    onclick="openTikTokViewer('${esc(post.id)}', ${index})">
             </div>
         `).join("");
 
@@ -985,37 +1364,37 @@ function renderPostMedia(post, images, videos, docs) {
             <div class="carousel-dot ${index === 0 ? "active" : ""}"></div>
         `).join("");
 
-        const paused = pausedCarousels.has(post.id);
-
-        html += `
+        mediaHtml += `
             <div class="post-media-wrap" id="carousel-${esc(post.id)}">
                 <div class="carousel-track">${slides}</div>
-                <div class="carousel-dots" aria-hidden="true">${dots}</div>
+                <div class="carousel-dots">${dots}</div>
                 <button class="media-pause-btn"
-                    aria-label="${paused ? "Play slideshow" : "Pause slideshow"}"
-                    onclick="toggleCarouselPause(${pid}, event)">
-                    <i class="ph ${paused ? "ph-play" : "ph-pause"}" aria-hidden="true"></i>
+                    onclick="toggleCarouselPause('${esc(post.id)}', event)">
+                    <i class="ph ph-pause"></i>
                 </button>
             </div>
         `;
     }
 
-    // Each video now renders its own URL (it used to repeat videos[0]).
     videos.forEach(video => {
-        html += `
-            <div class="post-media-single" role="button" tabindex="0"
-                aria-label="Play video"
-                onclick="openTikTokViewer(${pid})">
-                <div class="video-play-overlay"><i class="ph ph-play-circle" aria-hidden="true"></i></div>
+        mediaHtml += `
+            <div class="post-media-single"
+                onclick="openTikTokViewer('${esc(post.id)}', 0, 'video')">
                 <video src="${esc(video.url)}" preload="metadata" muted playsinline></video>
+                <div class="video-play-overlay">
+                    <i class="ph ph-play-circle"></i>
+                </div>
             </div>
         `;
     });
 
     docs.forEach(documentFile => {
-        html += `
-            <a class="doc-attachment" href="${esc(documentFile.url)}" target="_blank" rel="noopener noreferrer">
-                <i class="ph ph-file-text" aria-hidden="true"></i>
+        mediaHtml += `
+            <a class="doc-attachment"
+                href="${esc(documentFile.url)}"
+                target="_blank"
+                rel="noopener">
+                <i class="ph ph-file-text"></i>
                 <div class="doc-info">
                     <strong>${esc(documentFile.name || "Document")}</strong>
                     <span>Tap to open</span>
@@ -1024,165 +1403,135 @@ function renderPostMedia(post, images, videos, docs) {
         `;
     });
 
-    return html;
-}
-
-function createPostCard(post) {
-    const card = document.createElement("article");
-    card.className = "post-card";
-    card.id = "post-" + post.id;
-    card.dataset.postId = post.id;
-    card.dataset.viewId = post.id;
-    card.dataset.viewType = "post";
-
-    const uid = currentUser.uid;
-    const pid = js(post.id);
-
-    const likedBy = arr(post.likedBy);
-    const isLiked = likedBy.includes(uid);
-    const isOwn = post.authorId === uid;
-
-    const sourceId = post.repostOf || post.id;
-    const source = allPosts.find(item => item.id === sourceId) || post;
-    const repostedBy = arr(source.repostedBy);
-    const isReposted = repostedBy.includes(uid);
-
-    const attachments = arr(post.attachments)
-        .map(item => ({ ...item, url: safeUrl(item.url) }))
-        .filter(item => item.url);
-
-    const images = attachments.filter(item => item.type === "image");
-    const videos = attachments.filter(item => item.type === "video");
-    const docs = attachments.filter(item => item.type !== "image" && item.type !== "video");
-
-    if (images.length > 1) card.dataset.carouselCount = images.length;
-
-    const authorPhoto = safeUrl(post.authorPhoto);
-    const avatarHtml = authorPhoto
-        ? `<img src="${esc(authorPhoto)}" alt="">`
-        : esc(initials(post.authorName || "U"));
-
-    const expanded = expandedTexts.has(post.id);
+    const avatarHtml = post.authorPhoto
+        ? `<img src="${esc(post.authorPhoto)}" alt="">`
+        : initials(post.authorName || "U");
 
     card.innerHTML = `
         <div class="post-left">
             <div class="post-avatar"
-                ${authorPhoto ? `role="button" tabindex="0" aria-label="View ${esc(post.authorName || "user")}'s photo"` : ""}
-                onclick="openProfileLightbox(${js(authorPhoto)}, event)">
+                onclick="openProfileLightbox('${esc(post.authorPhoto || "")}', event)">
                 ${avatarHtml}
             </div>
         </div>
 
         <div class="post-main">
+
             ${post.repostedFrom ? `
-                <span class="reposted-label">
-                    <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
-                    Reposted from ${esc(post.repostedFrom)}
-                </span>
+                <span class="reposted-label">Reposted from ${esc(post.repostedFrom)}</span>
             ` : ""}
 
             <div class="post-header-row">
                 <div class="post-author-meta">
-                    <button class="post-author-name" onclick="goToInbox(${js(post.authorId)})">
+                    <span class="post-author-name"
+                        onclick="goToInbox('${esc(post.authorId)}')">
                         ${esc(post.authorName || "User")}
-                    </button>
-                    <span class="post-time">· ${esc(timeAgo(post.createdAt))}</span>
+                    </span>
+                    <span class="post-time">· ${timeAgo(post.createdAt)}</span>
                 </div>
 
                 ${isOwn ? `
-                    <button class="post-more-btn" aria-label="Delete post"
-                        onclick="promptDelete(${pid}, event)">
-                        <i class="ph ph-trash" aria-hidden="true"></i>
+                    <button class="post-more-btn" title="Delete"
+                        onclick="promptDelete('${esc(post.id)}', event)">
+                        <i class="ph ph-trash"></i>
                     </button>
                 ` : ""}
             </div>
 
-            ${post.title ? `<div class="post-title">${esc(post.title)}</div>` : ""}
-
-            ${post.message ? `
-                <div class="post-text-wrap">
-                    <div class="post-text ${expanded ? "" : "clamped"}"
-                        id="text-${esc(post.id)}" data-post-id="${esc(post.id)}">${esc(post.message)}</div>
-                    <button class="read-more-btn" id="more-${esc(post.id)}"
-                        aria-expanded="${expanded}"
-                        onclick="toggleReadMore(${pid}, event)">
-                        ${expanded ? "Read less" : "Read more"}
-                    </button>
+            ${post.title ? `
+                <div style="font-weight:800;font-size:14.5px;margin:2px 0 4px;">
+                    ${esc(post.title)}
                 </div>
             ` : ""}
 
-            ${renderPostMedia(post, images, videos, docs)}
+            <div class="post-text-wrap">
+                <div class="post-text clamped" id="text-${esc(post.id)}">${esc((post.message || "").trim())}</div>
+                <span class="read-more-btn" id="more-${esc(post.id)}"
+                    onclick="toggleReadMore('${esc(post.id)}', event)">Read more</span>
+            </div>
+
+            ${mediaHtml}
 
             <div class="post-actions">
+
                 <button class="action-item ${isLiked ? "liked" : ""}"
-                    data-like-for="${esc(post.id)}"
-                    aria-pressed="${isLiked}" aria-label="Like"
-                    onclick="toggleLike(${pid}, event)">
-                    <i class="ph ${isLiked ? "ph-fill ph-heart" : "ph-heart"}" aria-hidden="true"></i>
-                    <span>${likedBy.length}</span>
+                    id="like-${esc(post.id)}"
+                    onclick="toggleLike('${esc(post.id)}', event)">
+                    <i class="ph ${isLiked ? "ph-fill ph-heart" : "ph-heart"}"></i>
+                    <span id="like-count-${esc(post.id)}">${likedBy.length}</span>
                 </button>
 
-                <button class="action-item" aria-label="Comments"
-                    aria-expanded="${openComments.has(post.id)}"
-                    onclick="toggleComments(${pid}, event)">
-                    <i class="ph ph-chat-circle" aria-hidden="true"></i>
-                    <span>${Number(post.commentsCount) || 0}</span>
+                <button class="action-item"
+                    onclick="toggleComments('${esc(post.id)}', event)">
+                    <i class="ph ph-chat-circle"></i>
+                    <span id="comment-count-${esc(post.id)}">${post.commentsCount || 0}</span>
                 </button>
 
                 <button class="action-item ${isReposted ? "reposted" : ""}"
-                    aria-pressed="${isReposted}" aria-label="Repost"
-                    onclick="toggleRepost(${pid}, event)">
-                    <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
-                    <span>${repostedBy.length || "Repost"}</span>
+                    onclick="toggleRepost('${esc(post.id)}', event)">
+                    <i class="ph ph-arrows-clockwise"></i>
+                    <span>Repost</span>
                 </button>
 
-                <span class="action-item" aria-label="${Number(post.views) || 0} views">
-                    <i class="ph ph-eye" aria-hidden="true"></i>
-                    <span>${Number(post.views) || 0}</span>
-                </span>
+                <button class="action-item"
+                    onclick="openTikTokViewer('${esc(post.id)}', 0)">
+                    <i class="ph ph-eye"></i>
+                    <span>${post.views || 0}</span>
+                </button>
+
             </div>
 
             <div class="comments-section" id="comments-${esc(post.id)}">
-                <div class="replying-to-bar" id="reply-bar-${esc(post.id)}">
-                    <span id="reply-label-${esc(post.id)}"></span>
-                    <button onclick="cancelReply(${pid})">Cancel</button>
-                </div>
-
                 <div class="comment-input-row">
-                    <label class="sr-only" for="comment-input-${esc(post.id)}">Write a comment</label>
-                    <input type="text" id="comment-input-${esc(post.id)}"
-                        placeholder="Write a comment..." maxlength="1000"
-                        onkeydown="handleCommentKey(event, ${pid})">
-                    <button class="comment-send-btn" id="comment-send-${esc(post.id)}"
-                        onclick="sendComment(${pid})">Send</button>
+                    <input type="text"
+                        id="comment-input-${esc(post.id)}"
+                        placeholder="Write a comment...">
+                    <button class="comment-send-btn"
+                        onclick="sendComment('${esc(post.id)}')">Send</button>
                 </div>
-
                 <div class="comments-list" id="comments-list-${esc(post.id)}"></div>
             </div>
+
         </div>
     `;
+
+    // Hide "Read more" if the text is short (after card is attached)
+    setTimeout(() => {
+        const textElement = $(`text-${post.id}`);
+        const moreButton = $(`more-${post.id}`);
+        if (!textElement || !moreButton) return;
+
+        if (textElement.scrollHeight <= textElement.clientHeight + 2) {
+            moreButton.style.display = "none";
+        }
+    }, 80);
+
+    // Auto-sliding carousel (uses the element directly, so it works
+    // even though the card is not attached to the page yet)
+    if (images.length > 1) {
+        startCarousel(post.id, images.length, card.querySelector(".post-media-wrap"));
+    }
 
     return card;
 }
 
-/* 10. POLL CARD */
-
+/* 12. CREATE POLL CARD */
 function createPollCard(poll) {
     const card = document.createElement("article");
+
     card.className = "poll-card";
     card.id = "poll-" + poll.id;
     card.dataset.viewId = poll.id;
     card.dataset.viewType = "poll";
 
-    const positions = arr(poll.positions);
+    const positions = Array.isArray(poll.positions) ? poll.positions : [];
     const creatorName = poll.creatorName || "User";
-    const creatorPhoto = safeUrl(poll.creatorPhoto);
-    const avatarHtml = creatorPhoto
-        ? `<img src="${esc(creatorPhoto)}" alt="">`
-        : esc(initials(creatorName));
+
+    const avatarHtml = poll.creatorPhoto
+        ? `<img src="${esc(poll.creatorPhoto)}" alt="">`
+        : initials(creatorName);
 
     const now = Date.now();
-    const alreadyVoted = submittedPolls.has(poll.id);
 
     const hasOpenPosition = positions.some(position => {
         const end = getTime(position.endTime);
@@ -1190,82 +1539,90 @@ function createPollCard(poll) {
     });
 
     const positionsHtml = positions.map((position, positionIndex) => {
-        const contestants = arr(position.contestants);
-        const positionId = positionIdOf(position, positionIndex);
+        const contestants = Array.isArray(position.contestants) ? position.contestants : [];
+        const positionId = position.id || `position_${positionIndex}`;
+
         const endTime = getTime(position.endTime);
         const positionOpen = !endTime || endTime > now;
-        const inputsDisabled = !positionOpen || alreadyVoted;
 
-        const candidatesHtml = contestants.map((candidate, index) => `
-            <label class="poll-candidate">
-                <input type="radio"
-                    name="poll_${esc(poll.id)}_${esc(positionId)}"
-                    value="${esc(candidateIdOf(candidate, positionId, index))}"
-                    ${inputsDisabled ? "disabled" : ""}>
-                <span class="poll-candidate-name">
-                    ${esc(candidate.name || "Candidate")}
-                    ${candidate.email ? `<span class="poll-candidate-email">${esc(candidate.email)}</span>` : ""}
-                </span>
-            </label>
-        `).join("");
+        const candidatesHtml = contestants.map((candidate, index) => {
+            const candidateId = candidate.id || candidate.email ||
+                `${positionId}_candidate_${index}`;
+
+            return `
+                <label class="poll-candidate">
+                    <input type="radio"
+                        name="poll_${esc(poll.id)}_${esc(positionId)}"
+                        value="${esc(candidateId)}"
+                        ${positionOpen ? "" : "disabled"}>
+                    <span class="poll-candidate-name">
+                        ${esc(candidate.name || "Candidate")}
+                        ${candidate.email ? `
+                            <span class="poll-candidate-email">${esc(candidate.email)}</span>
+                        ` : ""}
+                    </span>
+                </label>
+            `;
+        }).join("");
 
         return `
-            <fieldset class="poll-position" style="border-left:0;border-right:0;border-bottom:0;">
-                <legend class="poll-position-title">${esc(position.title || "Position")}</legend>
+            <section class="poll-position"
+                data-position-id="${esc(positionId)}"
+                data-position-open="${positionOpen ? "1" : "0"}">
+
+                <div class="poll-position-title">${esc(position.title || "Position")}</div>
+
                 ${candidatesHtml || `<div class="poll-results">No candidates added.</div>`}
+
                 ${endTime ? `
                     <div class="poll-footnote">
                         ${positionOpen ? "Voting closes" : "Voting closed"}:
-                        ${esc(new Date(endTime).toLocaleString())}
+                        ${new Date(endTime).toLocaleString()}
                     </div>
                 ` : ""}
-            </fieldset>
+            </section>
         `;
     }).join("");
 
-    let footer;
-    if (!hasOpenPosition) {
-        footer = `<div class="poll-footnote">Voting is closed.</div>`;
-    } else if (alreadyVoted) {
-        footer = `
-            <button class="poll-vote-button" disabled>Votes submitted</button>
-            <div class="poll-footnote">Your ballot has been recorded.</div>
-        `;
-    } else {
-        footer = `
-            <button class="poll-vote-button" onclick="submitPollVotes(${js(poll.id)}, event)">
-                Submit votes
-            </button>
-            <div class="poll-footnote">Select one candidate for every open position.</div>
-        `;
-    }
+    const alreadyVoted = submittedPolls.has(poll.id);
 
     card.innerHTML = `
         <div class="poll-heading">
             <div class="post-avatar">${avatarHtml}</div>
+
             <div class="poll-author-info">
                 <div class="poll-author-name">${esc(creatorName)}</div>
-                <div class="poll-time">${esc(timeAgo(poll.createdAt))}</div>
+                <div class="poll-time">${timeAgo(poll.createdAt)}</div>
             </div>
+
             <span class="poll-status ${hasOpenPosition ? "" : "closed"}">
                 ${hasOpenPosition ? "Voting open" : "Voting closed"}
             </span>
         </div>
 
         <div class="poll-title">${esc(poll.title || "Election poll")}</div>
+
         <div class="poll-description">${esc(poll.description || "Select one candidate for each position.")}</div>
 
         ${positionsHtml}
-        ${footer}
+
+        ${hasOpenPosition ? `
+            <button class="poll-vote-button"
+                ${alreadyVoted ? "disabled" : ""}
+                onclick="submitPollVotes('${esc(poll.id)}', event)">
+                ${alreadyVoted ? "Votes submitted" : "Submit votes"}
+            </button>
+        ` : `
+            <div class="poll-footnote">Voting is closed.</div>
+        `}
+
+        <div class="poll-footnote">Select one candidate for every open position.</div>
     `;
 
     return card;
 }
 
-/* 11. SUBMIT POLL BALLOT
-   One ballot per account for the entire poll. Your Firestore rules must
-   also enforce this server-side (e.g. voters/{uid} is create-only). */
-
+/* 13. SUBMIT POLL BALLOT (one ballot per account per poll) */
 async function submitPollVotes(pollId, event) {
     if (event) event.stopPropagation();
 
@@ -1273,7 +1630,8 @@ async function submitPollVotes(pollId, event) {
         showToast("Please sign in to vote.");
         return;
     }
-    if (submittedPolls.has(pollId) || pendingActions.has("poll_" + pollId)) {
+
+    if (submittedPolls.has(pollId)) {
         showToast("You have already submitted your ballot.");
         return;
     }
@@ -1282,30 +1640,31 @@ async function submitPollVotes(pollId, event) {
     const poll = allPolls.find(item => item.id === pollId);
     if (!card || !poll) return;
 
-    const positions = arr(poll.positions);
-    const radios = Array.from(card.querySelectorAll("input[type=radio]"));
+    const positions = Array.isArray(poll.positions) ? poll.positions : [];
     const selections = [];
 
     for (let index = 0; index < positions.length; index++) {
         const position = positions[index];
-        const positionId = positionIdOf(position, index);
+        const positionId = position.id || `position_${index}`;
         const endTime = getTime(position.endTime);
 
         if (endTime && endTime <= Date.now()) continue;
 
-        const contestants = arr(position.contestants);
-        if (!contestants.length) continue;
-
-        const selected = radios.find(input =>
-            input.name === `poll_${pollId}_${positionId}` && input.checked);
+        const selected = Array.from(card.querySelectorAll("input[type=radio]"))
+            .find(input => input.name === `poll_${pollId}_${positionId}` && input.checked);
 
         if (!selected) {
-            showToast("Please select a candidate for " + (position.title || "every open position") + ".");
+            showToast("Please select a candidate for " +
+                (position.title || "every open position") + ".");
             return;
         }
 
-        const candidate = contestants.find((item, candidateIndex) =>
-            candidateIdOf(item, positionId, candidateIndex) === selected.value);
+        const contestants = Array.isArray(position.contestants) ? position.contestants : [];
+
+        const candidate = contestants.find((item, candidateIndex) => {
+            const id = item.id || item.email || `${positionId}_candidate_${candidateIndex}`;
+            return id === selected.value;
+        });
 
         if (!candidate) {
             showToast("A selected candidate could not be found.");
@@ -1326,12 +1685,11 @@ async function submitPollVotes(pollId, event) {
     }
 
     const button = card.querySelector(".poll-vote-button");
+
     if (button) {
         button.disabled = true;
         button.textContent = "Submitting...";
     }
-
-    pendingActions.add("poll_" + pollId);
 
     try {
         const pollRef = db.collection("publicPolls").doc(pollId);
@@ -1344,11 +1702,13 @@ async function submitPollVotes(pollId, event) {
             if (!pollSnap.exists) throw new Error("This poll no longer exists.");
             if (voterSnap.exists) throw new Error("You have already voted in this election.");
 
-            const latestPositions = arr(pollSnap.data().positions);
+            const latestPoll = pollSnap.data();
+            const latestPositions = Array.isArray(latestPoll.positions) ? latestPoll.positions : [];
 
             const voteRefs = selections.map(selection =>
                 pollRef.collection("positions").doc(selection.positionId)
-                    .collection("votes").doc(currentUser.uid));
+                    .collection("votes").doc(currentUser.uid)
+            );
 
             const voteSnapshots = [];
             for (const ref of voteRefs) {
@@ -1359,18 +1719,10 @@ async function submitPollVotes(pollId, event) {
                 throw new Error("A vote already exists for this election.");
             }
 
-            // Uses the same fallback IDs as rendering; previously polls whose
-            // positions had no explicit id always failed with "position has changed".
             selections.forEach(selection => {
-                const latestPosition = latestPositions.find((position, index) =>
-                    positionIdOf(position, index) === selection.positionId);
+                const latestPosition = latestPositions.find(p => p.id === selection.positionId);
 
                 if (!latestPosition) throw new Error("An election position has changed.");
-
-                const stillExists = arr(latestPosition.contestants).some((item, index) =>
-                    candidateIdOf(item, selection.positionId, index) === selection.candidateId);
-
-                if (!stillExists) throw new Error("A candidate for " + selection.positionTitle + " has changed.");
 
                 const endTime = getTime(latestPosition.endTime);
                 if (endTime && endTime <= Date.now()) {
@@ -1397,51 +1749,51 @@ async function submitPollVotes(pollId, event) {
         });
 
         submittedPolls.add(pollId);
-        refreshPollCard(pollId);
+
+        card.querySelectorAll("input").forEach(input => { input.disabled = true; });
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Votes submitted";
+        }
+
         showToast("Your votes have been submitted successfully.");
+
     } catch (error) {
         console.error("Poll voting error:", error);
 
-        if (/already/i.test(error.message || "")) {
-            submittedPolls.add(pollId);
-            refreshPollCard(pollId);
-        } else if (button) {
+        if (button) {
             button.disabled = false;
             button.textContent = "Submit votes";
         }
 
         showToast(error.message || "Could not submit your votes.");
-    } finally {
-        pendingActions.delete("poll_" + pollId);
     }
 }
 
-/* 12. READ MORE / LESS */
-
+/* 14. READ MORE / LESS */
 function toggleReadMore(postId, event) {
-    event.stopPropagation();
+    if (event) event.stopPropagation();
 
     const textElement = $(`text-${postId}`);
     const button = $(`more-${postId}`);
     if (!textElement || !button) return;
 
-    const expand = textElement.classList.contains("clamped");
-    textElement.classList.toggle("clamped", !expand);
-    button.textContent = expand ? "Read less" : "Read more";
-    button.setAttribute("aria-expanded", String(expand));
-
-    if (expand) expandedTexts.add(postId);
-    else expandedTexts.delete(postId);
+    if (textElement.classList.contains("clamped")) {
+        textElement.classList.remove("clamped");
+        button.textContent = "Read less";
+        button.className = "read-less-btn";
+    } else {
+        textElement.classList.add("clamped");
+        button.textContent = "Read more";
+        button.className = "read-more-btn";
+    }
 }
 
-/* 13. IMAGE CAROUSEL */
-
-function startCarousel(postId, count) {
+/* 15. AUTOMATIC IMAGE CAROUSEL — slides every 5 seconds */
+function startCarousel(postId, count, wrapper) {
     if (carouselTimers.has(postId)) clearInterval(carouselTimers.get(postId));
-    if (pausedCarousels.has(postId) || count < 2) return;
-
-    const wrapper = $(`carousel-${postId}`);
-    if (!wrapper) return;
+    if (!wrapper || count < 2) return;
 
     const track = wrapper.querySelector(".carousel-track");
     const dots = wrapper.querySelectorAll(".carousel-dot");
@@ -1450,16 +1802,33 @@ function startCarousel(postId, count) {
     let index = 0;
 
     const timer = setInterval(() => {
+        // Feed was rebuilt: this carousel is gone
+        if (!wrapper.isConnected) {
+            clearInterval(timer);
+            carouselTimers.delete(postId);
+            return;
+        }
+
+        // User paused this carousel
+        const pauseButton = wrapper.querySelector(".media-pause-btn");
+        if (pauseButton && pauseButton.dataset.paused === "1") return;
+
+        // Don't slide while the full-screen viewer is open
+        if ($("tiktokViewer") && $("tiktokViewer").classList.contains("active")) return;
+
         index = (index + 1) % count;
         track.style.transform = `translateX(-${index * 100}%)`;
-        dots.forEach((dot, dotIndex) => dot.classList.toggle("active", dotIndex === index));
+
+        dots.forEach((dot, dotIndex) => {
+            dot.classList.toggle("active", dotIndex === index);
+        });
     }, 5000);
 
     carouselTimers.set(postId, timer);
 }
 
 function toggleCarouselPause(postId, event) {
-    event.stopPropagation();
+    if (event) event.stopPropagation();
 
     const wrapper = $(`carousel-${postId}`);
     if (!wrapper) return;
@@ -1467,49 +1836,38 @@ function toggleCarouselPause(postId, event) {
     const button = wrapper.querySelector(".media-pause-btn");
     const icon = button.querySelector("i");
 
-    if (pausedCarousels.has(postId)) {
-        pausedCarousels.delete(postId);
+    if (button.dataset.paused === "1") {
+        button.dataset.paused = "0";
         icon.className = "ph ph-pause";
-        button.setAttribute("aria-label", "Pause slideshow");
-        startCarousel(postId, wrapper.querySelectorAll(".carousel-slide").length);
     } else {
-        pausedCarousels.add(postId);
+        button.dataset.paused = "1";
         icon.className = "ph ph-play";
-        button.setAttribute("aria-label", "Play slideshow");
-        if (carouselTimers.has(postId)) {
-            clearInterval(carouselTimers.get(postId));
-            carouselTimers.delete(postId);
-        }
     }
 }
 
-/* 14. PROFILE LIGHTBOX */
-
+/* 16. PROFILE LIGHTBOX */
 function openProfileLightbox(url, event) {
     if (event) event.stopPropagation();
-    const safe = safeUrl(url);
-    if (!safe) return;
+    if (!url) return;
 
-    $("profileLightboxImg").src = safe;
-    $("profileLightbox").classList.add("active");
+    if ($("profileLightboxImg")) $("profileLightboxImg").src = url;
+    if ($("profileLightbox")) $("profileLightbox").classList.add("active");
 }
 
 function closeProfileLightbox() {
-    $("profileLightbox").classList.remove("active");
+    if ($("profileLightbox")) $("profileLightbox").classList.remove("active");
 }
 
-/* 15. OPEN INBOX */
-
+/* 17. OPEN INBOX */
 function goToInbox(authorId) {
     if (!authorId || authorId === currentUser.uid) return;
 
     const conversationId = [currentUser.uid, authorId].sort().join("_");
-    const conversationRef = db.collection("conversations").doc(conversationId);
 
-    conversationRef.get()
+    db.collection("conversations").doc(conversationId).get()
         .then(snapshot => {
             if (!snapshot.exists) {
-                return conversationRef.set({
+                return db.collection("conversations").doc(conversationId).set({
                     type: "direct",
                     participants: [currentUser.uid, authorId],
                     createdAt: FV.serverTimestamp(),
@@ -1526,123 +1884,111 @@ function goToInbox(authorId) {
         });
 }
 
-/* 16. LIKE (optimistic; updates feed and media viewer buttons) */
-
-function updateLikeButtons(postId, liked, count) {
-    document.querySelectorAll(`[data-like-for="${CSS.escape(postId)}"]`).forEach(button => {
-        button.classList.toggle("liked", liked);
-        button.setAttribute("aria-pressed", String(liked));
-        const icon = button.querySelector("i");
-        if (icon) icon.className = liked ? "ph-fill ph-heart" : "ph ph-heart";
-        const label = button.querySelector("span");
-        if (label) label.textContent = count;
-    });
-}
-
+/* 18. LIKE TOGGLE — updates the feed AND the full-screen viewer instantly */
 async function toggleLike(postId, event) {
     if (event) event.stopPropagation();
+    if (!currentUser) return;
 
-    const key = "like_" + postId;
-    if (pendingActions.has(key)) return;
-
-    const post = allPosts.find(item => item.id === postId);
-    if (!post) return;
-
-    const likedBy = arr(post.likedBy);
-    const liked = likedBy.includes(currentUser.uid);
-
-    pendingActions.add(key);
-    updateLikeButtons(postId, !liked, likedBy.length + (liked ? -1 : 1));
+    const postRef = db.collection("posts").doc(postId);
 
     try {
-        await db.collection("posts").doc(postId).update({
-            likedBy: liked ? FV.arrayRemove(currentUser.uid) : FV.arrayUnion(currentUser.uid)
+        const snapshot = await postRef.get();
+        if (!snapshot.exists) return;
+
+        const data = snapshot.data();
+        const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
+        const alreadyLiked = likedBy.includes(currentUser.uid);
+
+        // Update the screen immediately
+        const updatedLikedBy = alreadyLiked
+            ? likedBy.filter(uid => uid !== currentUser.uid)
+            : [...likedBy, currentUser.uid];
+
+        updateLikeDisplays(postId, updatedLikedBy);
+
+        await postRef.update({
+            likedBy: alreadyLiked
+                ? FV.arrayRemove(currentUser.uid)
+                : FV.arrayUnion(currentUser.uid)
         });
+
     } catch (error) {
         console.error("Like error:", error);
-        updateLikeButtons(postId, liked, likedBy.length);
         showToast("Could not update like.");
-    } finally {
-        pendingActions.delete(key);
     }
 }
 
-/* 17. REPOST
-   Creates a separate post owned by the reposter that points to the original.
-   Previously this rewrote the original's createdAt and labelled the original
-   author's own post "Reposted from <author>". */
+function updateLikeDisplays(postId, likedBy) {
+    const liked = likedBy.includes(currentUser.uid);
+    const count = likedBy.length;
+    const iconClass = liked ? "ph ph-fill ph-heart" : "ph ph-heart";
 
+    // Feed button
+    const feedButton = $(`like-${postId}`);
+    const feedCount = $(`like-count-${postId}`);
+
+    if (feedButton) {
+        feedButton.classList.toggle("liked", liked);
+        const icon = feedButton.querySelector("i");
+        if (icon) icon.className = iconClass;
+    }
+    if (feedCount) feedCount.textContent = count;
+
+    // Every viewer button belonging to this post
+    document.querySelectorAll(".tiktok-like-btn").forEach(button => {
+        if (button.dataset.postId !== postId) return;
+
+        button.classList.toggle("liked", liked);
+
+        const icon = button.querySelector("i");
+        const number = button.querySelector(".tiktok-like-count");
+
+        if (icon) icon.className = iconClass;
+        if (number) number.textContent = count;
+    });
+
+    const post = allPosts.find(item => item.id === postId);
+    if (post) post.likedBy = likedBy;
+}
+
+/* 19. REPOST */
 async function toggleRepost(postId, event) {
     if (event) event.stopPropagation();
 
-    const post = allPosts.find(item => item.id === postId);
-    if (!post) return;
-
-    const sourceId = post.repostOf || post.id;
-    const key = "repost_" + sourceId;
-    if (pendingActions.has(key)) return;
-    pendingActions.add(key);
-
-    const sourceRef = db.collection("posts").doc(sourceId);
+    const postRef = db.collection("posts").doc(postId);
 
     try {
-        const existing = await db.collection("posts")
-            .where("repostOf", "==", sourceId)
-            .where("authorId", "==", currentUser.uid)
-            .get();
+        const snapshot = await postRef.get();
+        if (!snapshot.exists) return;
 
-        const batch = db.batch();
+        const data = snapshot.data();
+        const repostedBy = Array.isArray(data.repostedBy) ? data.repostedBy : [];
+        const alreadyReposted = repostedBy.includes(currentUser.uid);
 
-        if (!existing.empty) {
-            existing.docs.forEach(doc => batch.delete(doc.ref));
-            batch.update(sourceRef, { repostedBy: FV.arrayRemove(currentUser.uid) });
-            await batch.commit();
-            showToast("Repost removed.");
-            return;
+        if (alreadyReposted) {
+            await postRef.update({
+                repostedBy: FV.arrayRemove(currentUser.uid),
+                repostedByMe: false
+            });
+            showToast("Repost undone.");
+        } else {
+            await postRef.update({
+                repostedBy: FV.arrayUnion(currentUser.uid),
+                repostedByMe: true,
+                repostedFrom: data.authorName || "User",
+                createdAt: FV.serverTimestamp(),
+                updatedAt: FV.serverTimestamp()
+            });
+            showToast("Reposted.");
         }
 
-        const sourceSnap = await sourceRef.get();
-        if (!sourceSnap.exists) {
-            showToast("The original post no longer exists.");
-            return;
-        }
-
-        const source = sourceSnap.data();
-
-        if (source.authorId === currentUser.uid) {
-            showToast("You can't repost your own post.");
-            return;
-        }
-
-        batch.set(db.collection("posts").doc(), {
-            authorId: currentUser.uid,
-            authorName: myName(),
-            authorPhoto: myPhoto(),
-            title: source.title || "",
-            message: source.message || "",
-            attachments: arr(source.attachments),
-            repostOf: sourceId,
-            repostedFrom: source.authorName || "User",
-            likedBy: [],
-            commentsCount: 0,
-            views: 0,
-            createdAt: FV.serverTimestamp()
-        });
-
-        batch.update(sourceRef, { repostedBy: FV.arrayUnion(currentUser.uid) });
-
-        await batch.commit();
-        showToast("Reposted.");
     } catch (error) {
         console.error("Repost error:", error);
         showToast("Could not repost.");
-    } finally {
-        pendingActions.delete(key);
     }
 }
 
-/* 18. COMMENTS */
-
+/* 20. COMMENTS */
 function toggleComments(postId, event) {
     if (event) event.stopPropagation();
 
@@ -1651,41 +1997,39 @@ function toggleComments(postId, event) {
 
     if (section.classList.contains("show")) {
         section.classList.remove("show");
-        openComments.delete(postId);
-        commentDrafts.delete(postId);
-        replyTargets.delete(postId);
-
-        if (commentListeners.has(postId)) {
-            commentListeners.get(postId)();
-            commentListeners.delete(postId);
-        }
         return;
     }
 
     section.classList.add("show");
-    openComments.add(postId);
-    updateReplyBar(postId);
+    activeReplyingTo = null;
+
     listenToComments(postId);
 }
 
-// One listener per post; toggling used to stack duplicate listeners.
 function listenToComments(postId) {
-    if (commentListeners.has(postId)) return;
-
     const list = $(`comments-list-${postId}`);
     if (!list) return;
 
-    const unsubscribe = db.collection("posts").doc(postId)
+    // Replace any earlier listener for this post
+    if (commentListeners.has(postId)) {
+        try { commentListeners.get(postId)(); } catch {}
+    }
+
+    const unsubscribe = db.collection("posts")
+        .doc(postId)
         .collection("comments")
-        .orderBy("createdAt", "desc").limit(50)
+        .orderBy("createdAt", "desc")
+        .limit(50)
         .onSnapshot(snapshot => {
             const comments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             comments.sort((a, b) => getTime(a.createdAt) - getTime(b.createdAt));
             renderComments(postId, comments);
         }, error => {
             console.error("Comments listener:", error);
-            const current = $(`comments-list-${postId}`);
-            if (current) current.innerHTML = `<div class="comments-empty">Failed to load comments.</div>`;
+            const target = $(`comments-list-${postId}`);
+            if (target) {
+                target.innerHTML = `<div style="font-size:12px;color:var(--gray);">Failed to load comments.</div>`;
+            }
         });
 
     commentListeners.set(postId, unsubscribe);
@@ -1696,7 +2040,11 @@ function renderComments(postId, comments) {
     if (!list) return;
 
     if (!comments.length) {
-        list.innerHTML = `<div class="comments-empty">No comments yet.</div>`;
+        list.innerHTML = `
+            <div style="font-size:12px;color:var(--gray);text-align:center;padding:6px;">
+                No comments yet.
+            </div>
+        `;
         return;
     }
 
@@ -1708,14 +2056,12 @@ function renderComments(postId, comments) {
     ).join("");
 }
 
-// postId is passed in explicitly; comments never stored postId, so the
-// Reply button previously targeted an empty post ID and did nothing.
 function renderCommentItem(postId, comment, replies) {
     const repliesHtml = replies.map(reply => `
         <div class="comment-reply-item">
             <div class="comment-header">
                 <span class="comment-author">${esc(reply.authorName || "User")}</span>
-                <span class="comment-time">${esc(timeAgo(reply.createdAt))}</span>
+                <span class="comment-time">${timeAgo(reply.createdAt)}</span>
             </div>
             <div class="comment-body">${esc(reply.body)}</div>
         </div>
@@ -1725,54 +2071,34 @@ function renderCommentItem(postId, comment, replies) {
         <div class="comment-item">
             <div class="comment-header">
                 <span class="comment-author">${esc(comment.authorName || "User")}</span>
-                <span class="comment-time">${esc(timeAgo(comment.createdAt))}</span>
+                <span class="comment-time">${timeAgo(comment.createdAt)}</span>
             </div>
+
             <div class="comment-body">${esc(comment.body)}</div>
-            <button class="comment-reply-btn"
-                onclick="startReplyTo(${js(postId)}, ${js(comment.id)}, ${js(comment.authorName || "User")})">
+
+            <div class="comment-reply-btn"
+                onclick="startReplyTo('${esc(postId)}','${esc(comment.id)}','${esc(comment.authorName || "User")}')">
                 Reply
-            </button>
+            </div>
+
             ${replies.length ? `<div class="comment-replies">${repliesHtml}</div>` : ""}
         </div>
     `;
 }
 
-function updateReplyBar(postId) {
-    const bar = $(`reply-bar-${postId}`);
-    const label = $(`reply-label-${postId}`);
-    if (!bar || !label) return;
-
-    const target = replyTargets.get(postId);
-    bar.classList.toggle("show", Boolean(target));
-    label.textContent = target ? `Replying to ${target.author}` : "";
-}
-
 function startReplyTo(postId, commentId, authorName) {
-    replyTargets.set(postId, { commentId, author: authorName });
-    updateReplyBar(postId);
+    const section = $(`comments-${postId}`);
+    if (!section) return;
+
+    activeReplyingTo = { postId, commentId, author: authorName };
 
     const input = $(`comment-input-${postId}`);
     if (input) {
-        if (!input.value.startsWith(`@${authorName} `)) input.value = `@${authorName} `;
+        input.value = `@${authorName} `;
         input.focus();
     }
-}
 
-function cancelReply(postId) {
-    const target = replyTargets.get(postId);
-    replyTargets.delete(postId);
-    updateReplyBar(postId);
-
-    const input = $(`comment-input-${postId}`);
-    if (input && target && input.value.startsWith(`@${target.author} `)) {
-        input.value = input.value.slice(target.author.length + 2);
-    }
-}
-
-function handleCommentKey(event, postId) {
-    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
-    event.preventDefault();
-    sendComment(postId);
+    showToast(`Replying to ${authorName}`);
 }
 
 async function sendComment(postId) {
@@ -1782,47 +2108,32 @@ async function sendComment(postId) {
     const body = input.value.trim();
     if (!body) return;
 
-    const key = "comment_" + postId;
-    if (pendingActions.has(key)) return;
-    pendingActions.add(key);
-
-    const sendButton = $(`comment-send-${postId}`);
-    if (sendButton) sendButton.disabled = true;
-
     const commentData = {
+        postId,
         authorId: currentUser.uid,
-        authorName: myName(),
-        body: body.slice(0, 1000),
+        authorName: userProfile.fullName || "User",
+        body,
         createdAt: FV.serverTimestamp()
     };
 
-    const target = replyTargets.get(postId);
-    if (target) commentData.replyTo = target.commentId;
+    if (activeReplyingTo && activeReplyingTo.postId === postId) {
+        commentData.replyTo = activeReplyingTo.commentId;
+    }
 
     try {
-        const postRef = db.collection("posts").doc(postId);
-        const batch = db.batch();
-        batch.set(postRef.collection("comments").doc(), commentData);
-        batch.update(postRef, { commentsCount: FV.increment(1) });
-        await batch.commit();
+        await db.collection("posts").doc(postId).collection("comments").add(commentData);
+        await db.collection("posts").doc(postId).update({ commentsCount: FV.increment(1) });
 
-        const current = $(`comment-input-${postId}`);
-        if (current) current.value = "";
-        commentDrafts.delete(postId);
-        replyTargets.delete(postId);
-        updateReplyBar(postId);
+        input.value = "";
+        activeReplyingTo = null;
+
     } catch (error) {
         console.error("Comment error:", error);
         showToast("Could not send comment.");
-    } finally {
-        pendingActions.delete(key);
-        const button = $(`comment-send-${postId}`);
-        if (button) button.disabled = false;
     }
 }
 
-/* 19. DELETE POST */
-
+/* 21. DELETE POST */
 function promptDelete(postId, event) {
     if (event) event.stopPropagation();
 
@@ -1835,7 +2146,7 @@ function promptDelete(postId, event) {
     }
 
     pendingDeletePostId = postId;
-    $("deleteModal").classList.add("active");
+    if ($("deleteModal")) $("deleteModal").classList.add("active");
 }
 
 async function confirmDelete() {
@@ -1843,39 +2154,21 @@ async function confirmDelete() {
 
     const id = pendingDeletePostId;
     pendingDeletePostId = null;
-    closeModal("deleteModal");
 
-    const post = allPosts.find(item => item.id === id);
+    closeModal("deleteModal");
 
     try {
         const postRef = db.collection("posts").doc(id);
         const commentsSnapshot = await postRef.collection("comments").get();
 
-        // Firestore batches are limited to 500 writes.
-        const refs = [...commentsSnapshot.docs.map(doc => doc.ref)];
-        for (let start = 0; start < refs.length; start += 450) {
-            const chunk = db.batch();
-            refs.slice(start, start + 450).forEach(ref => chunk.delete(ref));
-            await chunk.commit();
-        }
-
         const batch = db.batch();
+        commentsSnapshot.docs.forEach(doc => batch.delete(doc.ref));
         batch.delete(postRef);
-        if (post && post.repostOf) {
-            batch.update(db.collection("posts").doc(post.repostOf), {
-                repostedBy: FV.arrayRemove(currentUser.uid)
-            });
-        }
 
-        try {
-            await batch.commit();
-        } catch (error) {
-            // The original may already be gone; still delete the repost.
-            if (post && post.repostOf) await postRef.delete();
-            else throw error;
-        }
+        await batch.commit();
 
         showToast("Post deleted.");
+
     } catch (error) {
         console.error("Delete error:", error);
         showToast("Could not delete post.");
@@ -1886,111 +2179,116 @@ function closeModal(id) {
     if ($(id)) $(id).classList.remove("active");
 }
 
-/* 20. TIKTOK-STYLE MEDIA VIEWER */
-
-function openTikTokViewer(startPostId) {
-    const postsWithMedia = sortPosts(allPosts).filter(post =>
-        arr(post.attachments).some(item =>
-            (item.type === "image" || item.type === "video") && safeUrl(item.url)));
+/* =========================================================
+   22. TIKTOK-STYLE MEDIA VIEWER
+   - Every image / video gets its own vertical screen
+   - Author name sits above the post message
+   - Like works directly inside the viewer
+   - Videos autoplay (muted) when visible, pause when not
+========================================================= */
+function openTikTokViewer(startPostId, startIndex, startType) {
+    const postsWithMedia = sortPosts(allPosts).filter(post => {
+        const attachments = Array.isArray(post.attachments) ? post.attachments : [];
+        return attachments.some(item => item.type === "image" || item.type === "video");
+    });
 
     if (!postsWithMedia.length) return;
-
-    // Make sure the tapped post is first even if the ranking would bury it.
-    const startIndex = postsWithMedia.findIndex(post => post.id === startPostId);
-    if (startIndex > 0) postsWithMedia.unshift(...postsWithMedia.splice(startIndex, 1));
 
     const scroll = $("tiktokScroll");
     const viewer = $("tiktokViewer");
     if (!scroll || !viewer) return;
 
-    if (tiktokObserver) {
-        tiktokObserver.disconnect();
-        tiktokObserver = null;
-    }
+    // Reset anything left from an earlier opening
+    stopViewerMedia();
 
     scroll.innerHTML = "";
     tiktokItems = [];
 
     postsWithMedia.forEach(post => {
-        const pid = js(post.id);
-        const likedBy = arr(post.likedBy);
+        const attachments = Array.isArray(post.attachments) ? post.attachments : [];
+
+        const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
         const liked = likedBy.includes(currentUser.uid);
 
-        const sourceId = post.repostOf || post.id;
-        const source = allPosts.find(item => item.id === sourceId) || post;
-        const reposted = arr(source.repostedBy).includes(currentUser.uid);
+        const repostedBy = Array.isArray(post.repostedBy) ? post.repostedBy : [];
+        const reposted = repostedBy.includes(currentUser.uid);
 
-        const authorPhoto = safeUrl(post.authorPhoto);
-        const avatarHtml = authorPhoto
-            ? `<img src="${esc(authorPhoto)}" alt="">`
-            : esc(initials(post.authorName || "U"));
+        const avatarHtml = post.authorPhoto
+            ? `<img src="${esc(post.authorPhoto)}" alt="">`
+            : initials(post.authorName || "U");
 
-        arr(post.attachments)
-            .filter(item => (item.type === "image" || item.type === "video") && safeUrl(item.url))
-            .forEach((media, index) => {
-                const url = safeUrl(media.url);
+        attachments
+            .filter(item => item.type === "image" || item.type === "video")
+            .forEach(media => {
                 const item = document.createElement("div");
+
                 item.className = "tiktok-item";
                 item.dataset.postId = post.id;
-                item.dataset.mediaIndex = index;
+                item.dataset.mediaType = media.type;
 
                 const mediaHtml = media.type === "video"
-                    ? `<video src="${esc(url)}" playsinline loop preload="metadata" muted controls></video>`
-                    : `<img src="${esc(url)}" alt="${esc(media.alt || `Image from ${post.authorName || "user"}`)}">`;
+                    ? `<video src="${esc(media.url)}" playsinline webkit-playsinline loop muted preload="auto"></video>
+                       <i class="ph ph-fill ph-play-circle tiktok-play-indicator"></i>
+                       <div class="tiktok-sound-badge">Tap for sound</div>`
+                    : `<img src="${esc(media.url)}" alt="">`;
 
                 item.innerHTML = `
                     ${mediaHtml}
 
                     <div class="tiktok-overlay-top">
-                        <button class="tiktok-close" aria-label="Close viewer" onclick="closeTikTokViewer()">
-                            <i class="ph ph-x" aria-hidden="true"></i>
+                        <button class="tiktok-close" onclick="closeTikTokViewer()">
+                            <i class="ph ph-x"></i>
                         </button>
                     </div>
 
                     <div class="tiktok-bottom-area">
-                        <div class="tiktok-bottom-row">
-                            <div class="tiktok-user-row">
-                                <div class="tiktok-avatar">${avatarHtml}</div>
-                                <span class="tiktok-username">${esc(post.authorName || "User")}</span>
-                            </div>
 
-                            <div class="tiktok-actions">
-                                <button class="tiktok-action-btn ${liked ? "liked" : ""}"
-                                    data-like-for="${esc(post.id)}"
-                                    aria-pressed="${liked}" aria-label="Like"
-                                    onclick="toggleLike(${pid}, event)">
-                                    <i class="ph ${liked ? "ph-fill ph-heart" : "ph-heart"}" aria-hidden="true"></i>
-                                    <span>${likedBy.length}</span>
-                                </button>
-
-                                <button class="tiktok-action-btn" aria-label="Comments"
-                                    onclick="scrollToCommentsFor(${pid})">
-                                    <i class="ph ph-chat-circle" aria-hidden="true"></i>
-                                    <span>${Number(post.commentsCount) || 0}</span>
-                                </button>
-
-                                <button class="tiktok-action-btn ${reposted ? "reposted" : ""}"
-                                    aria-pressed="${reposted}" aria-label="Repost"
-                                    onclick="toggleRepostFromViewer(${pid}, this, event)">
-                                    <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
-                                    <span>Repost</span>
-                                </button>
-
-                                <button class="tiktok-action-btn" aria-label="Save"
-                                    onclick="downloadWithWatermark(${js(url)}, ${js(media.type)}, event)">
-                                    <i class="ph ph-download-simple" aria-hidden="true"></i>
-                                    <span>Save</span>
-                                </button>
-                            </div>
+                        <div class="tiktok-user-row">
+                            <div class="tiktok-avatar">${avatarHtml}</div>
+                            <span class="tiktok-username">${esc(post.authorName || "User")}</span>
                         </div>
 
-                        ${post.message ? `
-                            <div class="tiktok-caption">
-                                <div class="tiktok-post-text">${esc(post.message)}</div>
-                            </div>
-                        ` : ""}
+                        <div class="tiktok-post-text">${esc((post.message || "").trim())}</div>
+
+                        <div class="tiktok-actions">
+
+                            <button class="tiktok-action-btn tiktok-like-btn ${liked ? "liked" : ""}"
+                                data-post-id="${esc(post.id)}"
+                                onclick="toggleLike('${esc(post.id)}', event)">
+                                <i class="ph ${liked ? "ph-fill ph-heart" : "ph-heart"}"></i>
+                                <span class="tiktok-like-count">${likedBy.length}</span>
+                            </button>
+
+                            <button class="tiktok-action-btn"
+                                onclick="scrollToCommentsFor('${esc(post.id)}')">
+                                <i class="ph ph-chat-circle"></i>
+                                <span>${post.commentsCount || 0}</span>
+                            </button>
+
+                            <button class="tiktok-action-btn ${reposted ? "reposted" : ""}"
+                                onclick="toggleRepost('${esc(post.id)}', event)">
+                                <i class="ph ph-arrows-clockwise"></i>
+                                <span>Repost</span>
+                            </button>
+
+                            <button class="tiktok-action-btn"
+                                onclick="downloadWithWatermark('${esc(media.url)}', '${esc(post.authorName || "User")}', event)">
+                                <i class="ph ph-download-simple"></i>
+                                <span>Save</span>
+                            </button>
+
+                        </div>
                     </div>
                 `;
+
+                // Tap video: first tap turns sound on, later taps play/pause
+                const video = item.querySelector("video");
+                if (video) {
+                    video.addEventListener("click", event => {
+                        event.stopPropagation();
+                        toggleTikTokVideo(video, item);
+                    });
+                }
 
                 scroll.appendChild(item);
                 tiktokItems.push(item);
@@ -2002,50 +2300,95 @@ function openTikTokViewer(startPostId) {
     document.body.dataset.previousOverflow = document.body.style.overflow || "";
     document.body.style.overflow = "hidden";
 
+    // Find the exact media the person tapped
+    let target = null;
+    const postItems = tiktokItems.filter(item => item.dataset.postId === startPostId);
+
+    if (startType === "video") {
+        target = postItems.find(item => item.dataset.mediaType === "video");
+    } else {
+        const imageItems = postItems.filter(item => item.dataset.mediaType === "image");
+        target = imageItems[startIndex || 0] || postItems[0];
+    }
+
     scroll.scrollTop = 0;
+
+    if (target) {
+        requestAnimationFrame(() => {
+            scroll.scrollTop = target.offsetTop;
+        });
+    }
+
+    setupTikTokAutoplay(scroll);
+}
+
+/* Videos start automatically when visible and pause when scrolled away */
+function setupTikTokAutoplay(scroll) {
+    if (tiktokObserver) tiktokObserver.disconnect();
 
     tiktokObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-            const video = entry.target.querySelector("video");
+            const item = entry.target;
+            const video = item.querySelector("video");
             if (!video) return;
 
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-                video.play().catch(() => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+                video.play().then(() => {
+                    item.classList.remove("paused");
+                }).catch(() => {
                     video.muted = true;
                     video.play().catch(() => {});
                 });
             } else {
                 video.pause();
+                item.classList.remove("paused");
             }
         });
-    }, { root: scroll, threshold: [0, 0.65, 1] });
+    }, {
+        root: scroll,
+        threshold: [0, 0.6, 1]
+    });
 
     tiktokItems.forEach(item => tiktokObserver.observe(item));
 }
 
-async function toggleRepostFromViewer(postId, button, event) {
-    if (event) event.stopPropagation();
-    const wasReposted = button.classList.contains("reposted");
-    await toggleRepost(postId);
+/* Tap video:
+   - If it is muted, turn sound on (keeps playing)
+   - Otherwise toggle play / pause */
+function toggleTikTokVideo(video, item) {
+    if (!video) return;
 
-    const post = allPosts.find(item => item.id === postId);
-    const sourceId = post ? (post.repostOf || post.id) : postId;
-    const source = allPosts.find(item => item.id === sourceId);
-    const nowReposted = source
-        ? arr(source.repostedBy).includes(currentUser.uid)
-        : !wasReposted;
+    if (video.muted) {
+        video.muted = false;
 
-    button.classList.toggle("reposted", nowReposted);
-    button.setAttribute("aria-pressed", String(nowReposted));
+        const badge = item && item.querySelector(".tiktok-sound-badge");
+        if (badge) badge.style.display = "none";
+
+        if (video.paused) video.play().catch(() => {});
+        return;
+    }
+
+    if (video.paused) {
+        video.play().then(() => {
+            if (item) item.classList.remove("paused");
+        }).catch(error => {
+            console.error("Video playback error:", error);
+            showToast("Could not play this video.");
+        });
+    } else {
+        video.pause();
+        if (item) item.classList.add("paused");
+    }
 }
 
-function closeTikTokViewer() {
+function stopViewerMedia() {
     const scroll = $("tiktokScroll");
 
     if (scroll) {
         scroll.querySelectorAll("video").forEach(video => {
             video.pause();
-            video.currentTime = 0;
+            video.removeAttribute("src");
+            video.load();
         });
     }
 
@@ -2053,47 +2396,67 @@ function closeTikTokViewer() {
         tiktokObserver.disconnect();
         tiktokObserver = null;
     }
+}
 
-    $("tiktokViewer").classList.remove("active");
+function closeTikTokViewer() {
+    const viewer = $("tiktokViewer");
+    const scroll = $("tiktokScroll");
+
+    stopViewerMedia();
+
+    if (scroll) scroll.innerHTML = "";
+    tiktokItems = [];
+
+    if (viewer) viewer.classList.remove("active");
+
     document.body.style.overflow = document.body.dataset.previousOverflow || "";
 }
 
-/* 21. OPEN COMMENTS FROM MEDIA VIEWER */
-
+/* 23. OPEN COMMENTS FROM VIEWER */
 function scrollToCommentsFor(postId) {
     closeTikTokViewer();
 
     const postElement = $(`post-${postId}`);
-    if (postElement) postElement.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (postElement) {
+        postElement.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
 
     setTimeout(() => {
         const section = $(`comments-${postId}`);
-        if (section && !section.classList.contains("show")) toggleComments(postId);
-        const input = $(`comment-input-${postId}`);
-        if (input) input.focus({ preventScroll: true });
+        if (section && !section.classList.contains("show")) {
+            toggleComments(postId, { stopPropagation: () => {} });
+        }
     }, 350);
 }
 
-/* 22. DOWNLOAD WITH WATERMARK (images only; videos open the original) */
-
-async function downloadWithWatermark(url, mediaType, event) {
+/* 24. DOWNLOAD MEDIA (images get a watermark, videos download directly) */
+async function downloadWithWatermark(url, authorName, event) {
     if (event) event.stopPropagation();
-
-    const safe = safeUrl(url);
-    if (!safe) return;
-
-    if (mediaType === "video") {
-        window.open(safe, "_blank", "noopener");
-        return;
-    }
 
     showToast("Preparing download...");
 
     try {
-        const response = await fetch(safe, { mode: "cors" });
+        const response = await fetch(url, { mode: "cors" });
         if (!response.ok) throw new Error("Could not fetch media.");
 
         const blob = await response.blob();
+
+        if (blob.type.startsWith("video/")) {
+            const extension = (blob.type.split("/")[1] || "mp4").split(";")[0];
+            const objectUrl = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = objectUrl;
+            link.download = `notifyus_video_${Date.now()}.${extension}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            showToast("Video download started.");
+            return;
+        }
+
         const imageBitmap = await createImageBitmap(blob);
 
         const canvas = document.createElement("canvas");
@@ -2113,6 +2476,7 @@ async function downloadWithWatermark(url, mediaType, event) {
 
         const padding = fontSize * 0.6;
         const textWidth = context.measureText(watermark).width;
+
         const x = canvas.width - textWidth - padding;
         const y = canvas.height - padding;
 
@@ -2126,6 +2490,7 @@ async function downloadWithWatermark(url, mediaType, event) {
             }
 
             const downloadUrl = URL.createObjectURL(outputBlob);
+
             const link = document.createElement("a");
             link.href = downloadUrl;
             link.download = `notifyus_${Date.now()}.jpg`;
@@ -2135,53 +2500,62 @@ async function downloadWithWatermark(url, mediaType, event) {
 
             setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
             showToast("Downloaded with watermark.");
+
         }, "image/jpeg", 0.92);
+
     } catch (error) {
-        console.error("Watermark error:", error);
-        window.open(safe, "_blank", "noopener");
-        showToast("Opened original media. Watermark unavailable.");
+        console.error("Download error:", error);
+        window.open(url, "_blank", "noopener");
+        showToast("Opened original media.");
     }
 }
 
-/* 23. KEYBOARD SUPPORT */
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        if ($("tiktokViewer").classList.contains("active")) closeTikTokViewer();
-        else if ($("profileLightbox").classList.contains("active")) closeProfileLightbox();
-        else if ($("deleteModal").classList.contains("active")) closeModal("deleteModal");
-        return;
-    }
-
-    const target = event.target;
-    if ((event.key === "Enter" || event.key === " ") &&
-        target.getAttribute && target.getAttribute("role") === "button" &&
-        target.tagName !== "BUTTON") {
-        event.preventDefault();
-        target.click();
-    }
-});
-
-/* 24. CLEANUP */
-
+/* 25. CLEANUP */
 function cleanupFeed() {
-    if (postUnsubscribe) postUnsubscribe();
-    if (pollUnsubscribe) pollUnsubscribe();
-
-    commentListeners.forEach(unsubscribe => { try { unsubscribe(); } catch {} });
-    commentListeners.clear();
+    postListeners.forEach(unsub => { try { unsub(); } catch {} });
+    pollListeners.forEach(unsub => { try { unsub(); } catch {} });
+    commentListeners.forEach(unsub => { try { unsub(); } catch {} });
 
     carouselTimers.forEach(timer => clearInterval(timer));
-    carouselTimers.clear();
-
     viewTimers.forEach(timer => clearTimeout(timer));
-    viewTimers.clear();
 
     if (viewObserver) viewObserver.disconnect();
     if (tiktokObserver) tiktokObserver.disconnect();
+
+    carouselTimers.clear();
+    viewTimers.clear();
+    commentListeners.clear();
 }
 
-window.addEventListener("pagehide", cleanupFeed);
+/* 26. GLOBAL FUNCTION REGISTRATION */
+window.toggleReadMore = toggleReadMore;
+window.toggleCarouselPause = toggleCarouselPause;
+
+window.openProfileLightbox = openProfileLightbox;
+window.closeProfileLightbox = closeProfileLightbox;
+
+window.goToInbox = goToInbox;
+
+window.toggleLike = toggleLike;
+window.toggleRepost = toggleRepost;
+
+window.toggleComments = toggleComments;
+window.sendComment = sendComment;
+window.startReplyTo = startReplyTo;
+
+window.promptDelete = promptDelete;
+window.confirmDelete = confirmDelete;
+window.closeModal = closeModal;
+
+window.openTikTokViewer = openTikTokViewer;
+window.closeTikTokViewer = closeTikTokViewer;
+window.toggleTikTokVideo = toggleTikTokVideo;
+window.scrollToCommentsFor = scrollToCommentsFor;
+
+window.downloadWithWatermark = downloadWithWatermark;
+window.submitPollVotes = submitPollVotes;
+
+window.addEventListener("beforeunload", cleanupFeed);
 </script>
 
 </body>
