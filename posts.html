@@ -1439,7 +1439,7 @@ function pollLocalVoteKey(pollId, positionId) {
     return `notifyus_poll_${pollId}_${positionId}_${currentUser.uid}`;
 }
 
-async function createPollCard(poll) {
+function createPollCard(poll) {
     const card = document.createElement("article");
     card.className = "post-card poll-card";
     card.id = "poll-" + poll.id;
