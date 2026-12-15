@@ -1,4 +1,3 @@
-
 /* NotifyUs PWA Installation */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -8,11 +7,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let deferredPrompt = null;
 
+    const installedKey = "notifyus_pwa_installed";
+
     function isInstalled() {
         return (
             window.matchMedia("(display-mode: standalone)").matches ||
             window.matchMedia("(display-mode: fullscreen)").matches ||
-            navigator.standalone === true
+            navigator.standalone === true ||
+            localStorage.getItem(installedKey) === "true"
         );
     }
 
@@ -20,20 +22,19 @@ document.addEventListener("DOMContentLoaded", () => {
         installButton.hidden = true;
     }
 
-    // Only hide when actually running as an installed app.
+    // Hide the button if NotifyUs is already installed.
     if (isInstalled()) {
         hideInstallButton();
         return;
     }
 
-    // Show the button on normal browser pages.
+    // Show the small button in the browser.
     installButton.hidden = false;
 
-    // Capture the browser installation prompt.
+    // Capture the browser's native installation prompt.
     window.addEventListener("beforeinstallprompt", event => {
         event.preventDefault();
         deferredPrompt = event;
-        installButton.hidden = false;
     });
 
     // Handle installation button clicks.
@@ -44,26 +45,21 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // Native installation on supported browsers.
         if (deferredPrompt) {
-            const promptEvent = deferredPrompt;
-            deferredPrompt = null;
+            deferredPrompt.prompt();
 
-            try {
-                await promptEvent.prompt();
+            const result = await deferredPrompt.userChoice;
 
-                const result = await promptEvent.userChoice;
-
-                if (result.outcome === "accepted") {
-                    installButton.textContent = "Installing...";
-                }
-            } catch (error) {
-                console.error("Installation error:", error);
+            if (result.outcome === "accepted") {
+                installButton.textContent = "Installing...";
             }
 
+            deferredPrompt = null;
             return;
         }
 
-        // iPhone and iPad instructions.
+        // iPhone and iPad installation instructions.
         if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
             alert(
                 "Install NotifyUs on your device:\n\n" +
@@ -75,19 +71,21 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // Fallback for browsers without a native prompt.
         alert(
             "To install NotifyUs, open your browser menu " +
             "and select Install App or Add to Home Screen."
         );
     });
 
-    // Confirm successful installation.
+    // Browser confirms that installation has completed.
     window.addEventListener("appinstalled", () => {
+        localStorage.setItem(installedKey, "true");
         hideInstallButton();
         deferredPrompt = null;
     });
 
-    // Hide the button when running as an installed app.
+    // Hide when the application enters standalone mode.
     window.matchMedia("(display-mode: standalone)")
         .addEventListener("change", event => {
             if (event.matches) {
