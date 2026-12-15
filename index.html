@@ -72,27 +72,32 @@
         a { text-decoration: none; color: inherit; }
         button { font-family: inherit; cursor: pointer; border: none; background: none; }
 
-        /* --- PWA INSTALL BUTTON --- */
+   /* --- NOTIFYUS INSTALL BUTTON --- */
 .install-app-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 7px 10px;
-    border: 1px solid rgba(26, 115, 232, 0.25);
-    border-radius: 8px;
-    background: rgba(26, 115, 232, 0.07);
-    color: var(--primary-blue);
-    font-family: inherit;
-    font-size: 11px;
+    gap: 7px;
+    height: 38px;
+    padding: 0 13px;
+    border: 1px solid rgba(26, 115, 232, 0.18);
+    border-radius: 50px;
+    background: #eef4ff;
+    color: #1a73e8;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: all 0.2s ease;
+}
+
+.install-app-btn i {
+    font-size: 17px;
 }
 
 .install-app-btn:hover {
-    background: rgba(26, 115, 232, 0.14);
+    background: #dce9ff;
     transform: translateY(-1px);
 }
 
@@ -100,20 +105,24 @@
     transform: scale(0.96);
 }
 
-/* Do not display the button when hidden */
 .install-app-btn[hidden] {
     display: none !important;
 }
 
-/* Smaller screens */
 @media (max-width: 420px) {
-    .header-actions {
-        gap: 6px;
+    .install-app-btn {
+        height: 35px;
+        padding: 0 9px;
+        gap: 5px;
+        font-size: 11px;
     }
 
-    .install-app-btn {
-        padding: 6px 7px;
-        font-size: 10px;
+    .install-app-btn i {
+        font-size: 16px;
+    }
+
+    .header-actions {
+        gap: 6px;
     }
 }
 
@@ -314,23 +323,7 @@
             justify-content: center; align-items: center; z-index: 101;
         }
 
-        #installAppBtn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
-    font-size: 23px;
-    cursor: pointer;
-}
-
-#installAppBtn[hidden] {
-    display: none !important;
-}
+   
         .create-btn {
             width: 52px; height: 52px; border-radius: 50%; background-color: var(--primary-blue);
             color: var(--white); display: flex; align-items: center; justify-content: center;
@@ -506,15 +499,17 @@
         </a>
 
         <!-- Install App -->
-        <button
-            type="button"
-            id="installAppBtn"
-            class="install-app-btn"
-            hidden
-            aria-label="Install NotifyUs app"
-        >
-            Install App
-        </button>
+<button
+    type="button"
+    id="installAppBtn"
+    class="install-app-btn"
+    hidden
+    aria-label="Install Notify Us We Chat"
+    title="Install Notify Us We Chat"
+>
+    <i class="ph ph-download-simple"></i>
+    <span>Install</span>
+</button>
 
         <!-- Notifications -->
         <button
