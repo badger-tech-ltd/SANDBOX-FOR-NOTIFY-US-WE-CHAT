@@ -303,6 +303,24 @@
             position: relative; width: 60px; display: flex;
             justify-content: center; align-items: center; z-index: 101;
         }
+
+        #installAppBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+#installAppBtn[hidden] {
+    display: none !important;
+}
         .create-btn {
             width: 52px; height: 52px; border-radius: 50%; background-color: var(--primary-blue);
             color: var(--white); display: flex; align-items: center; justify-content: center;
@@ -520,6 +538,10 @@
                     <span>＋</span> Raise a Concern
                 </a>
             </div>
+
+            <button id="installAppBtn" type="button" title="Install Notify Us We Chat" aria-label="Install Notify Us We Chat">
+    <i class="ph ph-download-simple"></i>
+</button>
 
             <div id="noticesContainer">
                 <!-- Notices injected via JS -->
