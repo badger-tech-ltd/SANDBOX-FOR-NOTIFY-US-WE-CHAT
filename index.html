@@ -3,20 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#F9F9F9">
-    <meta name="background-color" content="#F9F9F9">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#101d3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
     <title>Notify Us We Chat</title>
 
-    <!-- Favicons & PWA Manifest -->
-    <link rel="apple-touch-icon" sizes="180x180" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
+
+     <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="manifest" href="./manifest.json">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/site.webmanifest">
+
+<!-- PWA SETTINGS -->
+<meta name="theme-color" content="#F9F9F9">
+<meta name="background-color" content="#F9F9F9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,17 +60,71 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #F9F9F9;
-            color: var(--black);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
+       body {
+    font-family: 'Inter', sans-serif;
+    background-color: #F9F9F9;
+    color: var(--black);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
         a { text-decoration: none; color: inherit; }
         button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+   /* --- NOTIFYUS INSTALL BUTTON --- */
+.install-app-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 13px;
+    border: 1px solid rgba(26, 115, 232, 0.18);
+    border-radius: 50px;
+    background: #eef4ff;
+    color: #1a73e8;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.install-app-btn i {
+    font-size: 17px;
+}
+
+.install-app-btn:hover {
+    background: #dce9ff;
+    transform: translateY(-1px);
+}
+
+.install-app-btn:active {
+    transform: scale(0.96);
+}
+
+.install-app-btn[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 420px) {
+    .install-app-btn {
+        height: 35px;
+        padding: 0 9px;
+        gap: 5px;
+        font-size: 11px;
+    }
+
+    .install-app-btn i {
+        font-size: 16px;
+    }
+
+    .header-actions {
+        gap: 6px;
+    }
+}
 
         /* --- HEADER --- */
         header {
@@ -89,6 +155,13 @@
             padding: 0 4px; border-radius: 10px; border: 2px solid var(--white);
             display: flex; align-items: center; justify-content: center;
         }
+        .red-dot {
+            position: absolute; top: 2px; right: 2px;
+            width: 9px; height: 9px; border-radius: 50%;
+            background: var(--error-red); border: 2px solid var(--white);
+            display: none;
+        }
+        .red-dot.show { display: block; }
 
         /* --- ACTIVE COMMUNITY BAR --- */
         .community-bar {
@@ -117,28 +190,22 @@
         }
         .switch-community-btn:hover { background: var(--light-gray); }
 
-        /* Join & Register strictly on one row */
-        .community-bar.no-community {
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: nowrap;
-            padding: 0 12px;
-        }
-        .btn-join,
-        .btn-register {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .community-bar.no-community { justify-content: center; gap: 8px; flex-wrap: nowrap; }
+        .community-bar.no-community .btn-join,
+        .community-bar.no-community .btn-register {
+            flex: 0 1 auto;
+            min-width: 0;
             white-space: nowrap;
-            flex-shrink: 0;
-            height: 36px;
-            padding: 0 16px;
-            border-radius: var(--radius-full);
-            font-size: 12.5px;
-            font-weight: 600;
+            padding: 8px 14px;
+            font-size: 12px;
         }
-        .btn-join { background: var(--black); color: var(--white); }
-        .btn-register { background: transparent; color: var(--black); border: 1px solid var(--black); }
+        @media (max-width: 360px) {
+            .community-bar.no-community { gap: 6px; padding: 0 8px; }
+            .community-bar.no-community .btn-join,
+            .community-bar.no-community .btn-register { padding: 7px 10px; font-size: 11px; }
+        }
+        .btn-join { background: var(--black); color: var(--white); padding: 8px 20px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; }
+        .btn-register { background: transparent; color: var(--black); border: 1px solid var(--black); padding: 8px 20px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; }
 
         /* --- MAIN --- */
         main {
@@ -150,52 +217,19 @@
         .feed-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
 
         .notice-header {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 10px; margin-bottom: 6px; flex-wrap: nowrap;
+            display: flex; align-items: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap;
         }
         .page-title {
             font-size: 17px; font-weight: 800; color: var(--black);
-            letter-spacing: -0.4px; margin: 0; white-space: nowrap;
+            letter-spacing: -0.4px; margin: 0;
         }
-        .notice-header-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        /* Install symbol placed directly in front of Raise a Concern */
-        .install-symbol-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            border: 1px solid rgba(26, 115, 232, 0.25);
-            border-radius: 8px;
-            background: #eef4ff;
-            color: var(--primary-blue);
-            font-size: 17px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            flex-shrink: 0;
-        }
-        .install-symbol-btn:hover {
-            background: #dce9ff;
-            transform: translateY(-1px);
-        }
-        .install-symbol-btn:active {
-            transform: scale(0.95);
-        }
-
         .raise-concern-btn {
             display: inline-flex; align-items: center; gap: 5px;
-            padding: 6px 11px; height: 32px;
+            padding: 6px 11px;
             border: 1px solid rgba(100, 116, 139, 0.25);
             border-radius: 8px; background: transparent;
             color: #64748b; font-size: 11.5px; font-weight: 500;
             text-decoration: none; transition: all 0.2s ease;
-            white-space: nowrap;
         }
         .raise-concern-btn:hover {
             background: rgba(100, 116, 139, 0.08);
@@ -203,16 +237,11 @@
         }
         .raise-concern-btn span { font-size: 15px; line-height: 1; }
 
-        /* --- NOTICE CARDS (SHARED BY DEFAULT & REAL NOTICES) --- */
-        #noticesContainer {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+        /* --- NOTICE CARDS --- */
         .notice-card {
             background-color: var(--white); border-radius: var(--radius-lg); padding: 16px;
             box-shadow: var(--shadow-sm); border: 1px solid var(--light-gray);
-            display: flex; flex-direction: column; gap: 12px; animation: fadeIn 0.3s ease;
+            display: flex; flex-direction: column; gap: 12px; animation: fadeIn 0.4s ease;
         }
         .notice-header-row { display: flex; align-items: flex-start; justify-content: space-between; }
         .org-info { display: flex; gap: 12px; align-items: center; }
@@ -226,6 +255,16 @@
 
         .notice-content { font-size: 15px; line-height: 1.5; color: var(--black); position: relative; }
         .notice-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .text-truncated {
+            display: -webkit-box; -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .read-more-btn {
+            color: var(--gray); font-size: 13px; font-weight: 600;
+            margin-top: 4px; cursor: pointer; display: inline-block;
+        }
+        .read-more-btn:hover { color: var(--black); }
+
         .notice-media { width: 100%; border-radius: var(--radius-md); overflow: hidden; margin-top: 4px; border: 1px solid var(--light-gray); }
         .notice-media img { width: 100%; height: auto; display: block; max-height: 400px; object-fit: cover; }
 
@@ -235,14 +274,20 @@
             color: var(--gray); font-size: 13px;
         }
         .action-btn {
-            display: flex; align-items: center; gap: 5px; color: var(--gray);
-            font-size: 13px; padding: 6px 8px; border-radius: var(--radius-full); transition: all 0.2s;
+            display: flex; align-items: center; gap: 6px; color: var(--gray);
+            font-size: 13px; padding: 6px 10px; border-radius: var(--radius-full); transition: all 0.2s;
         }
         .action-btn:hover { color: var(--black); background-color: var(--off-white); }
         .action-btn i { font-size: 18px; }
         .action-btn.liked { color: var(--error-red); }
         .action-btn.liked i { font-weight: bold; }
-        .action-btn.saved { color: var(--primary-blue); }
+
+        .default-message {
+            text-align: center; padding: 40px 20px; color: var(--gray);
+            background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--light-gray);
+        }
+        .default-message i { font-size: 48px; color: var(--light-gray); margin-bottom: 15px; }
+        .default-message h3 { color: var(--black); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
 
         /* --- FLOATING MENU BUTTON --- */
         .floating-menu-btn {
@@ -254,7 +299,7 @@
         }
         .floating-menu-btn:hover { transform: scale(1.05); background-color: var(--light-gray); }
 
-        /* --- BOTTOM NAVIGATION --- */
+        /* --- BOTTOM NAVIGATION (UNCHANGED DESIGN) --- */
         .bottom-nav {
             position: fixed; bottom: 0; left: 0; right: 0; height: var(--bottom-nav-height);
             background-color: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px);
@@ -290,6 +335,8 @@
             position: relative; width: 60px; display: flex;
             justify-content: center; align-items: center; z-index: 101;
         }
+
+   
         .create-btn {
             width: 52px; height: 52px; border-radius: 50%; background-color: var(--primary-blue);
             color: var(--white); display: flex; align-items: center; justify-content: center;
@@ -323,33 +370,38 @@
         }
 
         .community-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-bottom: 20px; }
+        .community-option {
+            display: flex; align-items: center; gap: 15px; padding: 16px;
+            background: var(--off-white); border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s;
+        }
+        .community-option:hover { background: var(--white); border-color: var(--black); }
+        .community-option.active { border-color: var(--black); background: var(--white); box-shadow: 0 0 0 2px var(--black); }
+        .community-option .logo {
+            width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
+            background: var(--white); border: 1px solid var(--light-gray);
+            display: flex; align-items: center; justify-content: center; font-weight: 700;
+            overflow: hidden;
+        }
+        .community-option .logo img { width: 100%; height: 100%; object-fit: cover; }
+        .community-option .details { flex: 1; display: flex; flex-direction: column; }
+        .community-option .details h4 { font-size: 15px; font-weight: 700; color: var(--black); margin-bottom: 2px; }
+        .community-option .details p { font-size: 12px; color: var(--gray); }
+
+        /* Join community popup */
         .join-search-wrap {
             display: flex; align-items: center; gap: 8px;
             background: var(--off-white); border: 1px solid var(--light-gray);
             border-radius: var(--radius-full); padding: 10px 14px; margin-bottom: 14px;
         }
         .join-search-wrap i { font-size: 18px; color: var(--gray); }
-        .join-search-wrap input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px; }
-
-        .comments-list {
-            flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-            margin-bottom: 14px; max-height: 50vh;
+        .join-search-wrap input {
+            flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px;
         }
-        .comment-item {
-            background: var(--off-white); border-radius: var(--radius-md); padding: 10px 12px;
-            border: 1px solid var(--light-gray);
-        }
-        .comment-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray); margin-bottom: 4px; }
-        .comment-author { font-weight: 700; color: var(--black); }
-        .comment-body { font-size: 13.5px; color: var(--black); line-height: 1.4; }
-        .comment-form { display: flex; gap: 8px; border-top: 1px solid var(--light-gray); padding-top: 12px; }
-        .comment-form input {
-            flex: 1; border: 1px solid var(--light-gray); border-radius: var(--radius-full);
-            padding: 10px 14px; font-size: 13px; outline: none;
-        }
-        .comment-form button {
-            background: var(--primary-blue); color: var(--white); font-weight: 700;
-            font-size: 13px; padding: 0 18px; border-radius: var(--radius-full);
+        .join-btn {
+            padding: 8px 14px; border-radius: var(--radius-md);
+            background: var(--black); color: var(--white);
+            font-size: 12px; font-weight: 700;
         }
 
         /* Search popup */
@@ -370,82 +422,133 @@
             padding: 14px 16px; border-bottom: 1px solid var(--light-gray);
         }
         .search-input-row i { font-size: 20px; color: var(--gray); }
-        .search-input-row input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 15px; font-family: inherit; }
+        .search-input-row input {
+            flex: 1; border: 0; outline: 0; background: transparent;
+            font-size: 15px; font-family: inherit;
+        }
         .search-close-btn {
             width: 30px; height: 30px; border-radius: 50%;
             background: var(--light-gray); display: flex; align-items: center; justify-content: center;
             font-size: 16px; cursor: pointer;
         }
-        .search-results-body { flex: 1; overflow-y: auto; padding: 10px 0; }
-        .search-empty { text-align: center; padding: 30px 16px; color: var(--gray); font-size: 13px; }
+        .search-results-body {
+            flex: 1; overflow-y: auto; padding: 10px 0;
+        }
+        .search-section-title {
+            font-size: 10px; font-weight: 800; color: var(--gray);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            padding: 10px 16px 6px;
+        }
+        .search-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 16px; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .search-item:hover { background: var(--off-white); }
+        .search-item-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--black); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 800; overflow: hidden; flex-shrink: 0;
+        }
+        .search-item-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .search-item-avatar.square { border-radius: 8px; }
+        .search-item-info { flex: 1; min-width: 0; }
+        .search-item-title {
+            font-size: 13px; font-weight: 700; color: var(--black);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .search-item-sub {
+            font-size: 11px; color: var(--gray); margin-top: 2px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .search-empty {
+            text-align: center; padding: 30px 16px; color: var(--gray); font-size: 13px;
+        }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
         ::-webkit-scrollbar { width: 0px; background: transparent; }
     </style>
 </head>
 <body>
 
     <!-- HEADER -->
-    <header id="topHeader">
-        <div class="brand-container" onclick="window.location.reload()">
-            <img
-                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-                alt="NotifyUs Logo"
-                class="brand-logo"
-            >
-            <div class="brand-text">
-                <h1>Notify Us We Chat</h1>
-                <p>Everything in one app</p>
-            </div>
+<header id="topHeader">
+
+    <div class="brand-container" onclick="window.location.reload()">
+        <img
+            src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+            alt="NotifyUs Logo"
+            class="brand-logo"
+        >
+
+        <div class="brand-text">
+            <h1>Notify Us We Chat</h1>
+            <p>Everything in one app</p>
         </div>
+    </div>
 
-        <div class="header-actions">
-            <button class="icon-btn" onclick="openSearchPopup()" aria-label="Search">
-                <i class="ph ph-magnifying-glass"></i>
-            </button>
+    <div class="header-actions">
 
-            <a href="notify-ai.html" class="icon-btn ai-header-btn" aria-label="Notify AI" title="Notify AI">
-                <span class="ai-symbol">Ai</span>
-            </a>
+        <!-- Search -->
+        <button
+            class="icon-btn"
+            onclick="openSearchPopup()"
+            aria-label="Search"
+        >
+            <i class="ph ph-magnifying-glass"></i>
+        </button>
 
-            <button class="icon-btn bell-btn" onclick="window.location.href='notifications.html'" aria-label="Notifications">
-                <i class="ph ph-bell"></i>
-                <span class="badge" id="notifBadge" style="display: none;"></span>
-            </button>
-        </div>
-    </header>
+        <!-- Notify AI -->
+        <a
+            href="notify-ai.html"
+            class="icon-btn ai-header-btn"
+            aria-label="Notify AI"
+            title="Notify AI"
+        >
+            <span class="ai-symbol">Ai</span>
+        </a>
+<!-- Notifications -->
+        <button
+            class="icon-btn bell-btn"
+            onclick="window.location.href='notifications.html'"
+            aria-label="Notifications"
+        >
+            <i class="ph ph-bell"></i>
+            <span
+                class="badge"
+                id="notifBadge"
+                style="display: none;"
+            ></span>
+        </button>
+
+    </div>
+</header>
 
     <!-- ACTIVE COMMUNITY BAR -->
-    <section class="community-bar no-community" id="communityBar">
-        <button class="btn-join" onclick="openJoinModal()">Join Community</button>
-        <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
+    <section class="community-bar" id="communityBar">
+        <!-- Injected via JS -->
     </section>
 
     <!-- MAIN CONTENT -->
     <main id="feedContainer">
         <div class="feed-container">
+
             <div class="notice-header">
                 <h1 class="page-title">Notice Board</h1>
-                <div class="notice-header-actions">
-                    <!-- Install symbol directly in front of Raise a Concern -->
-                    <button
-                        type="button"
-                        id="installAppBtn"
-                        class="install-symbol-btn"
-                        aria-label="Install Notify Us We Chat"
-                        title="Install App"
-                    >
-                        <i class="ph ph-download-simple"></i>
-                    </button>
-
-                    <a href="raise-concern.html" class="raise-concern-btn">
-                        <span>＋</span> Raise a Concern
-                    </a>
-                </div>
+                <button type="button" id="installAppBtn" class="install-icon-btn"
+                    aria-label="Install Notify Us We Chat" title="Install Notify Us We Chat">
+                    <i class="ph ph-download-simple"></i>
+                </button>
+                <a href="raise-concern.html" class="raise-concern-btn">
+                    <span>＋</span> Raise a Concern
+                </a>
             </div>
 
             <div id="noticesContainer">
-                <!-- Notices render immediately alongside HTML -->
+                <!-- Notices injected via JS -->
             </div>
 
             <div style="height: 80px;"></div>
@@ -457,7 +560,7 @@
         <i class="ph ph-list"></i>
     </button>
 
-    <!-- BOTTOM NAVIGATION -->
+    <!-- BOTTOM NAVIGATION (UNCHANGED) -->
     <nav class="bottom-nav">
         <button class="nav-item active" id="navNotices" onclick="window.location.href='index.html'">
             <div class="badge-container">
@@ -521,21 +624,6 @@
         </div>
     </div>
 
-    <!-- COMMENTS MODAL -->
-    <div class="modal-overlay" id="commentsModal" onclick="closeCommentsModal()">
-        <div class="bottom-sheet" onclick="event.stopPropagation()">
-            <div class="sheet-header">
-                <h2>Comments</h2>
-                <button class="close-btn" onclick="closeCommentsModal()"><i class="ph ph-x"></i></button>
-            </div>
-            <div class="comments-list" id="commentsList"></div>
-            <form class="comment-form" onsubmit="submitNoticeComment(event)">
-                <input type="text" id="commentInput" placeholder="Write a comment..." required>
-                <button type="submit">Post</button>
-            </form>
-        </div>
-    </div>
-
     <!-- SEARCH POPUP -->
     <div class="search-overlay" id="searchOverlay" onclick="closeSearchPopup()">
         <div class="search-panel" onclick="event.stopPropagation()">
@@ -557,7 +645,7 @@
 
     <script>
         /* =====================================================
-           1. FIREBASE & CACHE CONFIGURATION
+           1. FIREBASE CONFIG
         ===================================================== */
         const firebaseConfig = {
             apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
@@ -575,454 +663,2186 @@
         const db = firebase.firestore();
         const FV = firebase.firestore.FieldValue;
 
-        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+        db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+            console.warn("Persistence error:", err.code);
+        });
 
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
         const toDate = v => (v?.toDate ? v.toDate() : v ? new Date(v) : null);
-
         const fmtDate = v => {
             const d = toDate(v);
-            if (!d || isNaN(d)) return "Awaiting first interaction";
-            const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
-            if (sec < 60) return `${sec}s ago`;
-            const min = Math.floor(sec / 60);
-            if (min < 60) return `${min}m ago`;
-            const hr = Math.floor(min / 60);
-            if (hr < 24) return `${hr}h ago`;
-            const day = Math.floor(hr / 24);
-            if (day < 7) return `${day}d ago`;
-            return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+            if (!d || isNaN(d)) return "";
+            const now = new Date();
+            const diff = Math.floor((now - d) / 1000 / 60);
+            if (diff < 60) return `${diff}m ago`;
+            if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
+            return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
         };
+        const initials = n => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
         const NOTIFY_LOGO = "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
-        const CACHE_KEY = "notifyus_notices_cache_v1";
-        const LOCAL_ACTOR_ID = (() => {
-            let id = localStorage.getItem("notifyus_actor_id");
-            if (!id) {
-                id = "actor_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-                localStorage.setItem("notifyus_actor_id", id);
-            }
-            return id;
-        })();
-
-        const getActorId = () => auth.currentUser?.uid || LOCAL_ACTOR_ID;
 
         /* =====================================================
-           2. DEFAULT NOTICES (UNIFORM CARD STRUCTURE)
+           2. STATE
         ===================================================== */
-        const DEFAULT_NOTICES = [
-            {
-                id: "default_welcome_notice",
-                isDefault: true,
-                orgName: "Notify Us We Chat",
-                orgPosition: "Official Welcome Notice",
-                orgHandle: "@notifyus",
-                orgAvatar: NOTIFY_LOGO,
-                verified: true,
-                title: "Welcome to Notify Us We Chat",
-                body: "Everything in one place—read official notices, raise concerns directly, join or register communities, chat with members, and stay up to date.",
-                mediaUrl: "",
-                likes: [],
-                saves: [],
-                viewsCount: 0,
-                commentsCount: 0,
-                createdAt: null
-            },
-            {
-                id: "default_community_guide_notice",
-                isDefault: true,
-                orgName: "Notify Us We Chat",
-                orgPosition: "Community Desk",
-                orgHandle: "@communities",
-                orgAvatar: NOTIFY_LOGO,
-                verified: true,
-                title: "Join or Register Your Community",
-                body: "Tap 'Join Community' to connect with an existing group or organisation, or tap 'Register Community' to create your own notice board.",
-                mediaUrl: "",
-                likes: [],
-                saves: [],
-                viewsCount: 0,
-                commentsCount: 0,
-                createdAt: null
-            }
-        ];
+        let currentUser = null;
+        let userProfile = {};
+        let activeCommunity = null;
+        let userCommunities = [];
+        let allCommunities = [];
+        let unsubscribeNotices = null;
 
-        const noticesMap = new Map();
-        const viewedInSession = new Set();
-        let activeCommentNoticeId = null;
-        let commentsUnsub = null;
+        let cachedUsers = [];
+        let cachedPosts = [];
+        let cachedNoticesAll = [];
+        let searchTimer = null;
 
         /* =====================================================
-           3. INSTANT CACHE HYDRATION ON PAGE LOAD
+           3. AUTHENTICATION & BOOT
         ===================================================== */
-        function hydrateNoticesWithHtml() {
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            currentUser = user;
+
             try {
-                const raw = localStorage.getItem(CACHE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        parsed.forEach(item => noticesMap.set(item.id, item));
+                const snap = await db.collection("users").doc(user.uid).get();
+                if (snap.exists) {
+                    userProfile = snap.data();
+                } else {
+                    userProfile = { fullName: user.displayName || "User", menuPosition: "right" };
+                    await db.collection("users").doc(user.uid).set(userProfile, { merge: true });
+                }
+            } catch (err) {
+                console.error("Profile load failed:", err);
+            }
+
+            setupFloatingMenu(userProfile.menuPosition || 'right');
+            loadBadges();
+            await loadCommunityContext();
+            loadSideBadges();
+        });
+
+        /* =====================================================
+           4. COMMUNITY CONTEXT
+        ===================================================== */
+        async function loadCommunityContext() {
+            const bar = $("communityBar");
+            if (!bar) return;
+
+            try {
+                const msSnap = await db.collection("memberships").where("userId", "==", currentUser.uid).get();
+
+                if (msSnap.empty) {
+                    bar.classList.add("no-community");
+                    bar.innerHTML = `
+                        <button class="btn-join" onclick="openJoinModal()">Join Community</button>
+                        <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
+                    `;
+                    activeCommunity = null;
+                    renderWelcomeState();
+                    return;
+                }
+
+                const promises = msSnap.docs.map(d => d.data().organisationId).map(async (orgId) => {
+                    if (!orgId) return null;
+                    let orgDoc = await db.collection("organisations").doc(orgId).get();
+                    if (!orgDoc.exists) {
+                        const q = await db.collection("organisations").where("id", "==", orgId).limit(1).get();
+                        if (!q.empty) orgDoc = q.docs[0];
                     }
-                }
-            } catch (_) {}
+                    return orgDoc.exists ? { id: orgDoc.id, ...orgDoc.data() } : null;
+                });
 
-            DEFAULT_NOTICES.forEach(def => {
-                if (!noticesMap.has(def.id)) {
-                    noticesMap.set(def.id, { ...def });
-                }
-            });
+                const resolvedOrgs = await Promise.all(promises);
+                userCommunities = resolvedOrgs.filter(o => o !== null);
 
-            renderNotices();
+                if (!userCommunities.length) {
+                    bar.classList.add("no-community");
+                    bar.innerHTML = `
+                        <button class="btn-join" onclick="openJoinModal()">Join Community</button>
+                        <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
+                    `;
+                    renderWelcomeState();
+                    return;
+                }
+
+                let targetOrgId = userProfile.activeCommunityId;
+                if (!targetOrgId || !userCommunities.find(m => m.id === targetOrgId)) {
+                    targetOrgId = userCommunities[0].id;
+                    await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: targetOrgId });
+                    userProfile.activeCommunityId = targetOrgId;
+                }
+
+                activeCommunity = userCommunities.find(o => o.id === targetOrgId);
+                renderActiveCommunityBar();
+                loadNotices();
+
+            } catch (err) {
+                console.error("Community load failed:", err);
+                bar.classList.add("no-community");
+                bar.innerHTML = `
+                    <button class="btn-join" onclick="openJoinModal()">Join Community</button>
+                    <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
+                `;
+                activeCommunity = null;
+                renderWelcomeState();
+            }
         }
 
-        function writeNoticesCache() {
-            try {
-                const list = Array.from(noticesMap.values()).map(n => ({
-                    ...n,
-                    createdAt: toDate(n.createdAt)?.toISOString() || null
-                }));
-                localStorage.setItem(CACHE_KEY, JSON.stringify(list));
-            } catch (_) {}
+        function renderActiveCommunityBar() {
+            const bar = $("communityBar");
+            bar.classList.remove("no-community");
+
+            const logoHtml = activeCommunity.logoUrl
+                ? `<img src="${esc(activeCommunity.logoUrl)}" alt="">`
+                : initials(activeCommunity.name);
+
+            // LOGO opens community-details.html
+            // NAME opens chats.html for that active community
+            bar.innerHTML = `
+                <div class="active-community">
+                    <div class="community-logo" onclick="event.stopPropagation(); window.location.href='community-details.html?id=${encodeURIComponent(activeCommunity.id)}'">${logoHtml}</div>
+                    <span class="community-name" onclick="event.stopPropagation(); window.location.href='community-chats.html?id=${encodeURIComponent(activeCommunity.id)}'">${esc(activeCommunity.name)}</span>
+                </div>
+                <button class="switch-community-btn" onclick="openSwitchModal()">
+                    <i class="ph ph-arrows-left-right"></i> Switch
+                </button>
+            `;
         }
 
-        /* =====================================================
-           4. RENDER ALL NOTICES IDENTICALLY
-        ===================================================== */
-        function renderNotices() {
+        function renderWelcomeState() {
             const container = $("noticesContainer");
             if (!container) return;
 
-            const actorId = getActorId();
-            const items = Array.from(noticesMap.values()).sort((a, b) => {
-                const ta = toDate(a.createdAt)?.getTime() || 0;
-                const tb = toDate(b.createdAt)?.getTime() || 0;
-                if (ta !== tb) return tb - ta;
-                return a.id.localeCompare(b.id);
+            const welcomeNotices = [
+                {
+                    id: "notifyus-welcome-setup",
+                    title: "You're All Set Up",
+                    message: "Your account is ready. Join or create a community to unlock official announcements, chats, polls, and more.",
+                    authorName: "Notify Us We Chat",
+                    authorPosition: "Official Platform",
+                    authorPhoto: NOTIFY_LOGO,
+                    isDefaultNotice: true
+                },
+                {
+                    id: "notifyus-welcome-one-app",
+                    title: "One App, Every Place",
+                    message: "Whether it's a university, a company, a hospital, a ministry or a village — NotifyUs keeps every community organised, connected, and informed.",
+                    authorName: "Notify Us We Chat",
+                    authorPosition: "Official Platform",
+                    authorPhoto: NOTIFY_LOGO,
+                    isDefaultNotice: true
+                }
+            ];
+
+            cachedNoticesAll = welcomeNotices;
+
+            container.innerHTML = `
+                <div class="default-message">
+                    <i class="ph ph-megaphone"></i>
+                    <h3>Welcome to Notify Us We Chat</h3>
+                    <p>We are glad to have you here. Stay informed and connected — at university, at work, in your community, and in your personal life.</p>
+                    <p>Join a community to see its official announcements here.</p>
+                    <div class="welcome-actions">
+                        <button class="btn-join" onclick="openJoinModal()">Join Community</button>
+                        <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
+                    </div>
+                </div>
+                ${welcomeNotices.map(notice => renderNoticeCard(notice)).join("")}
+            `;
+
+            loadNoticeUserActions(welcomeNotices);
+            // A real view is recorded the first time this signed-in user sees each default notice.
+            welcomeNotices.forEach(notice => {
+                recordNoticeView(notice.id).catch(error =>
+                    console.warn("Default notice view:", error)
+                );
+            });
+        }
+
+        /* =====================================================
+           5. SWITCH COMMUNITY
+        ===================================================== */
+        function openSwitchModal() {
+            const list = $("communityList");
+            list.innerHTML = '';
+
+            userCommunities.forEach(org => {
+                const isActive = activeCommunity && org.id === activeCommunity.id;
+                const logoHtml = org.logoUrl
+                    ? `<img src="${esc(org.logoUrl)}" alt="">`
+                    : initials(org.name);
+
+                const div = document.createElement('div');
+                div.className = `community-option ${isActive ? 'active' : ''}`;
+                div.innerHTML = `
+                    <div class="logo">${logoHtml}</div>
+                    <div class="details">
+                        <h4>${esc(org.name)}</h4>
+                        <p>${esc(org.category || 'Organisation')}</p>
+                    </div>
+                    ${isActive ? '<i class="ph ph-check-circle" style="color:var(--black); font-size:20px;"></i>' : ''}
+                `;
+
+                div.onclick = () => switchCommunity(org.id);
+                list.appendChild(div);
             });
 
-            container.innerHTML = items.map(n => {
-                const likes = Array.isArray(n.likes) ? n.likes : [];
-                const saves = Array.isArray(n.saves) ? n.saves : [];
-                const isLiked = likes.includes(actorId);
-                const isSaved = saves.includes(actorId);
-                const viewsCount = Number(n.viewsCount || 0);
-                const commentsCount = Number(n.commentsCount || 0);
-                const timeText = fmtDate(n.createdAt);
+            $("switchModal").classList.add("active");
+        }
+
+        function closeSwitchModal() {
+            $("switchModal").classList.remove("active");
+        }
+
+        async function switchCommunity(orgId) {
+            closeSwitchModal();
+            if (activeCommunity && orgId === activeCommunity.id) return;
+
+            try {
+                await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: orgId });
+                userProfile.activeCommunityId = orgId;
+
+                activeCommunity = userCommunities.find(o => o.id === orgId);
+                renderActiveCommunityBar();
+                loadNotices();
+
+            } catch (err) {
+                console.error("Failed to switch community:", err);
+                alert("Failed to switch. Please try again.");
+            }
+        }
+
+        /* =====================================================
+           6. JOIN COMMUNITY POPUP
+        ===================================================== */
+        async function openJoinModal() {
+            $("joinModal").classList.add("active");
+            $("joinSearchInput").value = "";
+
+            const list = $("joinCommunityList");
+            list.innerHTML = `<div style="text-align:center;padding:20px;color:var(--gray);font-size:13px;">Loading communities...</div>`;
+
+            try {
+                const snap = await db.collection("organisations").limit(300).get();
+                const joinedIds = new Set(userCommunities.map(c => c.id));
+                allCommunities = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .filter(c => c.name && !joinedIds.has(c.id));
+                renderJoinList();
+            } catch (err) {
+                list.innerHTML = `<div style="text-align:center;padding:20px;color:var(--error-red);font-size:13px;">Failed to load communities.</div>`;
+            }
+        }
+
+        function closeJoinModal() {
+            $("joinModal").classList.remove("active");
+        }
+
+        function renderJoinList() {
+            const term = ($("joinSearchInput").value || "").trim().toLowerCase();
+            const list = $("joinCommunityList");
+
+            const filtered = allCommunities.filter(c => {
+                const name = (c.name || "").toLowerCase();
+                const cat = (c.category || "").toLowerCase();
+                return !term || name.includes(term) || cat.includes(term);
+            });
+
+            if (!filtered.length) {
+                list.innerHTML = `<div style="text-align:center;padding:20px;color:var(--gray);font-size:13px;">No communities found.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(c => {
+                const logoHtml = c.logoUrl
+                    ? `<img src="${esc(c.logoUrl)}" alt="">`
+                    : initials(c.name);
 
                 return `
-                <article class="notice-card" data-id="${esc(n.id)}">
-                    <div class="notice-header-row">
-                        <div class="org-info">
-                            <img src="${esc(n.orgAvatar || NOTIFY_LOGO)}" alt="${esc(n.orgName)}" class="org-avatar">
-                            <div class="org-details">
-                                <div class="org-name-row">
-                                    <span class="org-name">${esc(n.orgName || "Notify Us We Chat")}</span>
-                                    ${n.verified !== false ? '<i class="ph-fill ph-seal-check verified-badge"></i>' : ''}
-                                </div>
-                                ${n.orgPosition ? `<span class="org-position">${esc(n.orgPosition)}</span>` : ''}
-                                <span class="org-handle-time">${esc(n.orgHandle || "@notifyus")} • ${esc(timeText)}</span>
-                            </div>
+                    <div class="community-option">
+                        <div class="logo">${logoHtml}</div>
+                        <div class="details">
+                            <h4>${esc(c.name)}</h4>
+                            <p>${esc(c.category || "Organisation")}</p>
                         </div>
+                        <button class="join-btn" onclick="event.stopPropagation(); joinCommunity('${esc(c.id)}')">Join</button>
                     </div>
-
-                    <div class="notice-content">
-                        ${n.title ? `<div class="notice-title">${esc(n.title)}</div>` : ''}
-                        <p class="notice-body">${esc(n.body || n.content || "")}</p>
-                        ${n.mediaUrl ? `<div class="notice-media"><img src="${esc(n.mediaUrl)}" alt="Notice attachment" loading="lazy"></div>` : ''}
-                    </div>
-
-                    <div class="notice-actions">
-                        <button class="action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${esc(n.id)}')" aria-label="Like">
-                            <i class="${isLiked ? 'ph-fill' : 'ph'} ph-heart"></i>
-                            <span>${likes.length}</span>
-                        </button>
-
-                        <button class="action-btn" onclick="openCommentsModal('${esc(n.id)}')" aria-label="Comments">
-                            <i class="ph ph-chat-circle"></i>
-                            <span>${commentsCount}</span>
-                        </button>
-
-                        <button class="action-btn" onclick="recordView('${esc(n.id)}')" aria-label="Views">
-                            <i class="ph ph-eye"></i>
-                            <span>${viewsCount}</span>
-                        </button>
-
-                        <button class="action-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave('${esc(n.id)}')" aria-label="Save">
-                            <i class="${isSaved ? 'ph-fill' : 'ph'} ph-bookmark-simple"></i>
-                            <span>${saves.length}</span>
-                        </button>
-                    </div>
-                </article>`;
+                `;
             }).join("");
         }
 
-        /* =====================================================
-           5. FIRST-INTERACTION FIRESTORE DOCUMENT CREATION
-        ===================================================== */
-        async function ensureNoticeInFirestore(noticeId) {
-            const docRef = db.collection("notices").doc(noticeId);
-            const snap = await docRef.get();
-            if (snap.exists) return docRef;
-
-            const source = DEFAULT_NOTICES.find(d => d.id === noticeId) || noticesMap.get(noticeId);
-            if (!source) return docRef;
-
-            await docRef.set({
-                id: source.id,
-                isDefault: true,
-                orgName: source.orgName || "Notify Us We Chat",
-                orgPosition: source.orgPosition || "Official Platform Notice",
-                orgHandle: source.orgHandle || "@notifyus",
-                orgAvatar: source.orgAvatar || NOTIFY_LOGO,
-                verified: source.verified !== false,
-                title: source.title || "",
-                body: source.body || "",
-                mediaUrl: source.mediaUrl || "",
-                likes: [],
-                saves: [],
-                viewsCount: 0,
-                commentsCount: 0,
-                createdAt: FV.serverTimestamp()
-            }, { merge: true });
-
-            return docRef;
-        }
-
-        async function toggleLike(noticeId) {
-            const actorId = getActorId();
-            const notice = noticesMap.get(noticeId);
-            if (!notice) return;
-
-            const likes = Array.isArray(notice.likes) ? [...notice.likes] : [];
-            const exists = likes.includes(actorId);
-            notice.likes = exists ? likes.filter(x => x !== actorId) : [...likes, actorId];
-            if (!notice.createdAt) notice.createdAt = new Date();
-
-            renderNotices();
-            writeNoticesCache();
-
+        async function joinCommunity(orgId) {
             try {
-                const ref = await ensureNoticeInFirestore(noticeId);
-                await ref.update({
-                    likes: exists ? FV.arrayRemove(actorId) : FV.arrayUnion(actorId)
-                });
+                const existing = await db.collection("memberships")
+                    .where("userId", "==", currentUser.uid)
+                    .where("organisationId", "==", orgId)
+                    .limit(1).get();
+
+                if (existing.empty) {
+                    await db.collection("memberships").add({
+                        userId: currentUser.uid,
+                        organisationId: orgId,
+                        role: "member",
+                        position: "Member",
+                        joinedAt: FV.serverTimestamp()
+                    });
+
+                    await db.collection("organisations").doc(orgId).update({
+                        membersCount: FV.increment(1)
+                    }).catch(() => {});
+                }
+
+                await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: orgId });
+                userProfile.activeCommunityId = orgId;
+
+                closeJoinModal();
+                await loadCommunityContext();
+
             } catch (err) {
-                console.error("Failed to toggle like:", err);
+                console.error("Join failed:", err);
+                alert("Failed to join community: " + err.message);
             }
         }
 
-        async function toggleSave(noticeId) {
-            const actorId = getActorId();
-            const notice = noticesMap.get(noticeId);
-            if (!notice) return;
+/* =====================================================
+   7. NOTICES
+   COLLECTION: notices
+   FILTER: communityId === activeCommunity.id
+===================================================== */
 
-            const saves = Array.isArray(notice.saves) ? [...notice.saves] : [];
-            const exists = saves.includes(actorId);
-            notice.saves = exists ? saves.filter(x => x !== actorId) : [...saves, actorId];
-            if (!notice.createdAt) notice.createdAt = new Date();
+function loadNotices() {
+    const container = $("noticesContainer");
+    if (!container) return;
 
-            renderNotices();
-            writeNoticesCache();
+    // Stop listening to the previous community
+    if (unsubscribeNotices) {
+        unsubscribeNotices();
+        unsubscribeNotices = null;
+    }
 
-            try {
-                const ref = await ensureNoticeInFirestore(noticeId);
-                await ref.update({
-                    saves: exists ? FV.arrayRemove(actorId) : FV.arrayUnion(actorId)
+    cachedNoticesAll = [];
+
+    // Check active community
+    if (!activeCommunity || !activeCommunity.id) {
+        renderWelcomeState();
+        return;
+    }
+
+    const communityId = activeCommunity.id;
+    const communityName = activeCommunity.name || "your community";
+
+    container.innerHTML = `
+        <div class="default-message">
+            <i class="ph ph-spinner"></i>
+            <h3>Loading notices...</h3>
+            <p>Getting notices from ${esc(communityName)}.</p>
+        </div>
+    `;
+
+    // Listen to notices belonging to the active community
+    unsubscribeNotices = db.collection("notices")
+        .where("communityId", "==", communityId)
+        .onSnapshot((snapshot) => {
+
+            // Prevent an old community listener from updating the page
+            if (!activeCommunity || activeCommunity.id !== communityId) return;
+
+            const notices = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            // Sort newest notices first
+            notices.sort((a, b) => {
+                const dateA = toDate(a.createdAt || a.publishedAt);
+                const dateB = toDate(b.createdAt || b.publishedAt);
+
+                return (dateB ? dateB.getTime() : 0) -
+                       (dateA ? dateA.getTime() : 0);
+            });
+
+            cachedNoticesAll = notices;
+
+            // No notices
+            if (notices.length === 0) {
+                container.innerHTML = `
+                    <div class="default-message">
+                        <i class="ph ph-megaphone"></i>
+                        <h3>No notices yet</h3>
+                        <p>Official notices from ${esc(communityName)} will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Display notices
+            container.innerHTML = notices
+                .map(notice => renderNoticeCard(notice))
+                .join("");
+            loadNoticeUserActions(notices);
+
+            showNoticesDot();
+
+        }, (error) => {
+            console.error("Notice listener failed:", error);
+
+            container.innerHTML = `
+                <div class="default-message">
+                    <i class="ph ph-warning-circle"></i>
+                    <h3>Unable to load notices</h3>
+                    <p>${esc(error.message || "Please try again.")}</p>
+                    <button class="btn-join" onclick="loadNotices()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        });
+}
+
+/* =====================================================
+   7. NOTICES — INTERACTIVE FIRESTORE VERSION
+
+   Collections:
+   notices
+   notices/{noticeId}/likes/{userId}
+   notices/{noticeId}/saves/{userId}
+   notices/{noticeId}/views/{userId}
+   notices/{noticeId}/comments/{commentId}
+===================================================== */
+
+/* ---------- SHARED STATE ---------- */
+
+let noticeCommentsUnsubscribe = null;
+let activeCommentNoticeId = null;
+let noticeViewerCreated = new Set();
+
+
+/* ---------- CREATE THE VIEWER AND COMMENTS MODALS ---------- */
+
+(function createNoticeOverlays() {
+    if (document.getElementById("noticeMediaViewer")) return;
+
+    const styles = document.createElement("style");
+
+    styles.textContent = `
+
+        /* ==============================
+           NOTICE PROFILE & ACTIONS
+        ============================== */
+
+        .notice-person-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e5e7eb;
+            border: 1px solid #e5e5e5;
+            flex-shrink: 0;
+        }
+
+        .notice-person-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #334155;
+            background: #e8eef8;
+        }
+
+        .notice-delete-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d32f2f;
+            font-size: 21px;
+            background: transparent;
+        }
+
+        .notice-delete-btn:hover {
+            background: #fff0f0;
+        }
+
+        .notice-action-active {
+            color: #d32f2f !important;
+        }
+
+        .notice-action-active.save-active {
+            color: #1a73e8 !important;
+        }
+
+        .notice-action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 0;
+            padding: 6px 5px;
+            color: #666;
+            font-size: 12px;
+            border-radius: 20px;
+        }
+
+        .notice-action-btn i {
+            font-size: 19px;
+        }
+
+        .notice-action-btn:disabled {
+            opacity: .5;
+        }
+
+        .notice-media img,
+        .notice-media video {
+            cursor: zoom-in;
+        }
+
+        .notice-file a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #1a73e8;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 12px;
+            background: #f5f7fa;
+            border-radius: 9px;
+            overflow-wrap: anywhere;
+        }
+
+
+        /* ==============================
+           MEDIA VIEWER
+        ============================== */
+
+        .notice-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: rgba(0,0,0,.88);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .notice-overlay.active {
+            display: flex;
+        }
+
+        .notice-viewer-content {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            max-height: 92vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notice-viewer-content img,
+        .notice-viewer-content video {
+            max-width: 100%;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .notice-overlay-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            z-index: 5;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            color: white;
+            background: rgba(255,255,255,.18);
+            font-size: 25px;
+        }
+
+
+        /* ==============================
+           COMMENTS MODAL
+        ============================== */
+
+        .notice-comments-panel {
+            background: #fff;
+            width: 100%;
+            max-width: 580px;
+            height: min(680px, 85vh);
+            max-height: 85vh;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: #111827;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+        }
+
+        /* Header */
+
+        .notice-comments-header {
+            padding: 17px 20px;
+            min-height: 62px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eeeeee;
+            flex-shrink: 0;
+        }
+
+        .notice-comments-header h3 {
+            font-size: 19px;
+            font-weight: 800;
+            margin: 0;
+            color: #111827;
+        }
+
+        .notice-comments-header button {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #555;
+            font-size: 22px;
+            background: transparent;
+        }
+
+        .notice-comments-header button:hover {
+            background: #f3f4f6;
+        }
+
+
+        /* Scrollable comments area */
+
+        .notice-comments-list {
+            padding: 18px 16px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex: 1;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #fff;
+            overscroll-behavior: contain;
+        }
+
+        .notice-comments-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .notice-comments-list::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+
+
+        /* Individual comment */
+
+        .notice-comment {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            width: 100%;
+            margin: 0;
+            flex: 0 0 auto;
+        }
+
+        .notice-comment img,
+        .notice-comment-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .notice-comment-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8eef8;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+
+        /* Comment bubble */
+
+        .notice-comment-body {
+            background: #f3f4f6;
+            border-radius: 5px 17px 17px 17px;
+            padding: 11px 14px;
+            min-width: 0;
+            max-width: calc(100% - 50px);
+            flex: 1;
+            height: auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+
+        /* Commenter's name */
+
+        .notice-comment-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #172033;
+            margin: 0 0 6px;
+            padding: 0;
+            text-align: left;
+            width: 100%;
+            line-height: 1.4;
+        }
+
+
+        /* Actual message */
+
+        .notice-comment-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #30343b;
+            overflow-wrap: anywhere;
+            word-break: normal;
+            white-space: pre-wrap;
+            text-align: left;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        /* Time */
+
+        .notice-comment-time {
+            color: #8a8f98;
+            font-size: 11px;
+            margin-top: 8px;
+            text-align: left;
+            width: 100%;
+            line-height: 1.3;
+        }
+
+
+        /* Empty comments */
+
+        .notice-comment-empty {
+            text-align: center;
+            color: #8a8f98;
+            font-size: 13px;
+            padding: 35px 10px;
+            margin: auto;
+        }
+
+
+        /* ==============================
+           COMMENT INPUT AREA
+        ============================== */
+
+        .notice-comment-form {
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #eeeeee;
+            background: #fff;
+            flex-shrink: 0;
+        }
+
+        .notice-comment-form input {
+            flex: 1;
+            min-width: 0;
+            height: 48px;
+            border: 1px solid #dedede;
+            border-radius: 28px;
+            padding: 0 17px;
+            outline: none;
+            font-size: 14px;
+            color: #222;
+            background: #fff;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .notice-comment-form input:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26,115,232,.08);
+        }
+
+        .notice-comment-form button {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            border-radius: 50%;
+            background: #1a73e8;
+            color: white;
+            font-size: 21px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background .2s, transform .2s;
+        }
+
+        .notice-comment-form button:hover {
+            background: #155fc0;
+            transform: scale(1.04);
+        }
+
+        .notice-comment-form button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+
+        /* ==============================
+           MOBILE RESPONSIVENESS
+        ============================== */
+
+        @media (max-width: 600px) {
+
+            .notice-comments-panel {
+                width: 100%;
+                max-width: 100%;
+                height: 82vh;
+                max-height: 82vh;
+                border-radius: 22px;
+            }
+
+            .notice-comments-header {
+                padding: 15px 17px;
+            }
+
+            .notice-comments-header h3 {
+                font-size: 18px;
+            }
+
+            .notice-comments-list {
+                padding: 15px 12px;
+                gap: 15px;
+            }
+
+            .notice-comment img,
+            .notice-comment-avatar {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+            }
+
+            .notice-comment-body {
+                padding: 10px 12px;
+                border-radius: 5px 15px 15px 15px;
+            }
+
+            .notice-comment-name {
+                font-size: 12px;
+            }
+
+            .notice-comment-text {
+                font-size: 14px;
+            }
+
+            .notice-comment-form {
+                padding: 11px 12px;
+                gap: 8px;
+            }
+
+            .notice-comment-form input {
+                height: 46px;
+                font-size: 13px;
+            }
+
+            .notice-comment-form button {
+                width: 46px;
+                height: 46px;
+                min-width: 46px;
+            }
+        }
+
+    `;
+
+    document.head.appendChild(styles);
+
+    document.body.insertAdjacentHTML("beforeend", `
+
+        <!-- MEDIA VIEWER -->
+
+        <div class="notice-overlay"
+             id="noticeMediaViewer"
+             onclick="closeNoticeMediaViewer()">
+
+            <button class="notice-overlay-close"
+                    onclick="closeNoticeMediaViewer()">
+                <i class="ph ph-x"></i>
+            </button>
+
+            <div class="notice-viewer-content"
+                 id="noticeViewerContent"
+                 onclick="event.stopPropagation()">
+            </div>
+
+        </div>
+
+
+        <!-- COMMENTS MODAL -->
+
+        <div class="notice-overlay"
+             id="noticeCommentsOverlay"
+             onclick="closeNoticeComments()"
+             style="background:rgba(0,0,0,.55);">
+
+            <div class="notice-comments-panel"
+                 onclick="event.stopPropagation()">
+
+                <div class="notice-comments-header">
+
+                    <h3>Comments</h3>
+
+                    <button onclick="closeNoticeComments()"
+                            aria-label="Close comments">
+                        <i class="ph ph-x"></i>
+                    </button>
+
+                </div>
+
+
+                <div class="notice-comments-list"
+                     id="noticeCommentsList">
+
+                    <div class="notice-comment-empty">
+                        Loading comments...
+                    </div>
+
+                </div>
+
+
+                <form class="notice-comment-form"
+                      onsubmit="submitNoticeComment(event)">
+
+                    <input id="noticeCommentInput"
+                           type="text"
+                           maxlength="1000"
+                           placeholder="Write a comment..."
+                           autocomplete="off"
+                           required>
+
+                    <button type="submit"
+                            aria-label="Send comment">
+
+                        <i class="ph ph-paper-plane-right"></i>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    `);
+
+})();
+
+
+/* ---------- PROFILE PHOTO ---------- */
+
+function noticeAvatar(photo, name) {
+    const safeName = esc(name || "User");
+    const initial = esc(
+        (name || "U").trim().charAt(0).toUpperCase()
+    );
+
+    // Use the Firestore photoURL
+    const photoURL = photo ? String(photo).trim() : "";
+
+    if (photoURL) {
+        return `
+            <img
+                src="${esc(photoURL)}"
+                alt="${safeName}"
+                class="notice-person-avatar"
+                onerror="this.outerHTML='<div class=&quot;notice-person-avatar notice-person-fallback&quot;>${initial}</div>'"
+            >
+        `;
+    }
+
+    // Show the user's initial if no photo exists
+    return `
+        <div class="notice-person-avatar notice-person-fallback">
+            ${initial}
+        </div>
+    `;
+}
+
+
+/* ---------- LOAD NOTICES ---------- */
+
+function loadNotices() {
+    const container = $("noticesContainer");
+    if (!container) return;
+
+    if (unsubscribeNotices) {
+        unsubscribeNotices();
+        unsubscribeNotices = null;
+    }
+
+    cachedNoticesAll = [];
+
+    if (!activeCommunity || !activeCommunity.id) {
+        renderWelcomeState();
+        return;
+    }
+
+    const communityId = activeCommunity.id;
+    const communityName = activeCommunity.name || "your community";
+
+    container.innerHTML = `
+        <div class="default-message">
+            <i class="ph ph-spinner"></i>
+            <h3>Loading notices...</h3>
+            <p>Getting notices from ${esc(communityName)}.</p>
+        </div>
+    `;
+
+    unsubscribeNotices = db.collection("notices")
+        .where("communityId", "==", communityId)
+        .onSnapshot(async (snapshot) => {
+
+            if (!activeCommunity ||
+                activeCommunity.id !== communityId) return;
+
+            const notices = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            notices.sort((a, b) => {
+                const dateA = toDate(a.createdAt || a.publishedAt);
+                const dateB = toDate(b.createdAt || b.publishedAt);
+
+                return (dateB ? dateB.getTime() : 0) -
+                       (dateA ? dateA.getTime() : 0);
+            });
+
+            cachedNoticesAll = notices;
+
+            if (!notices.length) {
+                container.innerHTML = `
+                    <div class="default-message">
+                        <i class="ph ph-megaphone"></i>
+                        <h3>No notices yet</h3>
+                        <p>Official notices from ${esc(communityName)} will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = notices
+                .map(notice => renderNoticeCard(notice))
+                .join("");
+
+            showNoticesDot();
+
+            /*
+             * Record one view per signed-in user per notice.
+             * The subcollection prevents repeat counting on reloads.
+             */
+            for (const notice of notices) {
+                recordNoticeView(notice.id).catch(err => {
+                    console.warn("View recording failed:", err);
                 });
-            } catch (err) {
-                console.error("Failed to toggle save:", err);
             }
+
+        }, (error) => {
+            console.error("Notice listener failed:", error);
+
+            container.innerHTML = `
+                <div class="default-message">
+                    <i class="ph ph-warning-circle"></i>
+                    <h3>Unable to load notices</h3>
+                    <p>${esc(error.message || "Please try again.")}</p>
+                    <button class="btn-join" onclick="loadNotices()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        });
+}
+
+
+/* ---------- RENDER NOTICE CARD ---------- */
+
+function renderNoticeCard(notice) {
+    const authorName = notice.authorName || "Community member";
+
+    const authorPhoto =
+        notice.authorPhoto ||
+        notice.authorPhotoURL ||
+        notice.photoURL ||
+        "";
+
+    const authorPosition =
+        notice.authorPosition ||
+        notice.authorRole ||
+        "Community member";
+
+    const dateStr = notice.createdAt || notice.publishedAt
+        ? fmtDate(notice.createdAt || notice.publishedAt)
+        : (notice.isDefaultNotice ? "Platform notice" : "Just now");
+
+    const textContent =
+        notice.message ||
+        notice.body ||
+        notice.summary ||
+        "";
+
+    const isLongText = textContent.length > 150;
+
+    let attachments = Array.isArray(notice.attachments)
+        ? [...notice.attachments]
+        : [];
+
+    if (!attachments.length && notice.imageUrl) {
+        attachments.push({
+            url: notice.imageUrl,
+            type: "image",
+            name: "Notice image"
+        });
+    }
+
+    if (!attachments.length && notice.fileUrl) {
+        attachments.push({
+            url: notice.fileUrl,
+            type: "file",
+            name: "Notice attachment"
+        });
+    }
+
+    const mediaHtml = attachments.map(attachment => {
+        if (!attachment.url) return "";
+
+        const url = esc(attachment.url);
+        const name = esc(attachment.name || "Attachment");
+        const type = (attachment.type || "").toLowerCase();
+
+        if (type === "image") {
+            return `
+                <div class="notice-media">
+                    <img
+                        src="${url}"
+                        alt="${name}"
+                        loading="lazy"
+                        onclick="openNoticeMediaViewer('image', '${url}')"
+                    >
+                </div>
+            `;
         }
 
-        async function recordView(noticeId) {
-            if (viewedInSession.has(noticeId)) return;
-            viewedInSession.add(noticeId);
-
-            const notice = noticesMap.get(noticeId);
-            if (!notice) return;
-
-            notice.viewsCount = Number(notice.viewsCount || 0) + 1;
-            if (!notice.createdAt) notice.createdAt = new Date();
-
-            renderNotices();
-            writeNoticesCache();
-
-            try {
-                const ref = await ensureNoticeInFirestore(noticeId);
-                await ref.update({ viewsCount: FV.increment(1) });
-            } catch (err) {
-                console.error("Failed to record view:", err);
-            }
+        if (type === "video") {
+            return `
+                <div class="notice-media">
+                    <video
+                        src="${url}"
+                        controls
+                        playsinline
+                        preload="metadata"
+                        onclick="openNoticeMediaViewer('video', '${url}')"
+                        style="width:100%;display:block;cursor:zoom-in;"
+                    ></video>
+                </div>
+            `;
         }
 
-        /* =====================================================
-           6. COMMENTS ON ANY NOTICE (DEFAULT OR REAL)
-        ===================================================== */
-        function openCommentsModal(noticeId) {
-            activeCommentNoticeId = noticeId;
-            recordView(noticeId);
-            $("commentsModal").classList.add("active");
-            $("commentsList").innerHTML = `<div class="search-empty">Loading comments...</div>`;
+        if (type === "audio") {
+            return `
+                <div class="notice-media">
+                    <audio src="${url}" controls preload="metadata"
+                           style="width:100%;"></audio>
+                </div>
+            `;
+        }
 
-            if (commentsUnsub) commentsUnsub();
-            commentsUnsub = db.collection("notices").doc(noticeId)
-                .collection("comments")
-                .orderBy("createdAt", "asc")
-                .onSnapshot(snap => {
-                    if (snap.empty) {
-                        $("commentsList").innerHTML = `<div class="search-empty">No comments yet. Start the conversation!</div>`;
-                        return;
-                    }
-                    $("commentsList").innerHTML = snap.docs.map(doc => {
-                        const c = doc.data();
-                        return `
-                        <div class="comment-item">
-                            <div class="comment-meta">
-                                <span class="comment-author">${esc(c.authorName || "Member")}</span>
-                                <span>${esc(fmtDate(c.createdAt))}</span>
-                            </div>
-                            <div class="comment-body">${esc(c.text)}</div>
-                        </div>`;
-                    }).join("");
+        return `
+            <div class="notice-file">
+                <a href="${url}"
+                   download="${name}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <i class="ph ph-download-simple"
+                       style="font-size:21px;"></i>
+                    <span>${name}</span>
+                    <span style="margin-left:auto;">Download</span>
+                </a>
+            </div>
+        `;
+    }).join("");
+
+    const isOwner =
+        currentUser &&
+        notice.authorId === currentUser.uid;
+
+    const liked = !!notice._liked;
+    const saved = !!notice._saved;
+
+    return `
+        <article class="notice-card" id="notice-${esc(notice.id)}">
+
+            <div class="notice-header-row">
+                <div class="org-info">
+
+                    ${noticeAvatar(authorPhoto, authorName)}
+
+                    <div class="org-details">
+                        <div class="org-name-row">
+                            <span class="org-name"
+                                  style="color:var(--black);">
+                                ${esc(authorName)}
+                            </span>
+                        </div>
+
+                        <span class="org-position">
+                            ${esc(authorPosition)}
+                        </span>
+
+                        <span class="org-handle-time">
+                            ${esc(dateStr)}
+                        </span>
+                    </div>
+                </div>
+
+                ${
+                    isOwner
+                    ? `
+                        <button class="notice-delete-btn"
+                                onclick="deleteNotice('${esc(notice.id)}')"
+                                title="Delete notice"
+                                aria-label="Delete notice">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    `
+                    : ""
+                }
+            </div>
+
+            <div class="notice-content">
+                <div class="notice-title">
+                    ${esc(notice.title || "Untitled Notice")}
+                </div>
+
+                <div
+                    class="text-body ${isLongText ? "text-truncated" : ""}"
+                    id="text-body-${esc(notice.id)}"
+                >${esc(textContent)}</div>
+
+                ${
+                    isLongText
+                    ? `<button class="read-more-btn"
+                               onclick="toggleReadMore('${esc(notice.id)}')">
+                           Read more
+                       </button>`
+                    : ""
+                }
+            </div>
+
+            ${mediaHtml}
+
+            <div class="notice-actions">
+
+                <button class="notice-action-btn ${liked ? "notice-action-active" : ""}"
+                        onclick="toggleNoticeLike('${esc(notice.id)}')">
+                    <i class="ph ${liked ? "ph-fill" : "ph-heart"}"></i>
+                    <span>${Number(notice.likes || 0)}</span>
+                </button>
+
+                <button class="notice-action-btn"
+                        onclick="showNoticeViews('${esc(notice.id)}')">
+                    <i class="ph ph-eye"></i>
+                    <span>${Number(notice.views || 0)}</span>
+                </button>
+
+                <button class="notice-action-btn"
+                        onclick="openNoticeComments('${esc(notice.id)}')">
+                    <i class="ph ph-chat-circle"></i>
+                    <span>${Number(notice.comments || 0)}</span>
+                </button>
+
+                <button class="notice-action-btn ${saved ? "notice-action-active save-active" : ""}"
+                        onclick="toggleNoticeSave('${esc(notice.id)}')">
+                    <i class="ph ${saved ? "ph-fill ph-bookmark-simple" : "ph-bookmark-simple"}"></i>
+                    <span>${Number(notice.saves || 0)}</span>
+                </button>
+
+            </div>
+        </article>
+    `;
+}
+
+
+/* ---------- READ MORE / READ LESS ---------- */
+
+window.toggleReadMore = function(noticeId) {
+    const textBody = $(`text-body-${noticeId}`);
+    if (!textBody) return;
+
+    const button = textBody.nextElementSibling;
+    if (!button) return;
+
+    textBody.classList.toggle("text-truncated");
+    button.textContent =
+        textBody.classList.contains("text-truncated")
+            ? "Read more"
+            : "Read less";
+};
+
+
+/* ---------- RE-RENDER A SINGLE NOTICE ---------- */
+
+function refreshNoticeCard(noticeId) {
+    const notice = cachedNoticesAll.find(n => n.id === noticeId);
+    if (!notice) return;
+
+    const card = $(`notice-${noticeId}`);
+    if (!card) return;
+
+    const newCard = document.createElement("div");
+    newCard.innerHTML = renderNoticeCard(notice);
+
+    const replacement = newCard.firstElementChild;
+    if (replacement) card.replaceWith(replacement);
+}
+
+
+/* ---------- LAZY-CREATE PLATFORM DEFAULT NOTICE ---------- */
+async function ensureDefaultNoticeDocument(noticeId) {
+    const notice = cachedNoticesAll.find(item => item.id === noticeId);
+    if (!notice || !notice.isDefaultNotice) return db.collection("notices").doc(noticeId);
+
+    const ref = db.collection("notices").doc(noticeId);
+    const snap = await ref.get();
+    if (!snap.exists) {
+        await ref.set({
+            isPlatformDefault: true,
+            title: notice.title,
+            message: notice.message,
+            authorId: "notifyus-platform",
+            authorName: "Notify Us We Chat",
+            authorPosition: "Official Platform",
+            authorPhoto: NOTIFY_LOGO,
+            communityId: "__platform__",
+            createdAt: FV.serverTimestamp(),
+            likes: 0,
+            views: 0,
+            comments: 0,
+            saves: 0
+        });
+    }
+    return ref;
+}
+
+/* ---------- RECORD VIEWS ---------- */
+
+async function recordNoticeView(noticeId) {
+    if (!currentUser) return;
+
+    if (noticeViewerCreated.has(noticeId)) return;
+    noticeViewerCreated.add(noticeId);
+
+    const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+    const viewerRef = noticeRef.collection("views").doc(currentUser.uid);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const viewerSnap = await transaction.get(viewerRef);
+
+            if (viewerSnap.exists) return;
+
+            transaction.set(viewerRef, {
+                userId: currentUser.uid,
+                viewedAt: FV.serverTimestamp()
+            });
+
+            transaction.update(noticeRef, {
+                views: FV.increment(1)
+            });
+        });
+    } catch (error) {
+        noticeViewerCreated.delete(noticeId);
+        console.warn("Could not record notice view:", error);
+    }
+}
+
+
+/* ---------- LIKES ---------- */
+
+window.toggleNoticeLike = async function(noticeId) {
+    if (!currentUser) {
+        alert("Please sign in to like this notice.");
+        return;
+    }
+
+    const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+    const likeRef = noticeRef.collection("likes").doc(currentUser.uid);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const [noticeSnap, likeSnap] = await Promise.all([
+                transaction.get(noticeRef),
+                transaction.get(likeRef)
+            ]);
+
+            if (!noticeSnap.exists) throw new Error("Notice not found.");
+
+            if (likeSnap.exists) {
+                transaction.delete(likeRef);
+                transaction.update(noticeRef, {
+                    likes: FV.increment(-1)
                 });
-        }
-
-        function closeCommentsModal() {
-            $("commentsModal").classList.remove("active");
-            activeCommentNoticeId = null;
-            if (commentsUnsub) {
-                commentsUnsub();
-                commentsUnsub = null;
-            }
-        }
-
-        async function submitNoticeComment(e) {
-            e.preventDefault();
-            const input = $("commentInput");
-            const text = input.value.trim();
-            if (!text || !activeCommentNoticeId) return;
-
-            const noticeId = activeCommentNoticeId;
-            input.value = "";
-
-            const notice = noticesMap.get(noticeId);
-            if (notice) {
-                notice.commentsCount = Number(notice.commentsCount || 0) + 1;
-                if (!notice.createdAt) notice.createdAt = new Date();
-                renderNotices();
-                writeNoticesCache();
-            }
-
-            try {
-                const ref = await ensureNoticeInFirestore(noticeId);
-                await ref.collection("comments").add({
-                    text,
-                    authorId: getActorId(),
-                    authorName: auth.currentUser?.displayName || auth.currentUser?.email?.split("@")[0] || "Community Member",
+            } else {
+                transaction.set(likeRef, {
+                    userId: currentUser.uid,
                     createdAt: FV.serverTimestamp()
                 });
-                await ref.update({ commentsCount: FV.increment(1) });
-            } catch (err) {
-                console.error("Failed to post comment:", err);
-            }
-        }
 
-        /* =====================================================
-           7. LIVE FIRESTORE SYNC & ELAPSED TIME REFRESH
-        ===================================================== */
-        function listenToNotices() {
-            db.collection("notices").onSnapshot(snap => {
-                snap.docChanges().forEach(change => {
-                    const data = { id: change.doc.id, ...change.doc.data() };
-                    if (change.type === "removed") {
-                        const def = DEFAULT_NOTICES.find(d => d.id === data.id);
-                        if (def) noticesMap.set(def.id, { ...def });
-                        else noticesMap.delete(data.id);
-                    } else {
-                        noticesMap.set(data.id, data);
-                    }
+                transaction.update(noticeRef, {
+                    likes: FV.increment(1)
                 });
-                renderNotices();
-                writeNoticesCache();
-            });
+            }
+        });
 
-            // Keep relative timestamps ("Xm ago", "Xh ago") accurate without re-fetching
-            setInterval(renderNotices, 30000);
+        const notice = cachedNoticesAll.find(n => n.id === noticeId);
+        if (notice) notice._liked = !notice._liked;
+
+        refreshNoticeCard(noticeId);
+
+    } catch (error) {
+        console.error("Like failed:", error);
+        alert("Could not update like: " + error.message);
+    }
+};
+
+
+/* ---------- SAVES ---------- */
+
+window.toggleNoticeSave = async function(noticeId) {
+    if (!currentUser) {
+        alert("Please sign in to save this notice.");
+        return;
+    }
+
+    const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+    const saveRef = noticeRef.collection("saves").doc(currentUser.uid);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const [noticeSnap, saveSnap] = await Promise.all([
+                transaction.get(noticeRef),
+                transaction.get(saveRef)
+            ]);
+
+            if (!noticeSnap.exists) throw new Error("Notice not found.");
+
+            if (saveSnap.exists) {
+                transaction.delete(saveRef);
+                transaction.update(noticeRef, {
+                    saves: FV.increment(-1)
+                });
+            } else {
+                transaction.set(saveRef, {
+                    userId: currentUser.uid,
+                    createdAt: FV.serverTimestamp()
+                });
+
+                transaction.update(noticeRef, {
+                    saves: FV.increment(1)
+                });
+            }
+        });
+
+        const notice = cachedNoticesAll.find(n => n.id === noticeId);
+        if (notice) notice._saved = !notice._saved;
+
+        refreshNoticeCard(noticeId);
+
+    } catch (error) {
+        console.error("Save failed:", error);
+        alert("Could not update saved notice: " + error.message);
+    }
+};
+
+
+/* ---------- LOAD CURRENT USER'S LIKE/SAVE STATE ---------- */
+
+async function loadNoticeUserActions(notices) {
+    if (!currentUser) return;
+
+    await Promise.all(notices.map(async notice => {
+        try {
+            const noticeRef = db.collection("notices").doc(notice.id);
+
+            const [likeSnap, saveSnap] = await Promise.all([
+                noticeRef.collection("likes").doc(currentUser.uid).get(),
+                noticeRef.collection("saves").doc(currentUser.uid).get()
+            ]);
+
+            notice._liked = likeSnap.exists;
+            notice._saved = saveSnap.exists;
+
+        } catch (error) {
+            console.warn("Could not load notice actions:", error);
         }
+    }));
 
-        /* =====================================================
-           8. PWA INSTALLATION HANDLER (IN FRONT OF RAISE A CONCERN)
-        ===================================================== */
-        (function setupInstallButton() {
-            const installButton = $("installAppBtn");
-            if (!installButton) return;
+    const container = $("noticesContainer");
 
-            let deferredPrompt = null;
-            installButton.hidden = false;
+    if (container && activeCommunity) {
+        container.innerHTML = notices
+            .map(notice => renderNoticeCard(notice))
+            .join("");
+    }
+}
 
-            if ("serviceWorker" in navigator) {
-                navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+/* ---------- EXPAND IMAGE / VIDEO ---------- */
+
+window.openNoticeMediaViewer = function(type, url) {
+    const viewer = $("noticeMediaViewer");
+    const content = $("noticeViewerContent");
+
+    if (!viewer || !content) return;
+
+    const safeUrl = esc(url);
+
+    content.innerHTML = type === "video"
+        ? `<video src="${safeUrl}" controls autoplay playsinline></video>`
+        : `<img src="${safeUrl}" alt="Expanded notice media">`;
+
+    viewer.classList.add("active");
+    document.body.style.overflow = "hidden";
+};
+
+window.closeNoticeMediaViewer = function() {
+    const viewer = $("noticeMediaViewer");
+    const content = $("noticeViewerContent");
+
+    if (!viewer) return;
+
+    const video = content?.querySelector("video");
+    if (video) video.pause();
+
+    if (content) content.innerHTML = "";
+
+    viewer.classList.remove("active");
+    document.body.style.overflow = "";
+};
+
+
+/* ---------- COMMENTS ---------- */
+
+window.openNoticeComments = function(noticeId) {
+    activeCommentNoticeId = noticeId;
+
+    const overlay = $("noticeCommentsOverlay");
+    const list = $("noticeCommentsList");
+
+    if (!overlay || !list) return;
+
+    overlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+
+    if (noticeCommentsUnsubscribe) {
+        noticeCommentsUnsubscribe();
+        noticeCommentsUnsubscribe = null;
+    }
+
+    list.innerHTML = `
+        <div class="notice-comment-empty">Loading comments...</div>
+    `;
+
+    noticeCommentsUnsubscribe = db.collection("notices")
+        .doc(noticeId)
+        .collection("comments")
+        .orderBy("createdAt", "asc")
+        .onSnapshot(snapshot => {
+            if (activeCommentNoticeId !== noticeId) return;
+
+            if (snapshot.empty) {
+                list.innerHTML = `
+                    <div class="notice-comment-empty">
+                        No comments yet. Be the first to comment.
+                    </div>
+                `;
+                return;
             }
 
-            window.addEventListener("beforeinstallprompt", event => {
-                event.preventDefault();
-                deferredPrompt = event;
+            list.innerHTML = snapshot.docs.map(doc => {
+                const comment = doc.data();
+                const name = comment.authorName || "User";
+                const photo = comment.authorPhoto || "";
+
+                return `
+                    <div class="notice-comment">
+                        ${noticeAvatar(photo, name)}
+
+                        <div class="notice-comment-body">
+                            <div class="notice-comment-name">
+                                ${esc(name)}
+                            </div>
+
+                            <div class="notice-comment-text">
+                                ${esc(comment.text || "")}
+                            </div>
+
+                            <div class="notice-comment-time">
+                                ${esc(fmtDate(comment.createdAt))}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            list.scrollTop = list.scrollHeight;
+
+        }, error => {
+            console.error("Comments listener failed:", error);
+            list.innerHTML = `
+                <div class="notice-comment-empty">
+                    Unable to load comments: ${esc(error.message)}
+                </div>
+            `;
+        });
+};
+
+
+window.closeNoticeComments = function() {
+    if (noticeCommentsUnsubscribe) {
+        noticeCommentsUnsubscribe();
+        noticeCommentsUnsubscribe = null;
+    }
+
+    activeCommentNoticeId = null;
+
+    $("noticeCommentsOverlay")?.classList.remove("active");
+    document.body.style.overflow = "";
+};
+
+
+window.submitNoticeComment = async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        alert("Please sign in to comment.");
+        return;
+    }
+
+    const noticeId = activeCommentNoticeId;
+    const input = $("noticeCommentInput");
+
+    if (!noticeId || !input) return;
+
+    const text = input.value.trim();
+    if (!text) return;
+
+    const sendButton = event.submitter;
+    if (sendButton) sendButton.disabled = true;
+
+    try {
+        const noticeRef = await ensureDefaultNoticeDocument(noticeId);
+        const commentRef = noticeRef.collection("comments").doc();
+
+        const commentData = {
+            userId: currentUser.uid,
+            authorId: currentUser.uid,
+            authorName: userProfile.fullName ||
+                        currentUser.displayName ||
+                        "Community member",
+            authorPhoto:
+                userProfile.photoURL ||
+                userProfile.profilePicture ||
+                userProfile.photoUrl ||
+                userProfile.avatarUrl ||
+                currentUser.photoURL ||
+                "",
+            text: text,
+            createdAt: FV.serverTimestamp()
+        };
+
+        await db.runTransaction(async transaction => {
+            const noticeSnap = await transaction.get(noticeRef);
+
+            if (!noticeSnap.exists) {
+                throw new Error("This notice no longer exists.");
+            }
+
+            transaction.set(commentRef, commentData);
+
+            transaction.update(noticeRef, {
+                comments: FV.increment(1)
             });
+        });
 
-            installButton.addEventListener("click", async () => {
-                if (deferredPrompt) {
-                    const promptEvent = deferredPrompt;
-                    deferredPrompt = null;
-                    try {
-                        await promptEvent.prompt();
-                        await promptEvent.userChoice;
-                    } catch (error) {
-                        console.error("Installation error:", error);
-                    }
-                    return;
-                }
+        input.value = "";
 
-                if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-                    alert(
-                        "Install Notify Us We Chat:\n\n" +
-                        "1. Open in Safari.\n" +
-                        "2. Tap Share.\n" +
-                        "3. Select Add to Home Screen.\n" +
-                        "4. Tap Add."
-                    );
-                    return;
-                }
+    } catch (error) {
+        console.error("Comment failed:", error);
+        alert("Could not send comment: " + error.message);
 
-                alert(
-                    "To install or reinstall Notify Us We Chat:\n\n" +
-                    "Open your browser's three-dot menu and select " +
-                    "Install app or Add to Home screen, if available."
-                );
-            });
+    } finally {
+        if (sendButton) sendButton.disabled = false;
+    }
+};
 
-            window.addEventListener("appinstalled", () => {
-                deferredPrompt = null;
-                installButton.hidden = false;
-            });
-        })();
+
+/* ---------- SHOW VIEW COUNT ---------- */
+
+window.showNoticeViews = function(noticeId) {
+    const notice = cachedNoticesAll.find(n => n.id === noticeId);
+    if (!notice) return;
+
+    alert(
+        "This notice has been viewed " +
+        Number(notice.views || 0) +
+        " times."
+    );
+};
+
+
+/* ---------- DELETE NOTICE AND ITS SUBCOLLECTIONS ---------- */
+
+async function deleteNoticeSubcollection(noticeRef, collectionName) {
+    const childRef = noticeRef.collection(collectionName);
+    const snapshot = await childRef.get();
+
+    let batch = db.batch();
+    let count = 0;
+
+    for (const doc of snapshot.docs) {
+        batch.delete(doc.ref);
+        count++;
+
+        if (count === 400) {
+            await batch.commit();
+            batch = db.batch();
+            count = 0;
+        }
+    }
+
+    if (count > 0) {
+        await batch.commit();
+    }
+}
+
+
+window.deleteNotice = async function(noticeId) {
+    if (!currentUser) return;
+
+    const notice = cachedNoticesAll.find(n => n.id === noticeId);
+
+    if (!notice || notice.authorId !== currentUser.uid) {
+        alert("Only the person who published this notice can delete it.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Delete this notice permanently? Its comments, likes and saves will also be deleted."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const noticeRef = db.collection("notices").doc(noticeId);
+
+        // Confirm ownership again directly from Firestore.
+        const latest = await noticeRef.get();
+
+        if (!latest.exists) {
+            alert("This notice has already been deleted.");
+            return;
+        }
+
+        if (latest.data().authorId !== currentUser.uid) {
+            alert("You are not allowed to delete this notice.");
+            return;
+        }
+
+        await Promise.all([
+            deleteNoticeSubcollection(noticeRef, "likes"),
+            deleteNoticeSubcollection(noticeRef, "saves"),
+            deleteNoticeSubcollection(noticeRef, "views"),
+            deleteNoticeSubcollection(noticeRef, "comments")
+        ]);
+
+        await noticeRef.delete();
+
+        alert("Notice deleted successfully.");
+
+    } catch (error) {
+        console.error("Delete notice failed:", error);
+        alert("Unable to delete notice: " + error.message);
+    }
+};
+
+
+/* ---------- MAKE FUNCTIONS ACCESSIBLE ---------- */
+
+window.loadNotices = loadNotices;
+window.renderNoticeCard = renderNoticeCard;
+
+
+
+        
 
         /* =====================================================
-           9. MODALS & SEARCH HELPERS
+           8. BADGES & RED DOTS
         ===================================================== */
-        function openSwitchModal() { $("switchModal").classList.add("active"); }
-        function closeSwitchModal() { $("switchModal").classList.remove("active"); }
-        function openJoinModal() { $("joinModal").classList.add("active"); }
-        function closeJoinModal() { $("joinModal").classList.remove("active"); }
+        async function loadBadges() {
+            try {
+                const notifSnap = await db.collection("notifications")
+                    .where("userId", "==", currentUser.uid)
+                    .where("read", "==", false)
+                    .get();
+
+                const notifBadge = $("notifBadge");
+                if (notifSnap.size > 0) {
+                    notifBadge.textContent = notifSnap.size > 9 ? "9+" : notifSnap.size;
+                    notifBadge.style.display = "flex";
+                } else {
+                    notifBadge.style.display = "none";
+                }
+
+                // Total unopened messages for chat badge (cap 100+)
+                const convSnap = await db.collection("conversations")
+                    .where("participants", "array-contains", currentUser.uid)
+                    .limit(100).get();
+
+                let totalUnread = 0;
+                convSnap.forEach(doc => {
+                    const data = doc.data();
+                    const val = data.unreadCounts?.[currentUser.uid] ?? data.unread?.[currentUser.uid] ?? 0;
+                    totalUnread += Number(val) || 0;
+                });
+
+                const chatBadge = $("chatBadge");
+                if (totalUnread > 0) {
+                    chatBadge.textContent = totalUnread >= 100 ? "100+" : totalUnread;
+                    chatBadge.style.display = "flex";
+                } else {
+                    chatBadge.style.display = "none";
+                }
+
+            } catch (err) {
+                console.warn("Could not load accurate badge counts:", err);
+            }
+        }
+
+        // Red dots for Posts & Notices (based on last seen timestamp)
+        async function loadSideBadges() {
+            try {
+                const lastPostsSeenKey = "lastPostsSeen_" + currentUser.uid;
+                const lastPostsSeen = Number(localStorage.getItem(lastPostsSeenKey) || 0);
+
+                const postsSnap = await db.collection("posts").orderBy("createdAt", "desc").limit(20).get();
+                cachedPosts = postsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                let hasNewPost = false;
+                cachedPosts.forEach(p => {
+                    const t = p.createdAt?.toDate ? p.createdAt.toDate().getTime() : 0;
+                    if (t > lastPostsSeen && p.authorId !== currentUser.uid) hasNewPost = true;
+                });
+                if (hasNewPost) $("postsDot").classList.add("show");
+
+            } catch (err) { console.warn(err); }
+
+            try {
+                const lastNoticesSeenKey = "lastNoticesSeen_" + currentUser.uid + "_" + (activeCommunity?.id || "none");
+                const lastNoticesSeen = Number(localStorage.getItem(lastNoticesSeenKey) || 0);
+
+                if (cachedNoticesAll.length) {
+                    let hasNewNotice = false;
+                    cachedNoticesAll.forEach(n => {
+                        const t = n.publishedAt?.toDate ? n.publishedAt.toDate().getTime() : (n.createdAt?.toDate ? n.createdAt.toDate().getTime() : 0);
+                        if (t > lastNoticesSeen) hasNewNotice = true;
+                    });
+                    if (hasNewNotice) $("noticesDot").classList.add("show");
+                }
+            } catch {}
+        }
+
+        function showNoticesDot() {
+            const key = "lastNoticesSeen_" + currentUser.uid + "_" + (activeCommunity?.id || "none");
+            const last = Number(localStorage.getItem(key) || 0);
+            const now = Date.now();
+            if (cachedNoticesAll.some(n => {
+                const t = n.publishedAt?.toDate ? n.publishedAt.toDate().getTime() : (n.createdAt?.toDate ? n.createdAt.toDate().getTime() : 0);
+                return t > last;
+            })) {
+                $("noticesDot").classList.add("show");
+            }
+        }
+
+        // Clear dot when user interacts/scolls on notices page
+        function clearNoticesDot() {
+            if (!currentUser) return;
+            const key = "lastNoticesSeen_" + currentUser.uid + "_" + (activeCommunity?.id || "none");
+            localStorage.setItem(key, Date.now());
+            $("noticesDot").classList.remove("show");
+        }
+
+        // Clear Posts dot when they navigate (they clicked the posts button)
+        $("navPosts").addEventListener("click", () => {
+            if (currentUser) localStorage.setItem("lastPostsSeen_" + currentUser.uid, Date.now());
+            $("postsDot").classList.remove("show");
+        });
+
+        // Clear Notices dot on scroll or after 2s on page
+        window.addEventListener("scroll", () => {
+            if ($("noticesDot").classList.contains("show")) clearNoticesDot();
+        }, { passive: true });
+        setTimeout(clearNoticesDot, 2000);
+
+        /* =====================================================
+           9. UNIVERSAL SEARCH POPUP
+        ===================================================== */
         function openSearchPopup() {
             $("searchOverlay").classList.add("active");
-            setTimeout(() => $("globalSearchInput")?.focus(), 50);
+            $("globalSearchInput").value = "";
+            $("searchResultsBody").innerHTML = `<div class="search-empty">Start typing to search across the platform.</div>`;
+            setTimeout(() => $("globalSearchInput").focus(), 100);
+            loadSearchCache();
         }
-        function closeSearchPopup() { $("searchOverlay").classList.remove("active"); }
 
-        // Render cached & default notices immediately with HTML load, then sync live
-        hydrateNoticesWithHtml();
-        listenToNotices();
+        function closeSearchPopup() {
+            $("searchOverlay").classList.remove("active");
+        }
+
+        async function loadSearchCache() {
+            if (cachedUsers.length) return;
+            try {
+                const usersSnap = await db.collection("users").limit(200).get();
+                cachedUsers = usersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            } catch (err) { console.warn(err); }
+        }
+
+        function handlePlatformSearch() {
+            clearTimeout(searchTimer);
+            const term = $("globalSearchInput").value.trim().toLowerCase();
+            const body = $("searchResultsBody");
+
+            if (!term) {
+                body.innerHTML = `<div class="search-empty">Start typing to search across the platform.</div>`;
+                return;
+            }
+
+            body.innerHTML = `<div class="search-empty">Searching...</div>`;
+
+            searchTimer = setTimeout(async () => {
+                await loadSearchCache();
+
+                let html = "";
+
+                // People
+                const peopleResults = cachedUsers.filter(u => {
+                    const name = (u.fullName || u.nickname || "").toLowerCase();
+                    const email = (u.email || "").toLowerCase();
+                    return u.id !== currentUser.uid && (name.includes(term) || email.includes(term));
+                }).slice(0, 5);
+
+                if (peopleResults.length) {
+                    html += `<div class="search-section-title">People</div>`;
+                    html += peopleResults.map(u => {
+                        const av = u.photoURL
+                            ? `<img src="${esc(u.photoURL)}" alt="">`
+                            : initials(u.fullName || "User");
+                        return `
+                            <div class="search-item" onclick="openDirectFromSearch('${esc(u.id)}')">
+                                <div class="search-item-avatar">${av}</div>
+                                <div class="search-item-info">
+                                    <div class="search-item-title">${esc(u.fullName || "User")}</div>
+                                    <div class="search-item-sub">${esc(u.email || "Person")}</div>
+                                </div>
+                                <i class="ph ph-chat-circle" style="color:var(--gray);font-size:18px;"></i>
+                            </div>
+                        `;
+                    }).join("");
+                }
+
+                // Communities
+                const commResults = allCommunities.filter(c => {
+                    const name = (c.name || "").toLowerCase();
+                    return name.includes(term);
+                }).slice(0, 5);
+
+                if (commResults.length) {
+                    html += `<div class="search-section-title">Communities</div>`;
+                    html += commResults.map(c => {
+                        const av = c.logoUrl
+                            ? `<img src="${esc(c.logoUrl)}" alt="">`
+                            : initials(c.name);
+                        return `
+                            <div class="search-item" onclick="window.location.href='community-details.html?id=${encodeURIComponent(c.id)}'">
+                                <div class="search-item-avatar square">${av}</div>
+                                <div class="search-item-info">
+                                    <div class="search-item-title">${esc(c.name)}</div>
+                                    <div class="search-item-sub">${esc(c.category || "Organisation")}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+
+                // Posts
+                const postResults = cachedPosts.filter(p => {
+                    const text = (p.title || "") + " " + (p.message || "");
+                    return text.toLowerCase().includes(term);
+                }).slice(0, 5);
+
+                if (postResults.length) {
+                    html += `<div class="search-section-title">Posts</div>`;
+                    html += postResults.map(p => `
+                        <div class="search-item" onclick="window.location.href='posts.html#post-${encodeURIComponent(p.id)}'">
+                            <div class="search-item-avatar square"><i class="ph ph-file-text" style="font-size:18px;"></i></div>
+                            <div class="search-item-info">
+                                <div class="search-item-title">${esc(p.title || p.message?.slice(0, 40) || "Post")}</div>
+                                <div class="search-item-sub">${esc(p.authorName || "User")}</div>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+
+                // Notices
+                const noticeResults = cachedNoticesAll.filter(n => {
+                    const text = (n.title || "") + " " + (n.body || n.summary || n.message || "");
+                    return text.toLowerCase().includes(term);
+                }).slice(0, 5);
+
+                if (noticeResults.length) {
+                    html += `<div class="search-section-title">Notices</div>`;
+                    html += noticeResults.map(n => `
+                        <div class="search-item" onclick="window.location.href='index.html#notice-${encodeURIComponent(n.id)}'">
+                            <div class="search-item-avatar square"><i class="ph ph-megaphone" style="font-size:18px;"></i></div>
+                            <div class="search-item-info">
+                                <div class="search-item-title">${esc(n.title || "Notice")}</div>
+                                <div class="search-item-sub">${esc(n.authorName || activeCommunity?.name || "Organisation")}</div>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+
+                // Features
+                const features = [
+                    { label: "Create Notice", icon: "ph-megaphone", url: "create.html" },
+                    { label: "Community Leadership", icon: "ph-crown", url: activeCommunity ? `community-leadership.html?id=${activeCommunity.id}` : "index.html" },
+                    { label: "Community Structure", icon: "ph-tree-structure", url: activeCommunity ? `community-structure.html?id=${activeCommunity.id}` : "index.html" },
+                    { label: "Community Policies", icon: "ph-file-text", url: activeCommunity ? `community-policies.html?id=${activeCommunity.id}` : "index.html" },
+                    { label: "Community Polls", icon: "ph-chart-pie-slice", url: activeCommunity ? `community-polls.html?id=${activeCommunity.id}` : "index.html" },
+                    { label: "Community Records", icon: "ph-folder-open", url: activeCommunity ? `community-records.html?id=${activeCommunity.id}` : "index.html" },
+                    { label: "Community Links", icon: "ph-link", url: activeCommunity ? `community-links.html?id=${activeCommunity.id}` : "index.html" },
+                    { label: "Leaders Directory", icon: "ph-user-list", url: activeCommunity ? `leaders-directory.html?id=${activeCommunity.id}` : "index.html" }
+                ];
+                const featResults = features.filter(f => f.label.toLowerCase().includes(term)).slice(0, 5);
+                if (featResults.length) {
+                    html += `<div class="search-section-title">Features</div>`;
+                    html += featResults.map(f => `
+                        <div class="search-item" onclick="window.location.href='${f.url}'">
+                            <div class="search-item-avatar square"><i class="ph ${f.icon}" style="font-size:18px;"></i></div>
+                            <div class="search-item-info">
+                                <div class="search-item-title">${esc(f.label)}</div>
+                                <div class="search-item-sub">Go to feature</div>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+
+                if (!html) {
+                    body.innerHTML = `<div class="search-empty">No results found for "${esc(term)}".</div>`;
+                } else {
+                    body.innerHTML = html;
+                }
+
+            }, 250);
+        }
+
+        async function openDirectFromSearch(otherUserId) {
+            closeSearchPopup();
+            const convId = [currentUser.uid, otherUserId].sort().join("_");
+            try {
+                const ref = db.collection("conversations").doc(convId);
+                const snap = await ref.get();
+                if (!snap.exists) {
+                    await ref.set({
+                        type: "direct",
+                        participants: [currentUser.uid, otherUserId],
+                        createdAt: FV.serverTimestamp(),
+                        updatedAt: FV.serverTimestamp()
+                    });
+                }
+                window.location.href = `inbox.html?type=direct&id=${encodeURIComponent(convId)}`;
+            } catch (err) {
+                console.error("Direct open error:", err);
+            }
+        }
+
+        /* =====================================================
+           10. UI HELPERS
+        ===================================================== */
+        function setupFloatingMenu(position) {
+            const btn = $("floatingMenuBtn");
+            if (!btn) return;
+            if (position === 'left') btn.classList.add('left-handed');
+            else btn.classList.remove('left-handed');
+
+            btn.addEventListener('dblclick', async () => {
+                const isCurrentlyLeft = btn.classList.contains('left-handed');
+                const newPosition = isCurrentlyLeft ? 'right' : 'left';
+                btn.classList.toggle('left-handed');
+                try {
+                    await db.collection("users").doc(currentUser.uid).update({ menuPosition: newPosition });
+                    userProfile.menuPosition = newPosition;
+                } catch (err) { console.error(err); }
+            });
+        }
+
+        window.toggleLike = function (btn) {
+            btn.classList.toggle('liked');
+            const icon = btn.querySelector('i');
+            if (btn.classList.contains('liked')) icon.className = 'ph-fill ph-heart';
+            else icon.className = 'ph ph-heart';
+        };
+
+        window.openSearchPopup = openSearchPopup;
+        window.closeSearchPopup = closeSearchPopup;
+        window.handlePlatformSearch = handlePlatformSearch;
+        window.openDirectFromSearch = openDirectFromSearch;
+        window.openSwitchModal = openSwitchModal;
+        window.closeSwitchModal = closeSwitchModal;
+        window.switchCommunity = switchCommunity;
+        window.openJoinModal = openJoinModal;
+        window.closeJoinModal = closeJoinModal;
+        window.renderJoinList = renderJoinList;
+        window.joinCommunity = joinCommunity;
+    </script>
+
+    <script src="./install.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                    .catch(error => console.warn("Offline cache unavailable:", error));
+            });
+        }
     </script>
 </body>
 </html>
