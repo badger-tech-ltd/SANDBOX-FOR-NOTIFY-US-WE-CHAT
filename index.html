@@ -204,7 +204,8 @@
         .feed-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
 
         .notice-header {
-            display: flex; align-items: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 14px; margin-bottom: 8px; flex-wrap: wrap;
         }
         .page-title {
             font-size: 17px; font-weight: 800; color: var(--black);
@@ -212,17 +213,18 @@
         }
         .raise-concern-btn {
             display: inline-flex; align-items: center; gap: 5px;
-            padding: 6px 11px;
-            border: 1px solid rgba(100, 116, 139, 0.25);
-            border-radius: 8px; background: transparent;
-            color: #64748b; font-size: 11.5px; font-weight: 500;
+            padding: 7px 13px;
+            border: 1px solid rgba(100, 116, 139, 0.28);
+            border-radius: 10px; background: transparent;
+            color: #64748b; font-size: 12px; font-weight: 600;
             text-decoration: none; transition: all 0.2s ease;
+            line-height: 1.2; white-space: nowrap;
         }
         .raise-concern-btn:hover {
             background: rgba(100, 116, 139, 0.08);
             color: #334155; border-color: rgba(100, 116, 139, 0.45);
         }
-        .raise-concern-btn span { font-size: 15px; line-height: 1; }
+        .raise-concern-btn span { font-size: 16px; line-height: 1; }
 
         /* --- NOTICE CARDS --- */
         .notice-card {
@@ -843,6 +845,12 @@
             `;
         }
 
+        /* =====================================================
+           WELCOME / DEFAULT STATE
+           - Styled like community notices
+           - NO join/register buttons inside (they are in the bar above)
+           - NO like/view/comment/save action buttons
+        ===================================================== */
         function renderWelcomeState() {
             const container = $("noticesContainer");
             const now = new Date();
@@ -850,17 +858,6 @@
             const t2 = new Date(now.getTime() - 86400000);
 
             container.innerHTML = `
-                <div class="notice-card" style="text-align:center;">
-                    <h3 style="font-size:17px;font-weight:800;">Welcome to NotifyUsWeChat</h3>
-                    <p style="font-size:13.5px;color:var(--gray);line-height:1.6;">
-                        We are glad to have you here. NotifyUs helps you stay informed and connected — at university, at work, in your community, and in your personal life. Join a community to see its official announcements appear right here on your Notice Board.
-                    </p>
-                    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
-                        <button class="btn-join" onclick="openJoinModal()">Join Community</button>
-                        <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
-                    </div>
-                </div>
-
                 <article class="notice-card">
                     <div class="notice-header-row">
                         <div class="org-info">
@@ -876,14 +873,8 @@
                         </div>
                     </div>
                     <div class="notice-content">
-                        <div class="notice-title">You're All Set Up</div>
-                        <div>Your account is ready. Join or create a community to unlock official announcements, chats, polls, and more.</div>
-                    </div>
-                    <div class="notice-actions">
-                        <button class="action-btn"><i class="ph ph-heart"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chart-bar"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chat-circle"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 0</button>
+                        <div class="notice-title">Welcome to Notify Us We Chat</div>
+                        <div>We are glad to have you here. NotifyUs helps you stay informed and connected — at university, at work, in your community, and in your personal life. Join or create a community above to see its official announcements appear right here on your Notice Board.</div>
                     </div>
                 </article>
 
@@ -904,12 +895,6 @@
                     <div class="notice-content">
                         <div class="notice-title">One App, Every Place</div>
                         <div>Whether it's a university, a company, a hospital, a ministry or a village — NotifyUs keeps every community organised, connected, and informed.</div>
-                    </div>
-                    <div class="notice-actions">
-                        <button class="action-btn"><i class="ph ph-heart"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chart-bar"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chat-circle"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 0</button>
                     </div>
                 </article>
             `;
@@ -1065,108 +1050,6 @@
    COLLECTION: notices
    FILTER: communityId === activeCommunity.id
 ===================================================== */
-
-function loadNotices() {
-    const container = $("noticesContainer");
-    if (!container) return;
-
-    // Stop listening to the previous community
-    if (unsubscribeNotices) {
-        unsubscribeNotices();
-        unsubscribeNotices = null;
-    }
-
-    cachedNoticesAll = [];
-
-    // Check active community
-    if (!activeCommunity || !activeCommunity.id) {
-        renderWelcomeState();
-        return;
-    }
-
-    const communityId = activeCommunity.id;
-    const communityName = activeCommunity.name || "your community";
-
-    container.innerHTML = `
-        <div class="default-message">
-            <i class="ph ph-spinner"></i>
-            <h3>Loading notices...</h3>
-            <p>Getting notices from ${esc(communityName)}.</p>
-        </div>
-    `;
-
-    // Listen to notices belonging to the active community
-    unsubscribeNotices = db.collection("notices")
-        .where("communityId", "==", communityId)
-        .onSnapshot((snapshot) => {
-
-            // Prevent an old community listener from updating the page
-            if (!activeCommunity || activeCommunity.id !== communityId) return;
-
-            const notices = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
-
-            // Sort newest notices first
-            notices.sort((a, b) => {
-                const dateA = toDate(a.createdAt || a.publishedAt);
-                const dateB = toDate(b.createdAt || b.publishedAt);
-
-                return (dateB ? dateB.getTime() : 0) -
-                       (dateA ? dateA.getTime() : 0);
-            });
-
-            cachedNoticesAll = notices;
-
-            // No notices
-            if (notices.length === 0) {
-                container.innerHTML = `
-                    <div class="default-message">
-                        <i class="ph ph-megaphone"></i>
-                        <h3>No notices yet</h3>
-                        <p>Official notices from ${esc(communityName)} will appear here.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            // Display notices
-            container.innerHTML = notices
-                .map(notice => renderNoticeCard(notice))
-                .join("");
-            loadNoticeUserActions(notices);
-
-            showNoticesDot();
-
-        }, (error) => {
-            console.error("Notice listener failed:", error);
-
-            container.innerHTML = `
-                <div class="default-message">
-                    <i class="ph ph-warning-circle"></i>
-                    <h3>Unable to load notices</h3>
-                    <p>${esc(error.message || "Please try again.")}</p>
-                    <button class="btn-join" onclick="loadNotices()">
-                        Try Again
-                    </button>
-                </div>
-            `;
-        });
-}
-
-/* =====================================================
-   7. NOTICES — INTERACTIVE FIRESTORE VERSION
-
-   Collections:
-   notices
-   notices/{noticeId}/likes/{userId}
-   notices/{noticeId}/saves/{userId}
-   notices/{noticeId}/views/{userId}
-   notices/{noticeId}/comments/{commentId}
-===================================================== */
-
-/* ---------- SHARED STATE ---------- */
 
 let noticeCommentsUnsubscribe = null;
 let activeCommentNoticeId = null;
@@ -1585,6 +1468,8 @@ function loadNotices() {
             container.innerHTML = notices
                 .map(notice => renderNoticeCard(notice))
                 .join("");
+
+            loadNoticeUserActions(notices);
 
             showNoticesDot();
 
@@ -2304,22 +2189,21 @@ window.loadNotices = loadNotices;
 window.renderNoticeCard = renderNoticeCard;
 
 
-
-        
-
         /* =====================================================
            8. BADGES & RED DOTS
         ===================================================== */
         async function loadBadges() {
             try {
+                // Real unread notifications for this user
                 const notifSnap = await db.collection("notifications")
                     .where("userId", "==", currentUser.uid)
                     .where("read", "==", false)
                     .get();
 
                 const notifBadge = $("notifBadge");
-                if (notifSnap.size > 0) {
-                    notifBadge.textContent = notifSnap.size > 9 ? "9+" : notifSnap.size;
+                const count = notifSnap.size;
+                if (count > 0) {
+                    notifBadge.textContent = count > 9 ? "9+" : count;
                     notifBadge.style.display = "flex";
                 } else {
                     notifBadge.style.display = "none";
@@ -2385,7 +2269,6 @@ window.renderNoticeCard = renderNoticeCard;
         function showNoticesDot() {
             const key = "lastNoticesSeen_" + currentUser.uid + "_" + (activeCommunity?.id || "none");
             const last = Number(localStorage.getItem(key) || 0);
-            const now = Date.now();
             if (cachedNoticesAll.some(n => {
                 const t = n.publishedAt?.toDate ? n.publishedAt.toDate().getTime() : (n.createdAt?.toDate ? n.createdAt.toDate().getTime() : 0);
                 return t > last;
