@@ -1150,6 +1150,11 @@ let noticeViewerCreated = new Set();
     const styles = document.createElement("style");
 
     styles.textContent = `
+
+        /* ==============================
+           NOTICE PROFILE & ACTIONS
+        ============================== */
+
         .notice-person-avatar {
             width: 46px;
             height: 46px;
@@ -1231,6 +1236,11 @@ let noticeViewerCreated = new Set();
             overflow-wrap: anywhere;
         }
 
+
+        /* ==============================
+           MEDIA VIEWER
+        ============================== */
+
         .notice-overlay {
             position: fixed;
             inset: 0;
@@ -1277,210 +1287,396 @@ let noticeViewerCreated = new Set();
             font-size: 25px;
         }
 
+
+        /* ==============================
+           COMMENTS MODAL
+        ============================== */
+
         .notice-comments-panel {
-            background: white;
+            background: #fff;
             width: 100%;
-            max-width: 600px;
+            max-width: 580px;
+            height: min(680px, 85vh);
             max-height: 85vh;
-            border-radius: 18px;
+            border-radius: 22px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            color: #111;
+            color: #111827;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
         }
 
+        /* Header */
+
         .notice-comments-header {
-            padding: 16px;
+            padding: 17px 20px;
+            min-height: 62px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #e5e5e5;
+            border-bottom: 1px solid #eeeeee;
+            flex-shrink: 0;
         }
 
         .notice-comments-header h3 {
-            font-size: 17px;
+            font-size: 19px;
+            font-weight: 800;
+            margin: 0;
+            color: #111827;
+        }
+
+        .notice-comments-header button {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #555;
+            font-size: 22px;
+            background: transparent;
+        }
+
+        .notice-comments-header button:hover {
+            background: #f3f4f6;
+        }
+
+
+        /* Scrollable comments area */
+
+        .notice-comments-list {
+            padding: 18px 16px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex: 1;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #fff;
+            overscroll-behavior: contain;
+        }
+
+        .notice-comments-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .notice-comments-list::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+
+
+        /* Individual comment */
+
+        .notice-comment {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            width: 100%;
+            margin: 0;
+            flex: 0 0 auto;
+        }
+
+        .notice-comment img,
+        .notice-comment-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .notice-comment-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8eef8;
+            color: #334155;
+            font-size: 12px;
             font-weight: 800;
         }
 
-        .notice-comments-list {
-    padding: 14px;
-    overflow-y: auto;
-    flex: 1;
-    min-height: 120px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
 
-.notice-comment {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 0;
-    width: 100%;
-    flex: 0 0 auto;
-}
+        /* Comment bubble */
 
-.notice-comment img,
-.notice-comment-avatar {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-}
+        .notice-comment-body {
+            background: #f3f4f6;
+            border-radius: 5px 17px 17px 17px;
+            padding: 11px 14px;
+            min-width: 0;
+            max-width: calc(100% - 50px);
+            flex: 1;
+            height: auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+        }
 
-.notice-comment-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #e8eef8;
-    color: #334155;
-    font-size: 11px;
-    font-weight: 800;
-}
 
-.notice-comment-body {
-    background: #f3f4f6;
-    border-radius: 16px;
-    padding: 10px 13px;
-    min-width: 0;
-    flex: 1;
-    height: auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    text-align: left;
-}
+        /* Commenter's name */
 
-.notice-comment-name {
-    font-size: 13px;
-    font-weight: 800;
-    margin: 0 0 7px;
-    text-align: left;
-    width: 100%;
-}
+        .notice-comment-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #172033;
+            margin: 0 0 6px;
+            padding: 0;
+            text-align: left;
+            width: 100%;
+            line-height: 1.4;
+        }
 
-.notice-comment-text {
-    font-size: 14px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    text-align: left;
-    width: 100%;
-    margin: 0;
-}
 
-.notice-comment-time {
-    color: #777;
-    font-size: 11px;
-    margin-top: 7px;
-    text-align: left;
-}
+        /* Actual message */
+
+        .notice-comment-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #30343b;
+            overflow-wrap: anywhere;
+            word-break: normal;
+            white-space: pre-wrap;
+            text-align: left;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        /* Time */
+
+        .notice-comment-time {
+            color: #8a8f98;
+            font-size: 11px;
+            margin-top: 8px;
+            text-align: left;
+            width: 100%;
+            line-height: 1.3;
+        }
+
+
+        /* Empty comments */
+
+        .notice-comment-empty {
+            text-align: center;
+            color: #8a8f98;
+            font-size: 13px;
+            padding: 35px 10px;
+            margin: auto;
+        }
+
+
+        /* ==============================
+           COMMENT INPUT AREA
+        ============================== */
 
         .notice-comment-form {
-            padding: 12px;
+            padding: 13px 16px;
             display: flex;
-            gap: 8px;
-            border-top: 1px solid #e5e5e5;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #eeeeee;
+            background: #fff;
+            flex-shrink: 0;
         }
 
         .notice-comment-form input {
             flex: 1;
             min-width: 0;
-            border: 1px solid #ddd;
-            border-radius: 25px;
-            padding: 11px 14px;
+            height: 48px;
+            border: 1px solid #dedede;
+            border-radius: 28px;
+            padding: 0 17px;
             outline: none;
-            font-size: 13px;
+            font-size: 14px;
+            color: #222;
+            background: #fff;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .notice-comment-form input:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26,115,232,.08);
         }
 
         .notice-comment-form button {
-            width: 42px;
-            height: 42px;
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
             border-radius: 50%;
             background: #1a73e8;
             color: white;
-            font-size: 19px;
+            font-size: 21px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background .2s, transform .2s;
         }
 
-        .notice-comment-empty {
-            text-align: center;
-            color: #777;
-            font-size: 13px;
-            padding: 25px 10px;
+        .notice-comment-form button:hover {
+            background: #155fc0;
+            transform: scale(1.04);
         }
 
-        @media (max-width: 500px) {
-            .notice-actions {
-                gap: 2px;
+        .notice-comment-form button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+
+        /* ==============================
+           MOBILE RESPONSIVENESS
+        ============================== */
+
+        @media (max-width: 600px) {
+
+            .notice-comments-panel {
+                width: 100%;
+                max-width: 100%;
+                height: 82vh;
+                max-height: 82vh;
+                border-radius: 22px;
             }
 
-            .notice-action-btn {
-                font-size: 11px;
-                padding: 6px 3px;
+            .notice-comments-header {
+                padding: 15px 17px;
             }
 
-            .notice-action-btn i {
-                font-size: 17px;
+            .notice-comments-header h3 {
+                font-size: 18px;
+            }
+
+            .notice-comments-list {
+                padding: 15px 12px;
+                gap: 15px;
+            }
+
+            .notice-comment img,
+            .notice-comment-avatar {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+            }
+
+            .notice-comment-body {
+                padding: 10px 12px;
+                border-radius: 5px 15px 15px 15px;
+            }
+
+            .notice-comment-name {
+                font-size: 12px;
+            }
+
+            .notice-comment-text {
+                font-size: 14px;
+            }
+
+            .notice-comment-form {
+                padding: 11px 12px;
+                gap: 8px;
+            }
+
+            .notice-comment-form input {
+                height: 46px;
+                font-size: 13px;
+            }
+
+            .notice-comment-form button {
+                width: 46px;
+                height: 46px;
+                min-width: 46px;
             }
         }
+
     `;
 
     document.head.appendChild(styles);
 
     document.body.insertAdjacentHTML("beforeend", `
-        <div class="notice-overlay" id="noticeMediaViewer"
+
+        <!-- MEDIA VIEWER -->
+
+        <div class="notice-overlay"
+             id="noticeMediaViewer"
              onclick="closeNoticeMediaViewer()">
+
             <button class="notice-overlay-close"
                     onclick="closeNoticeMediaViewer()">
                 <i class="ph ph-x"></i>
             </button>
+
             <div class="notice-viewer-content"
                  id="noticeViewerContent"
-                 onclick="event.stopPropagation()"></div>
+                 onclick="event.stopPropagation()">
+            </div>
+
         </div>
 
-        <div class="notice-overlay" id="noticeCommentsOverlay"
+
+        <!-- COMMENTS MODAL -->
+
+        <div class="notice-overlay"
+             id="noticeCommentsOverlay"
              onclick="closeNoticeComments()"
              style="background:rgba(0,0,0,.55);">
+
             <div class="notice-comments-panel"
                  onclick="event.stopPropagation()">
 
                 <div class="notice-comments-header">
+
                     <h3>Comments</h3>
+
                     <button onclick="closeNoticeComments()"
-                            style="font-size:23px;color:#555;">
+                            aria-label="Close comments">
                         <i class="ph ph-x"></i>
                     </button>
+
                 </div>
+
 
                 <div class="notice-comments-list"
                      id="noticeCommentsList">
+
                     <div class="notice-comment-empty">
                         Loading comments...
                     </div>
+
                 </div>
+
 
                 <form class="notice-comment-form"
                       onsubmit="submitNoticeComment(event)">
+
                     <input id="noticeCommentInput"
                            type="text"
                            maxlength="1000"
                            placeholder="Write a comment..."
                            autocomplete="off"
                            required>
-                    <button type="submit" aria-label="Send comment">
+
+                    <button type="submit"
+                            aria-label="Send comment">
+
                         <i class="ph ph-paper-plane-right"></i>
+
                     </button>
+
                 </form>
+
             </div>
+
         </div>
+
     `);
+
 })();
+
 
 
 /* ---------- PROFILE PHOTO ---------- */
