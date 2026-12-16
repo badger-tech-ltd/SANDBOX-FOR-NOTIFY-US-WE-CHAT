@@ -253,38 +253,25 @@
         }
 
         /* NAME AND BADGE */
+.profile-name-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
 
-        .profile-name-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 7px;
-            margin-bottom: 8px;
-            max-width: 100%;
-        }
+.profile-name {
+  margin: 0;
+  padding: 0;
+  line-height: 1.1;
+}
 
-        .profile-name {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--black);
-            letter-spacing: -0.5px;
-            overflow-wrap: anywhere;
-        }
-
-        .verification-badge {
-            display: none;
-            width: 21px;
-            height: 21px;
-            flex: 0 0 21px;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 13px;
-            line-height: 1;
-            border: 0;
-            padding: 0;
-            cursor: pointer;
+.verification-badge {
+  margin: 0;
+  margin-left: 0;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
 
             clip-path: polygon(
                 50% 0%,61% 7%,74% 3%,82% 14%,
