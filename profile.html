@@ -253,51 +253,61 @@
         }
 
         /* NAME AND BADGE */
+/* NAME AND BADGE */
 .profile-name-row {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
 }
 
 .profile-name {
-  margin: 0;
-  padding: 0;
-  line-height: 1.1;
+    font-weight: 700;
+    margin: 0;
+    padding: 0;
+    /* Keep your existing font-size unchanged */
 }
 
 .verification-badge {
-  margin: 0;
-  margin-left: 0;
-  flex-shrink: 0;
-  vertical-align: middle;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    width: 22px;
+    height: 22px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1;
+    border: none;
+
+    clip-path: polygon(
+        50% 0%,61% 7%,74% 3%,82% 14%,
+        95% 18%,93% 32%,100% 43%,94% 55%,
+        98% 69%,86% 77%,82% 91%,68% 90%,
+        57% 100%,45% 92%,31% 98%,22% 86%,
+        8% 82%,10% 68%,0 57%,7% 44%,
+        3% 30%,16% 22%,20% 9%,35% 11%
+    );
 }
 
-            clip-path: polygon(
-                50% 0%,61% 7%,74% 3%,82% 14%,
-                95% 18%,93% 32%,100% 43%,94% 55%,
-                98% 69%,86% 77%,82% 91%,68% 90%,
-                57% 100%,45% 92%,31% 98%,22% 86%,
-                8% 82%,10% 68%,0 57%,7% 44%,
-                3% 30%,16% 22%,20% 9%,35% 11%
-            );
-        }
+.verification-badge.blue {
+    background: #2196E8;
+}
 
-        .verification-badge.blue {
-            background: #2196E8;
-        }
+.verification-badge.yellow {
+    background: #E6B800;
+}
 
-        .verification-badge.yellow {
-            background: #E6B800;
-        }
+.verification-badge.red {
+    background: #D62828;
+}
 
-        .verification-badge.red {
-            background: #D62828;
-        }
-
-        .verification-badge.visible {
-            display: inline-flex;
-        }
+.verification-badge.visible {
+    display: inline-flex;
+}
 
         /* EMAIL */
 
