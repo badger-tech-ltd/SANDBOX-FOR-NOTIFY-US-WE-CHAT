@@ -2229,7 +2229,7 @@ function openTikTokViewer(startPostId, startIndex, startType) {
                 const mediaHtml = media.type === "video"
                     ? `<video src="${esc(media.url)}" playsinline webkit-playsinline loop muted preload="auto"></video>
                        <i class="ph ph-fill ph-play-circle tiktok-play-indicator"></i>
-                       <div class="tiktok-sound-badge">Tap for sound</div>`
+                       <div class="tiktok-sound-badge">TAP FOR SOUND, scroll for more</div>`
                     : `<img src="${esc(media.url)}" alt="">`;
 
                 item.innerHTML = `
@@ -2499,7 +2499,7 @@ async function downloadWithWatermark(url, authorName, event) {
             link.remove();
 
             setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-            showToast("Downloaded with watermark.");
+            showToast("Downloaded from notifyuswechat.com.");
 
         }, "image/jpeg", 0.92);
 
