@@ -1,0 +1,1253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071329">
+<title>NotifyUs Space</title>
+
+<style>
+:root{
+ --bg:#071329;
+ --panel:#101f3b;
+ --panel2:#172947;
+ --blue:#48a5ff;
+ --cyan:#54d9e8;
+ --text:#f4f7ff;
+ --muted:#aab8d0;
+ --border:#293d5d;
+ --gold:#ffc96b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,Helvetica,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.header{
+ position:sticky;
+ top:0;
+ z-index:20;
+ background:#08152bee;
+ backdrop-filter:blur(15px);
+ border-bottom:1px solid var(--border);
+ padding:15px;
+}
+.header-inner{
+ max-width:1100px;
+ margin:auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.brand{font-size:20px;font-weight:800}
+.brand small{
+ display:block;
+ font-size:11px;
+ color:var(--muted);
+ font-weight:400;
+ margin-top:3px;
+}
+.header-tag{
+ font-size:11px;
+ padding:8px 12px;
+ border:1px solid var(--border);
+ border-radius:20px;
+ color:var(--cyan);
+}
+.container{
+ max-width:1100px;
+ margin:auto;
+ padding:20px 14px 45px;
+}
+.hero{
+ min-height:270px;
+ border-radius:22px;
+ padding:30px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ background:
+ linear-gradient(90deg,rgba(5,15,36,.96),rgba(5,15,36,.45)),
+ url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1400") center/cover;
+ margin-bottom:18px;
+}
+.hero-label{
+ color:var(--cyan);
+ font-size:11px;
+ letter-spacing:2px;
+ font-weight:800;
+ margin-bottom:13px;
+}
+.hero h1{
+ font-size:35px;
+ max-width:550px;
+ line-height:1.2;
+ margin-bottom:12px;
+}
+.hero p{
+ max-width:570px;
+ font-size:14px;
+ color:#d7e1f3;
+ line-height:1.7;
+}
+.hero-button{
+ margin-top:20px;
+ width:max-content;
+}
+.tabs{
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ padding-bottom:5px;
+ margin-bottom:17px;
+}
+.tab{
+ flex-shrink:0;
+ border:1px solid var(--border);
+ background:var(--panel);
+ color:var(--text);
+ border-radius:25px;
+ padding:11px 15px;
+ font-size:12px;
+ font-weight:700;
+}
+.tab.active{
+ background:var(--blue);
+ color:#071329;
+ border-color:var(--blue);
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:17px;
+ padding:19px;
+ margin-bottom:16px;
+}
+.panel h2{font-size:18px;margin-bottom:9px}
+.muted{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.6;
+}
+.btn{
+ border:0;
+ background:var(--blue);
+ color:#071329;
+ padding:12px 16px;
+ border-radius:10px;
+ font-size:12px;
+ font-weight:800;
+}
+.btn.secondary{
+ background:var(--panel2);
+ border:1px solid var(--border);
+ color:var(--text);
+}
+.btn.outline{
+ background:transparent;
+ border:1px solid var(--blue);
+ color:var(--blue);
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.full{width:100%}
+.row{
+ display:flex;
+ gap:9px;
+ flex-wrap:wrap;
+}
+.row>*{flex:1}
+.field label{
+ display:block;
+ font-size:11px;
+ font-weight:700;
+ margin-bottom:7px;
+ color:var(--muted);
+}
+.field input,.field select{
+ width:100%;
+ padding:12px;
+ background:#09172d;
+ color:white;
+ border:1px solid var(--border);
+ border-radius:10px;
+ outline:none;
+}
+.field input:focus,.field select:focus{
+ border-color:var(--blue);
+}
+.hidden{display:none!important}
+.apod-image{
+ width:100%;
+ max-height:500px;
+ object-fit:cover;
+ border-radius:13px;
+ display:block;
+ background:#071329;
+}
+.apod-video{
+ width:100%;
+ min-height:250px;
+ border:0;
+ border-radius:13px;
+ background:#000;
+}
+.apod-details{margin-top:15px}
+.apod-details h3{
+ font-size:20px;
+ line-height:1.4;
+ margin-bottom:9px;
+}
+.apod-date{
+ color:var(--cyan);
+ font-size:11px;
+ margin-bottom:12px;
+}
+.apod-explanation{
+ color:#c4d0e4;
+ font-size:13px;
+ line-height:1.8;
+}
+.image-actions{margin-top:14px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:13px;
+ margin-top:16px;
+}
+.image-card{
+ background:#0b1930;
+ border:1px solid var(--border);
+ border-radius:13px;
+ overflow:hidden;
+}
+.image-card img{
+ width:100%;
+ aspect-ratio:1.35/1;
+ object-fit:cover;
+ display:block;
+ background:#172947;
+}
+.image-card-info{padding:12px}
+.image-card-info h3{
+ font-size:13px;
+ line-height:1.4;
+ margin-bottom:7px;
+}
+.image-card-info p{
+ color:var(--muted);
+ font-size:10px;
+ line-height:1.5;
+}
+.image-card-info button{margin-top:10px}
+.search-row{
+ display:flex;
+ gap:9px;
+ margin-top:15px;
+}
+.search-row input{
+ min-width:0;
+ flex:1;
+ padding:13px;
+ background:#09172d;
+ border:1px solid var(--border);
+ border-radius:10px;
+ color:white;
+ outline:none;
+}
+.result-status{
+ font-size:12px;
+ color:var(--muted);
+ margin-top:12px;
+ line-height:1.5;
+}
+.fact-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin-top:15px;
+}
+.fact{
+ padding:14px;
+ border-radius:12px;
+ background:#172947;
+}
+.fact strong{
+ display:block;
+ color:var(--cyan);
+ font-size:13px;
+ margin-bottom:6px;
+}
+.fact p{
+ font-size:11px;
+ color:var(--muted);
+ line-height:1.6;
+}
+.planet-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:12px;
+ margin-top:15px;
+}
+.planet{
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:14px 8px;
+ background:#0b1930;
+ text-align:center;
+}
+.planet .symbol{font-size:35px;margin-bottom:8px}
+.planet strong{font-size:12px;display:block}
+.planet span{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ margin-top:5px;
+}
+.saved-item{
+ padding:13px 0;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ gap:12px;
+ align-items:center;
+}
+.saved-item img{
+ width:75px;
+ height:60px;
+ object-fit:cover;
+ border-radius:9px;
+}
+.saved-item div{flex:1;min-width:0}
+.saved-item strong{
+ display:block;
+ font-size:12px;
+ line-height:1.5;
+}
+.saved-item button{margin-top:6px}
+.empty{
+ padding:25px 10px;
+ text-align:center;
+ color:var(--muted);
+ font-size:12px;
+}
+.viewer{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ background:#020711f5;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+ overflow:auto;
+}
+.viewer.open{display:flex}
+.viewer-content{
+ width:100%;
+ max-width:900px;
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:15px;
+ padding:17px;
+ max-height:95vh;
+ overflow:auto;
+}
+.viewer-content img{
+ width:100%;
+ max-height:65vh;
+ object-fit:contain;
+}
+.viewer-content h3{margin:12px 0}
+.viewer-close{
+ float:right;
+ border:0;
+ background:#263957;
+ color:white;
+ border-radius:8px;
+ padding:8px 12px;
+}
+.notice{
+ padding:12px;
+ background:#172947;
+ border-radius:10px;
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.7;
+ margin-top:14px;
+}
+.footer{
+ text-align:center;
+ padding:22px;
+ color:var(--muted);
+ font-size:11px;
+}
+@media(max-width:700px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .planet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:23px;min-height:240px}
+ .hero h1{font-size:28px}
+}
+@media(max-width:400px){
+ .grid{grid-template-columns:1fr}
+ .search-row{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <div class="header-inner">
+  <div class="brand">
+   NotifyUs
+   <small>Space Exploration</small>
+  </div>
+  <div class="header-tag">🚀 Explore the universe</div>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="hero">
+  <div class="hero-label">DISCOVER BEYOND EARTH</div>
+  <h1>The universe is waiting for you.</h1>
+  <p>
+   Explore distant galaxies, discover planets, view real
+   astronomical photographs and learn fascinating facts
+   about our universe.
+  </p>
+  <button class="btn hero-button" id="exploreButton">
+   Start exploring ↓
+  </button>
+ </section>
+
+ <nav class="tabs">
+  <button class="tab active" data-tab="today">Picture of the Day</button>
+  <button class="tab" data-tab="discover">Discover Images</button>
+  <button class="tab" data-tab="planets">Solar System</button>
+  <button class="tab" data-tab="saved">My Discoveries</button>
+ </nav>
+
+ <!-- ASTRONOMY PICTURE OF THE DAY -->
+ <section id="todayPanel">
+
+  <div class="panel">
+   <h2>🌌 Astronomy Picture of the Day</h2>
+   <p class="muted">
+    Every day, NASA features an astronomical image or video
+    with an explanation from an astronomer.
+   </p>
+
+   <div class="row" style="margin-top:15px;align-items:end">
+    <div class="field">
+     <label for="apodDate">Choose a date</label>
+     <input type="date" id="apodDate">
+    </div>
+    <button class="btn" id="loadApod">Explore date</button>
+    <button class="btn secondary" id="todayApod">Today</button>
+    <button class="btn secondary" id="randomApod">Random</button>
+   </div>
+
+   <div id="apodStatus" class="result-status">
+    Loading today's astronomy picture...
+   </div>
+  </div>
+
+  <div class="panel hidden" id="apodPanel">
+   <div id="apodMedia"></div>
+
+   <div class="apod-details">
+    <div class="apod-date" id="apodDateLabel"></div>
+    <h3 id="apodTitle"></h3>
+    <p class="apod-explanation" id="apodExplanation"></p>
+
+    <div class="image-actions row">
+     <button class="btn outline" id="saveApod">☆ Save discovery</button>
+     <button class="btn secondary" id="shareApod">Share</button>
+     <button class="btn secondary" id="openApod">Open original</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>🔑 NASA API key (optional)</h2>
+   <p class="muted">
+    NASA's demo key is used automatically. You can enter your
+    own key to access higher request limits.
+   </p>
+
+   <div class="field" style="margin-top:13px">
+    <label for="nasaKey">Your NASA API key</label>
+    <input type="password" id="nasaKey"
+           placeholder="Enter your NASA API key">
+   </div>
+
+   <div class="row" style="margin-top:10px">
+    <button class="btn outline" id="saveNasaKey">Use this key</button>
+    <button class="btn secondary" id="clearNasaKey">Use demo key</button>
+   </div>
+
+   <p class="notice">
+    Obtain a key at
+    <a href="https://api.nasa.gov/" target="_blank"
+       rel="noopener" style="color:var(--cyan)">
+       api.nasa.gov
+    </a>.
+    The key is stored only in this browser's local storage.
+    For a production application, proxy API requests through
+    your backend to protect reusable credentials.
+   </p>
+  </div>
+
+ </section>
+
+ <!-- NASA IMAGE SEARCH -->
+ <section id="discoverPanel" class="hidden">
+
+  <div class="panel">
+   <h2>🔭 Discover the universe</h2>
+   <p class="muted">
+    Search NASA's public image and video library.
+    Try searching for galaxies, Mars, Saturn, nebulae or astronauts.
+   </p>
+
+   <div class="search-row">
+    <input type="search" id="imageSearch"
+           placeholder="Search space, planets, galaxies...">
+    <button class="btn" id="searchImages">Search</button>
+   </div>
+
+   <div class="result-status" id="searchStatus"></div>
+
+   <div class="grid" id="imageResults"></div>
+
+   <button class="btn secondary full hidden"
+           id="loadMore" style="margin-top:15px">
+    Load more discoveries
+   </button>
+  </div>
+
+  <div class="panel">
+   <h2>Popular searches</h2>
+   <div class="row" style="margin-top:12px">
+    <button class="btn secondary quickSearch" data-query="Milky Way">Milky Way</button>
+    <button class="btn secondary quickSearch" data-query="Mars">Mars</button>
+    <button class="btn secondary quickSearch" data-query="Saturn">Saturn</button>
+    <button class="btn secondary quickSearch" data-query="Black hole">Black holes</button>
+    <button class="btn secondary quickSearch" data-query="Nebula">Nebulae</button>
+   </div>
+  </div>
+
+ </section>
+
+ <!-- SOLAR SYSTEM -->
+ <section id="planetsPanel" class="hidden">
+
+  <div class="panel">
+   <h2>☀️ Our Solar System</h2>
+   <p class="muted">
+    Meet the eight planets orbiting our Sun.
+    Select a planet to discover more.
+   </p>
+
+   <div class="planet-grid">
+
+    <button class="planet" data-planet="Mercury">
+     <div class="symbol">🌑</div>
+     <strong>Mercury</strong>
+     <span>Smallest planet</span>
+    </button>
+
+    <button class="planet" data-planet="Venus">
+     <div class="symbol">🟡</div>
+     <strong>Venus</strong>
+     <span>Hottest planet</span>
+    </button>
+
+    <button class="planet" data-planet="Earth">
+     <div class="symbol">🌍</div>
+     <strong>Earth</strong>
+     <span>Our home</span>
+    </button>
+
+    <button class="planet" data-planet="Mars">
+     <div class="symbol">🔴</div>
+     <strong>Mars</strong>
+     <span>The red planet</span>
+    </button>
+
+    <button class="planet" data-planet="Jupiter">
+     <div class="symbol">🟠</div>
+     <strong>Jupiter</strong>
+     <span>Largest planet</span>
+    </button>
+
+    <button class="planet" data-planet="Saturn">
+     <div class="symbol">🪐</div>
+     <strong>Saturn</strong>
+     <span>Famous rings</span>
+    </button>
+
+    <button class="planet" data-planet="Uranus">
+     <div class="symbol">🔵</div>
+     <strong>Uranus</strong>
+     <span>Ice giant</span>
+    </button>
+
+    <button class="planet" data-planet="Neptune">
+     <div class="symbol">🌊</div>
+     <strong>Neptune</strong>
+     <span>Distant ice giant</span>
+    </button>
+
+   </div>
+
+   <div class="notice" id="planetDetails">
+    Select a planet to discover facts about it.
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>Did you know?</h2>
+   <div class="fact-grid">
+    <div class="fact">
+     <strong>☀️ The Sun</strong>
+     <p>Our Sun is a star at the centre of the Solar System.</p>
+    </div>
+    <div class="fact">
+     <strong>🌍 Earth's Moon</strong>
+     <p>Our Moon is Earth's only natural satellite.</p>
+    </div>
+    <div class="fact">
+     <strong>🪐 Saturn</strong>
+     <p>Saturn has an extensive system of rings.</p>
+    </div>
+    <div class="fact">
+     <strong>🌌 The Milky Way</strong>
+     <p>Our Solar System is part of the Milky Way galaxy.</p>
+    </div>
+   </div>
+  </div>
+
+ </section>
+
+ <!-- SAVED DISCOVERIES -->
+ <section id="savedPanel" class="hidden">
+  <div class="panel">
+   <h2>⭐ My discoveries</h2>
+   <p class="muted">
+    Your saved astronomy pictures and discoveries.
+   </p>
+   <div id="savedList"></div>
+   <button class="btn secondary full" id="clearSaved"
+           style="margin-top:14px">
+    Clear saved discoveries
+   </button>
+  </div>
+ </section>
+
+</main>
+
+<div class="viewer" id="viewer">
+ <div class="viewer-content">
+  <button class="viewer-close" id="closeViewer">Close ✕</button>
+  <div id="viewerMedia"></div>
+  <h3 id="viewerTitle"></h3>
+  <p class="muted" id="viewerDescription"></p>
+  <button class="btn outline" id="viewerSave"
+          style="margin-top:13px">☆ Save discovery</button>
+ </div>
+</div>
+
+<footer class="footer">
+ NotifyUs We Chat · Everything in one app.
+</footer>
+
+<script>
+/* =====================================
+   CONFIGURATION
+===================================== */
+
+const NASA_APOD =
+ "https://api.nasa.gov/planetary/apod";
+
+const NASA_IMAGES =
+ "https://images-api.nasa.gov/search";
+
+const DEMO_KEY = "DEMO_KEY";
+
+const KEY_STORAGE = "notifyus_nasa_key_v1";
+const SAVED_STORAGE = "notifyus_space_saved_v1";
+
+let currentApod = null;
+let currentViewerItem = null;
+let searchPage = 1;
+let searchQuery = "";
+let searchHasMore = false;
+
+/* =====================================
+   HELPERS
+===================================== */
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+ return String(value||"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function readSaved(){
+ try{
+  return JSON.parse(localStorage.getItem(SAVED_STORAGE))||[];
+ }catch{
+  return [];
+ }
+}
+
+function writeSaved(items){
+ localStorage.setItem(SAVED_STORAGE,JSON.stringify(items));
+}
+
+function getNasaKey(){
+ return localStorage.getItem(KEY_STORAGE)||DEMO_KEY;
+}
+
+function todayString(){
+ const d=new Date();
+ const offset=d.getTimezoneOffset();
+ return new Date(d.getTime()-offset*60000)
+  .toISOString().slice(0,10);
+}
+
+function setStatus(id,message){
+ $(id).textContent=message;
+}
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+document.querySelectorAll(".tab").forEach(tab=>{
+ tab.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>
+   x.classList.remove("active")
+  );
+  tab.classList.add("active");
+
+  const selected=tab.dataset.tab;
+
+  ["today","discover","planets","saved"].forEach(name=>{
+   $(name+"Panel").classList.toggle(
+    "hidden",name!==selected
+   );
+  });
+
+  if(selected==="saved") renderSaved();
+ });
+});
+
+$("exploreButton").addEventListener("click",()=>{
+ document.querySelector('[data-tab="today"]').click();
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* =====================================
+   NASA API KEY
+===================================== */
+
+$("nasaKey").value =
+ localStorage.getItem(KEY_STORAGE)||"";
+
+$("saveNasaKey").addEventListener("click",()=>{
+ const key=$("nasaKey").value.trim();
+
+ if(!key){
+  alert("Enter a NASA API key first.");
+  return;
+ }
+
+ localStorage.setItem(KEY_STORAGE,key);
+ alert("NASA API key saved in this browser.");
+});
+
+$("clearNasaKey").addEventListener("click",()=>{
+ localStorage.removeItem(KEY_STORAGE);
+ $("nasaKey").value="";
+ alert("The demo key will now be used.");
+});
+
+/* =====================================
+   ASTRONOMY PICTURE OF THE DAY
+===================================== */
+
+async function loadApod(date){
+ const key=getNasaKey();
+
+ $("loadApod").disabled=true;
+ $("apodStatus").textContent="Fetching astronomy discovery...";
+
+ try{
+  const params=new URLSearchParams({
+   api_key:key,
+   date:date,
+   thumbs:"true"
+  });
+
+  const response=await fetch(
+   NASA_APOD+"?"+params.toString()
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error?.message||"NASA service unavailable.");
+  }
+
+  currentApod={
+   id:"apod_"+data.date,
+   title:data.title,
+   date:data.date,
+   explanation:data.explanation,
+   mediaUrl:data.url,
+   imageUrl:data.media_type==="image"
+    ? data.url
+    : data.thumbnail_url||"",
+   mediaType:data.media_type,
+   copyright:data.copyright||"NASA"
+  };
+
+  renderApod();
+
+  $("apodPanel").classList.remove("hidden");
+  $("apodStatus").textContent="Discovery loaded successfully.";
+
+ }catch(error){
+  console.error(error);
+  $("apodStatus").textContent=
+   "Unable to load NASA's picture. "+error.message;
+ }finally{
+  $("loadApod").disabled=false;
+ }
+}
+
+function renderApod(){
+ if(!currentApod)return;
+
+ if(currentApod.mediaType==="video"){
+  $("apodMedia").innerHTML=`
+   <iframe class="apod-video"
+    src="${escapeHTML(currentApod.mediaUrl)}"
+    title="NASA Astronomy Picture of the Day video"
+    allowfullscreen loading="lazy"></iframe>
+  `;
+ }else{
+  $("apodMedia").innerHTML=`
+   <img class="apod-image"
+    src="${escapeHTML(currentApod.mediaUrl)}"
+    alt="${escapeHTML(currentApod.title)}">
+  `;
+ }
+
+ $("apodDateLabel").textContent=
+  "NASA ASTRONOMY · "+currentApod.date;
+
+ $("apodTitle").textContent=currentApod.title;
+ $("apodExplanation").textContent=currentApod.explanation;
+
+ const saved=readSaved().some(x=>x.id===currentApod.id);
+
+ $("saveApod").textContent=
+  saved?"★ Saved discovery":"☆ Save discovery";
+}
+
+$("loadApod").addEventListener("click",()=>{
+ const date=$("apodDate").value;
+
+ if(!date){
+  alert("Choose a date first.");
+  return;
+ }
+
+ if(date>todayString()){
+  alert("Choose today or an earlier date.");
+  return;
+ }
+
+ loadApod(date);
+});
+
+$("todayApod").addEventListener("click",()=>{
+ $("apodDate").value=todayString();
+ loadApod(todayString());
+});
+
+$("randomApod").addEventListener("click",()=>{
+ const start=new Date("1995-06-16").getTime();
+ const end=new Date().getTime();
+ const random=new Date(
+  start+Math.random()*(end-start)
+ );
+
+ const date=random.toISOString().slice(0,10);
+
+ $("apodDate").value=date;
+ loadApod(date);
+});
+
+/* =====================================
+   SAVE APOD
+===================================== */
+
+function saveDiscovery(item){
+ if(!item)return;
+
+ const saved=readSaved();
+
+ if(saved.some(x=>x.id===item.id)){
+  alert("This discovery is already saved.");
+  return;
+ }
+
+ saved.unshift(item);
+ writeSaved(saved.slice(0,100));
+
+ renderApod();
+ alert("Discovery saved!");
+}
+
+$("saveApod").addEventListener("click",()=>{
+ if(!currentApod)return;
+
+ const saved=readSaved();
+
+ if(saved.some(x=>x.id===currentApod.id)){
+  writeSaved(saved.filter(x=>x.id!==currentApod.id));
+  renderApod();
+  alert("Discovery removed from saved items.");
+ }else{
+  saveDiscovery(currentApod);
+ }
+});
+
+$("shareApod").addEventListener("click",async()=>{
+ if(!currentApod)return;
+
+ const text=
+  currentApod.title+"\n"+
+  currentApod.explanation+"\n"+
+  currentApod.mediaUrl;
+
+ if(navigator.share){
+  try{
+   await navigator.share({
+    title:currentApod.title,
+    text
+   });
+  }catch(e){
+   if(e.name!=="AbortError")console.error(e);
+  }
+ }else{
+  copyText(text);
+ }
+});
+
+$("openApod").addEventListener("click",()=>{
+ if(currentApod?.mediaUrl){
+  window.open(currentApod.mediaUrl,"_blank","noopener");
+ }
+});
+
+async function copyText(text){
+ try{
+  await navigator.clipboard.writeText(text);
+  alert("Copied successfully.");
+ }catch{
+  alert("Unable to copy automatically. Please use the original link.");
+ }
+}
+
+/* =====================================
+   NASA IMAGE SEARCH
+===================================== */
+
+async function searchNasaImages(reset=true){
+ const query=$("imageSearch").value.trim();
+
+ if(!query){
+  alert("Enter something to search for.");
+  return;
+ }
+
+ if(reset){
+  searchPage=1;
+  searchQuery=query;
+  $("imageResults").innerHTML="";
+ }
+
+ $("searchImages").disabled=true;
+ $("searchStatus").textContent="Searching NASA's image library...";
+
+ try{
+  const params=new URLSearchParams({
+   q:searchQuery,
+   media_type:"image",
+   page:searchPage,
+   page_size:12
+  });
+
+  const response=await fetch(
+   NASA_IMAGES+"?"+params.toString()
+  );
+
+  if(!response.ok){
+   throw new Error("NASA image search failed.");
+  }
+
+  const data=await response.json();
+  const items=data.collection?.items||[];
+
+  if(reset && !items.length){
+   $("searchStatus").textContent="No images found. Try another search.";
+   $("loadMore").classList.add("hidden");
+   return;
+  }
+
+  const fragment=document.createDocumentFragment();
+
+  items.forEach(item=>{
+   const info=item.data?.[0];
+   const links=item.links||[];
+
+   const imageLink=links.find(link=>
+    link.render==="image"
+   )||links[0];
+
+   if(!info||!imageLink?.href)return;
+
+   const discovery={
+    id:info.nasa_id,
+    title:info.title||"NASA discovery",
+    description:info.description||"",
+    date:info.date_created||"",
+    imageUrl:imageLink.href,
+    mediaUrl:imageLink.href,
+    mediaType:"image",
+    copyright:"NASA"
+   };
+
+   const card=document.createElement("article");
+   card.className="image-card";
+
+   const img=document.createElement("img");
+   img.src=discovery.imageUrl;
+   img.alt=discovery.title;
+   img.loading="lazy";
+
+   const infoBox=document.createElement("div");
+   infoBox.className="image-card-info";
+
+   const title=document.createElement("h3");
+   title.textContent=discovery.title;
+
+   const description=document.createElement("p");
+   description.textContent=
+    discovery.description.slice(0,115)+
+    (discovery.description.length>115?"...":"");
+
+   const button=document.createElement("button");
+   button.className="btn outline full";
+   button.textContent="Explore discovery";
+
+   button.addEventListener("click",()=>{
+    openViewer(discovery);
+   });
+
+   infoBox.append(title,description,button);
+   card.append(img,infoBox);
+   fragment.appendChild(card);
+  });
+
+  $("imageResults").appendChild(fragment);
+
+  searchHasMore=Boolean(data.collection?.links?.some(
+   link=>link.rel==="next"
+  ));
+
+  $("loadMore").classList.toggle("hidden",!searchHasMore);
+
+  $("searchStatus").textContent=
+   items.length+" discoveries loaded. Page "+searchPage+".";
+
+ }catch(error){
+  console.error(error);
+  $("searchStatus").textContent=error.message;
+ }finally{
+  $("searchImages").disabled=false;
+ }
+}
+
+$("searchImages").addEventListener("click",()=>{
+ searchNasaImages(true);
+});
+
+$("imageSearch").addEventListener("keydown",e=>{
+ if(e.key==="Enter")searchNasaImages(true);
+});
+
+$("loadMore").addEventListener("click",()=>{
+ if(!searchHasMore)return;
+ searchPage++;
+ searchNasaImages(false);
+});
+
+document.querySelectorAll(".quickSearch").forEach(button=>{
+ button.addEventListener("click",()=>{
+  $("imageSearch").value=button.dataset.query;
+  document.querySelector('[data-tab="discover"]').click();
+  searchNasaImages(true);
+ });
+});
+
+/* =====================================
+   IMAGE VIEWER
+===================================== */
+
+function openViewer(item){
+ currentViewerItem=item;
+
+ $("viewerMedia").innerHTML=`
+  <img src="${escapeHTML(item.imageUrl||item.mediaUrl)}"
+   alt="${escapeHTML(item.title)}">
+ `;
+
+ $("viewerTitle").textContent=item.title;
+ $("viewerDescription").textContent=
+  item.description||item.explanation||"NASA discovery.";
+
+ const saved=readSaved().some(x=>x.id===item.id);
+
+ $("viewerSave").textContent=
+  saved?"★ Saved":"☆ Save discovery";
+
+ $("viewer").classList.add("open");
+}
+
+$("closeViewer").addEventListener("click",()=>{
+ $("viewer").classList.remove("open");
+});
+
+$("viewer").addEventListener("click",e=>{
+ if(e.target===$("viewer")){
+  $("viewer").classList.remove("open");
+ }
+});
+
+$("viewerSave").addEventListener("click",()=>{
+ if(!currentViewerItem)return;
+
+ const saved=readSaved();
+
+ if(saved.some(x=>x.id===currentViewerItem.id)){
+  writeSaved(saved.filter(x=>x.id!==currentViewerItem.id));
+  $("viewerSave").textContent="☆ Save discovery";
+ }else{
+  saveDiscovery(currentViewerItem);
+  $("viewerSave").textContent="★ Saved";
+ }
+});
+
+/* =====================================
+   PLANET INFORMATION
+===================================== */
+
+const planets={
+ Mercury:"Mercury is the smallest planet and the closest planet to the Sun. It has a heavily cratered surface and experiences extreme temperature changes.",
+ Venus:"Venus is the second planet from the Sun. Its thick atmosphere traps heat, making it the hottest planet in our Solar System.",
+ Earth:"Earth is the third planet from the Sun. It has liquid water on its surface and is currently the only known planet to support life.",
+ Mars:"Mars is known as the Red Planet because of iron-rich dust on its surface. Scientists study it to understand whether life could have existed there.",
+ Jupiter:"Jupiter is the largest planet in our Solar System. It is a gas giant famous for its Great Red Spot, a gigantic storm.",
+ Saturn:"Saturn is a gas giant famous for its spectacular ring system, made mainly of ice and rocky particles.",
+ Uranus:"Uranus is an ice giant with a blue-green appearance caused by methane in its atmosphere. It rotates on an extreme tilt.",
+ Neptune:"Neptune is a distant ice giant with powerful winds. It is the eighth planet from the Sun."
+};
+
+document.querySelectorAll(".planet").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const name=button.dataset.planet;
+
+  $("planetDetails").innerHTML=
+   "<strong style='color:var(--cyan)'>"+
+   escapeHTML(name)+"</strong><br>"+
+   escapeHTML(planets[name]);
+ });
+});
+
+/* =====================================
+   SAVED DISCOVERIES
+===================================== */
+
+function renderSaved(){
+ const saved=readSaved();
+ const container=$("savedList");
+
+ if(!saved.length){
+  container.innerHTML=
+   '<div class="empty">You have not saved any discoveries yet.</div>';
+  return;
+ }
+
+ container.innerHTML="";
+
+ saved.forEach(item=>{
+  const row=document.createElement("div");
+  row.className="saved-item";
+
+  const img=document.createElement("img");
+  img.src=item.imageUrl||item.mediaUrl;
+  img.alt=item.title;
+
+  const details=document.createElement("div");
+
+  const title=document.createElement("strong");
+  title.textContent=item.title;
+
+  const button=document.createElement("button");
+  button.className="btn secondary";
+  button.textContent="Remove";
+
+  button.addEventListener("click",()=>{
+   writeSaved(readSaved().filter(x=>x.id!==item.id));
+   renderSaved();
+  });
+
+  details.append(title,button);
+  row.append(img,details);
+  container.appendChild(row);
+ });
+}
+
+$("clearSaved").addEventListener("click",()=>{
+ if(!confirm("Remove all saved discoveries?"))return;
+
+ writeSaved([]);
+ renderSaved();
+});
+
+/* =====================================
+   INITIALISE
+===================================== */
+
+$("apodDate").max=todayString();
+$("apodDate").value=todayString();
+
+loadApod(todayString());
+
+</script>
+</body>
+</html>
