@@ -1,0 +1,1205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10284b">
+<title>NotifyUs Deck Cards</title>
+
+<style>
+:root{
+ --navy:#10284b;
+ --primary:#1769e0;
+ --bg:#f3f6fa;
+ --card:#fff;
+ --text:#172033;
+ --muted:#7a8598;
+ --border:#e5eaf1;
+ --green:#16834a;
+ --red:#d93636;
+ --gold:#e8ad36;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,Helvetica,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ min-height:100vh;
+}
+button{font:inherit;cursor:pointer}
+.header{
+ background:var(--navy);
+ color:white;
+ padding:16px;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+.header-inner{
+ max-width:1000px;
+ margin:auto;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.brand{font-size:20px;font-weight:800}
+.brand small{
+ display:block;
+ font-size:11px;
+ font-weight:400;
+ opacity:.7;
+ margin-top:3px;
+}
+.tag{
+ background:#ffffff20;
+ padding:8px 12px;
+ border-radius:20px;
+ font-size:11px;
+}
+.container{
+ max-width:950px;
+ margin:auto;
+ padding:20px 14px 45px;
+}
+.hero{
+ background:linear-gradient(135deg,#10284b,#1769e0);
+ color:white;
+ padding:25px;
+ border-radius:20px;
+ margin-bottom:18px;
+}
+.hero-icon{font-size:35px;margin-bottom:12px}
+.hero h1{font-size:26px;margin-bottom:8px}
+.hero p{font-size:13px;line-height:1.6;opacity:.9}
+.hero-stats{
+ display:flex;
+ gap:25px;
+ margin-top:18px;
+}
+.hero-stats strong{display:block;font-size:20px}
+.hero-stats span{font-size:10px;opacity:.8}
+.tabs{
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ padding-bottom:5px;
+ margin-bottom:16px;
+}
+.tab{
+ flex-shrink:0;
+ padding:11px 15px;
+ border:1px solid var(--border);
+ background:white;
+ border-radius:25px;
+ font-size:12px;
+ font-weight:700;
+}
+.tab.active{
+ background:var(--primary);
+ color:white;
+ border-color:var(--primary);
+}
+.panel{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:17px;
+ padding:18px;
+ margin-bottom:16px;
+ box-shadow:0 3px 12px #142c5008;
+}
+.panel h2{font-size:17px;margin-bottom:10px}
+.muted{font-size:12px;color:var(--muted);line-height:1.6}
+.game-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+}
+.game-choice{
+ border:1px solid var(--border);
+ border-radius:14px;
+ background:white;
+ padding:15px 10px;
+ text-align:center;
+}
+.game-choice.active{
+ border:2px solid var(--primary);
+ background:#f0f6ff;
+}
+.game-choice .emoji{font-size:29px;margin-bottom:9px}
+.game-choice strong{display:block;font-size:13px}
+.game-choice span{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ line-height:1.4;
+ margin-top:6px;
+}
+.btn{
+ border:0;
+ background:var(--primary);
+ color:white;
+ padding:12px 17px;
+ border-radius:10px;
+ font-size:13px;
+ font-weight:700;
+}
+.btn.secondary{background:#edf2fa;color:var(--text)}
+.btn.outline{background:white;color:var(--primary);border:1px solid var(--primary)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.score-strip{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+ margin-bottom:15px;
+}
+.score-box{
+ background:#f2f6fc;
+ padding:12px 7px;
+ border-radius:11px;
+ text-align:center;
+}
+.score-box strong{display:block;font-size:19px}
+.score-box span{font-size:10px;color:var(--muted)}
+.table-area{
+ background:radial-gradient(ellipse at center,#167347,#07502f);
+ border-radius:17px;
+ min-height:290px;
+ padding:23px 12px;
+ color:white;
+ text-align:center;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+}
+.table-label{
+ font-size:11px;
+ opacity:.8;
+ margin-bottom:12px;
+ text-transform:uppercase;
+ letter-spacing:1px;
+}
+.cards-row{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:14px;
+ flex-wrap:wrap;
+ min-height:145px;
+}
+.playing-card{
+ width:92px;
+ height:130px;
+ background:white;
+ color:#171717;
+ border-radius:10px;
+ box-shadow:0 5px 12px #0004;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ position:relative;
+ font-weight:800;
+ flex-shrink:0;
+}
+.playing-card.red{color:#d52b36}
+.playing-card .rank{font-size:27px}
+.playing-card .suit{font-size:33px;margin-top:5px}
+.playing-card .corner{
+ position:absolute;
+ left:7px;
+ top:6px;
+ font-size:12px;
+}
+.playing-card .corner.bottom{
+ left:auto;
+ top:auto;
+ right:7px;
+ bottom:6px;
+ transform:rotate(180deg);
+}
+.card-back{
+ background:repeating-linear-gradient(45deg,#174b96,#174b96 5px,#fff 5px,#fff 7px);
+ border:5px solid white;
+ color:white;
+}
+.table-message{
+ margin-top:17px;
+ font-size:13px;
+ font-weight:700;
+ line-height:1.5;
+}
+.action-buttons{
+ display:flex;
+ gap:10px;
+ margin-top:16px;
+}
+.action-buttons button{flex:1}
+.prediction-buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-top:15px;
+}
+.prediction-buttons button{padding:15px}
+.result-message{
+ text-align:center;
+ font-size:14px;
+ font-weight:700;
+ line-height:1.6;
+ margin-top:14px;
+}
+.blackjack-total{
+ display:inline-block;
+ background:#ffffff20;
+ padding:7px 13px;
+ border-radius:20px;
+ margin-top:8px;
+ font-size:12px;
+}
+.rules{
+ padding:12px;
+ background:#f3f6fa;
+ border-radius:10px;
+ font-size:12px;
+ line-height:1.7;
+ color:var(--muted);
+ margin-top:13px;
+}
+.list-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:12px 0;
+ border-bottom:1px solid var(--border);
+ font-size:12px;
+ gap:10px;
+}
+.list-row:last-child{border:0}
+.footer{
+ text-align:center;
+ padding:20px;
+ font-size:11px;
+ color:var(--muted);
+}
+@media(max-width:550px){
+ .hero{padding:21px}
+ .hero h1{font-size:23px}
+ .panel{padding:14px}
+ .game-grid{gap:7px}
+ .game-choice{padding:12px 5px}
+ .game-choice strong{font-size:11px}
+ .game-choice span{font-size:9px}
+ .playing-card{width:76px;height:110px}
+ .playing-card .rank{font-size:23px}
+ .playing-card .suit{font-size:27px}
+ .table-area{min-height:265px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <div class="header-inner">
+  <div class="brand">
+   NotifyUs
+   <small>Deck Cards · Campus Edition</small>
+  </div>
+  <div class="tag">🃏 Card Games</div>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="hero">
+  <div class="hero-icon">🃏 ♠️ ♥️</div>
+  <h1>NotifyUs Deck Cards</h1>
+  <p>
+   Shuffle, deal and play. Test your luck and strategy
+   with exciting card games.
+  </p>
+  <div class="hero-stats">
+   <div>
+    <strong id="gamesPlayed">0</strong>
+    <span>Games played</span>
+   </div>
+   <div>
+    <strong id="wins">0</strong>
+    <span>Games won</span>
+   </div>
+   <div>
+    <strong id="bestStreak">0</strong>
+    <span>Best win streak</span>
+   </div>
+  </div>
+ </section>
+
+ <nav class="tabs">
+  <button class="tab active" data-tab="games">Games</button>
+  <button class="tab" data-tab="history">My records</button>
+  <button class="tab" data-tab="rules">How to play</button>
+ </nav>
+
+ <!-- GAME SELECTOR -->
+ <section id="gamesPanel">
+
+  <div class="panel">
+   <h2>Choose your card game</h2>
+   <p class="muted">Select a game to begin.</p>
+
+   <div class="game-grid" style="margin-top:15px">
+
+    <button class="game-choice active" data-game="higher">
+     <div class="emoji">📈</div>
+     <strong>Higher or Lower</strong>
+     <span>Predict the next card</span>
+    </button>
+
+    <button class="game-choice" data-game="blackjack">
+     <div class="emoji">🃏</div>
+     <strong>Blackjack</strong>
+     <span>Get as close to 21 as possible</span>
+    </button>
+
+    <button class="game-choice" data-game="war">
+     <div class="emoji">⚔️</div>
+     <strong>War</strong>
+     <span>Beat the computer's card</span>
+    </button>
+
+   </div>
+  </div>
+
+  <!-- HIGHER OR LOWER -->
+  <section id="higherGame" class="game-area">
+
+   <div class="panel">
+    <h2>📈 Higher or Lower</h2>
+    <p class="muted">
+     A card is revealed. Predict whether the next card
+     will have a higher or lower value.
+     Equal cards count as a tie.
+    </p>
+
+    <div class="score-strip" style="margin-top:16px">
+     <div class="score-box">
+      <strong id="higherScore">0</strong>
+      <span>Score</span>
+     </div>
+     <div class="score-box">
+      <strong id="higherStreak">0</strong>
+      <span>Current streak</span>
+     </div>
+     <div class="score-box">
+      <strong id="higherRound">0</strong>
+      <span>Rounds</span>
+     </div>
+    </div>
+
+    <div class="table-area">
+     <div class="table-label">Current card</div>
+     <div class="cards-row" id="higherCards"></div>
+     <div class="table-message" id="higherMessage">
+      Start the game to draw your first card.
+     </div>
+    </div>
+
+    <div class="prediction-buttons">
+     <button class="btn" id="predictHigher">⬆ Higher</button>
+     <button class="btn secondary" id="predictLower">⬇ Lower</button>
+    </div>
+
+    <div class="action-buttons">
+     <button class="btn outline" id="startHigher">Start / New game</button>
+     <button class="btn secondary" id="nextHigher" disabled>Next round</button>
+    </div>
+   </div>
+  </section>
+
+  <!-- BLACKJACK -->
+  <section id="blackjackGame" class="game-area hidden">
+
+   <div class="panel">
+    <h2>🃏 Blackjack</h2>
+    <p class="muted">
+     Try to reach 21 without going over.
+     The computer acts as the dealer.
+    </p>
+
+    <div class="table-area" style="margin-top:16px">
+
+     <div class="table-label">Dealer</div>
+     <div class="cards-row" id="dealerCards"></div>
+     <div class="blackjack-total" id="dealerTotal">Dealer: ?</div>
+
+     <div style="height:25px"></div>
+
+     <div class="table-label">Your cards</div>
+     <div class="cards-row" id="playerCards"></div>
+     <div class="blackjack-total" id="playerTotal">You: 0</div>
+
+     <div class="table-message" id="blackjackMessage">
+      Start a game of Blackjack.
+     </div>
+
+    </div>
+
+    <div class="action-buttons">
+     <button class="btn outline" id="startBlackjack">Deal cards</button>
+     <button class="btn" id="hitButton" disabled>Hit</button>
+     <button class="btn secondary" id="standButton" disabled>Stand</button>
+    </div>
+
+    <div class="rules">
+     Number cards count at face value. J, Q and K count as 10.
+     Aces count as 11 or 1 depending on your hand.
+     A natural Blackjack is an Ace plus a 10-value card in the opening hand.
+    </div>
+   </div>
+  </section>
+
+  <!-- WAR -->
+  <section id="warGame" class="game-area hidden">
+
+   <div class="panel">
+    <h2>⚔️ War</h2>
+    <p class="muted">
+     Draw a card against the computer.
+     The higher card wins the round.
+    </p>
+
+    <div class="score-strip" style="margin-top:16px">
+     <div class="score-box">
+      <strong id="warWins">0</strong>
+      <span>Your wins</span>
+     </div>
+     <div class="score-box">
+      <strong id="warLosses">0</strong>
+      <span>Computer wins</span>
+     </div>
+     <div class="score-box">
+      <strong id="warTies">0</strong>
+      <span>Ties</span>
+     </div>
+    </div>
+
+    <div class="table-area">
+     <div class="table-label">Computer</div>
+     <div class="cards-row" id="computerWarCard">
+      <div class="playing-card card-back">?</div>
+     </div>
+
+     <div style="height:20px"></div>
+
+     <div class="table-label">You</div>
+     <div class="cards-row" id="playerWarCard">
+      <div class="playing-card card-back">?</div>
+     </div>
+
+     <div class="table-message" id="warMessage">
+      Press Draw to begin.
+     </div>
+    </div>
+
+    <div class="action-buttons">
+     <button class="btn full" id="drawWar">Draw cards ⚔️</button>
+     <button class="btn secondary" id="resetWar">Reset</button>
+    </div>
+   </div>
+  </section>
+
+ </section>
+
+ <!-- HISTORY -->
+ <section id="historyPanel" class="hidden">
+  <div class="panel">
+   <h2>🏆 My records</h2>
+   <p class="muted">Your games and results on this device.</p>
+   <div id="historyList"></div>
+   <button class="btn danger full" id="clearHistory" style="margin-top:15px">
+    Clear records
+   </button>
+  </div>
+ </section>
+
+ <!-- RULES -->
+ <section id="rulesPanel" class="hidden">
+  <div class="panel">
+   <h2>How to play</h2>
+
+   <div class="list-row">
+    <strong>📈 Higher or Lower</strong>
+    <span>Predict the next card</span>
+   </div>
+   <p class="muted">
+    Cards are ranked from 2 to Ace. Predict whether the
+    next card will be higher or lower than the current card.
+    Correct predictions earn points.
+   </p>
+
+   <div class="list-row" style="margin-top:15px">
+    <strong>🃏 Blackjack</strong>
+    <span>Reach 21</span>
+   </div>
+   <p class="muted">
+    Draw cards to reach 21. Going over 21 means you bust.
+    After you stand, the dealer draws until reaching at least 17.
+   </p>
+
+   <div class="list-row" style="margin-top:15px">
+    <strong>⚔️ War</strong>
+    <span>Highest card wins</span>
+   </div>
+   <p class="muted">
+    You and the computer each draw one card.
+    The higher card wins. Equal cards count as a tie.
+   </p>
+
+   <div class="rules">
+    These are entertainment games. They do not use real money,
+    betting, cash prizes or gambling mechanics.
+   </div>
+  </div>
+ </section>
+
+ <div class="panel">
+  <h2>About NotifyUs Deck Cards</h2>
+  <p class="muted">
+   Powered by the Deck of Cards API. Card draws are retrieved
+   from a shuffled standard deck. Your personal game records
+   are stored locally on your device.
+  </p>
+  <p class="muted" style="margin-top:8px">
+   <a href="https://www.deckofcardsapi.com/" target="_blank"
+      rel="noopener" style="color:#1769e0">
+    Deck of Cards API
+   </a>
+  </p>
+ </div>
+
+</main>
+
+<footer class="footer">
+ NotifyUs We Chat · Everything in one app.
+</footer>
+
+<script>
+/* =====================================
+   API AND LOCAL STATE
+===================================== */
+
+const API = "https://www.deckofcardsapi.com/api/deck/";
+const STORAGE = "notifyus_deck_cards_records_v1";
+
+let deckId = null;
+let deckRemaining = 0;
+let selectedGame = "higher";
+
+let higherCurrent = null;
+let higherScore = 0;
+let higherStreak = 0;
+let higherRounds = 0;
+let higherLocked = true;
+
+let playerCards = [];
+let dealerCards = [];
+let blackjackActive = false;
+let blackjackFinished = false;
+let dealerHidden = true;
+
+let warWins = 0;
+let warLosses = 0;
+let warTies = 0;
+
+/* =====================================
+   HELPERS
+===================================== */
+
+function $(id){
+ return document.getElementById(id);
+}
+
+function readRecords(){
+ try{
+  return JSON.parse(localStorage.getItem(STORAGE)) || {
+   games:0,wins:0,streak:0,history:[]
+  };
+ }catch{
+  return {games:0,wins:0,streak:0,history:[]};
+}
+
+}
+
+function saveRecord(game,result,detail){
+ const data = readRecords();
+
+ data.games++;
+
+ if(result==="Win"){
+  data.wins++;
+  data.streak++;
+  data.bestStreak = Math.max(data.bestStreak||0,data.streak);
+ }else if(result==="Loss"){
+  data.streak=0;
+ }
+
+ data.history.unshift({
+  game,result,detail,
+  date:new Date().toISOString()
+ });
+
+ data.history=data.history.slice(0,50);
+
+ localStorage.setItem(STORAGE,JSON.stringify(data));
+ updateStats();
+}
+
+function updateStats(){
+ const data=readRecords();
+
+ $("gamesPlayed").textContent=data.games;
+ $("wins").textContent=data.wins;
+ $("bestStreak").textContent=data.bestStreak||0;
+}
+
+function escapeText(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+/* =====================================
+   API
+===================================== */
+
+async function createDeck(){
+ const response=await fetch(API+"new/shuffle/?deck_count=1");
+
+ if(!response.ok) throw new Error("Unable to connect to card service.");
+
+ const data=await response.json();
+
+ if(!data.success) throw new Error("Could not create a deck.");
+
+ deckId=data.deck_id;
+ deckRemaining=data.remaining;
+
+ return data;
+}
+
+async function drawCards(count){
+ if(!deckId || deckRemaining<count){
+  await createDeck();
+ }
+
+ const response=await fetch(
+  API+deckId+"/draw/?count="+count
+ );
+
+ if(!response.ok) throw new Error("Unable to draw cards.");
+
+ const data=await response.json();
+
+ if(!data.success || !data.cards?.length){
+  throw new Error("No cards available.");
+ }
+
+ deckRemaining=data.remaining;
+
+ return data.cards;
+}
+
+/* =====================================
+   CARD DISPLAY
+===================================== */
+
+function cardValue(card){
+ const value=card.value;
+
+ if(value==="ACE") return 14;
+ if(value==="KING") return 13;
+ if(value==="QUEEN") return 12;
+ if(value==="JACK") return 11;
+
+ return Number(value);
+}
+
+function cardPoints(card){
+ if(card.value==="ACE") return 11;
+ if(["KING","QUEEN","JACK"].includes(card.value)) return 10;
+ return Number(card.value);
+}
+
+function suitSymbol(suit){
+ return {
+  SPADES:"♠",
+  HEARTS:"♥",
+  DIAMONDS:"♦",
+  CLUBS:"♣"
+ }[suit] || "?"
+}
+
+function displayCard(card){
+ const red=["HEARTS","DIAMONDS"].includes(card.suit);
+
+ const element=document.createElement("div");
+ element.className="playing-card"+(red?" red":"");
+
+ const rank=card.code==="A"?"A":
+  card.code==="K"?"K":
+  card.code==="Q"?"Q":
+  card.code==="J"?"J":
+  card.value;
+
+ const suit=suitSymbol(card.suit);
+
+ element.innerHTML=`
+  <div class="corner">${rank}<br>${suit}</div>
+  <div class="rank">${rank}</div>
+  <div class="suit">${suit}</div>
+  <div class="corner bottom">${rank}<br>${suit}</div>
+ `;
+
+ return element;
+}
+
+function renderCards(container,cards,hidden=false){
+ container.innerHTML="";
+
+ cards.forEach(card=>{
+  if(hidden){
+   const back=document.createElement("div");
+   back.className="playing-card card-back";
+   back.textContent="?";
+   container.appendChild(back);
+  }else{
+   container.appendChild(displayCard(card));
+  }
+ });
+}
+
+/* =====================================
+   TABS
+===================================== */
+
+document.querySelectorAll(".tab").forEach(tab=>{
+ tab.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  tab.classList.add("active");
+
+  ["games","history","rules"].forEach(name=>{
+   $(name+"Panel").classList.toggle(
+    "hidden",name!==tab.dataset.tab
+   );
+  });
+
+  if(tab.dataset.tab==="history") renderHistory();
+ });
+});
+
+/* =====================================
+   GAME SELECTION
+===================================== */
+
+document.querySelectorAll(".game-choice").forEach(choice=>{
+ choice.addEventListener("click",()=>{
+  document.querySelectorAll(".game-choice").forEach(x=>x.classList.remove("active"));
+  choice.classList.add("active");
+
+  selectedGame=choice.dataset.game;
+
+  ["higher","blackjack","war"].forEach(name=>{
+   $(name+"Game").classList.toggle(
+    "hidden",name!==selectedGame
+   );
+  });
+ });
+});
+
+/* =====================================
+   HIGHER OR LOWER
+===================================== */
+
+function updateHigher(){
+ $("higherScore").textContent=higherScore;
+ $("higherStreak").textContent=higherStreak;
+ $("higherRound").textContent=higherRounds;
+}
+
+async function startHigher(){
+ try{
+  $("startHigher").disabled=true;
+  $("higherMessage").textContent="Shuffling deck...";
+
+  await createDeck();
+
+  const cards=await drawCards(1);
+
+  higherCurrent=cards[0];
+  higherScore=0;
+  higherStreak=0;
+  higherRounds=0;
+  higherLocked=false;
+
+  renderCards($("higherCards"),[higherCurrent]);
+  $("higherMessage").textContent="Will the next card be higher or lower?";
+
+  $("predictHigher").disabled=false;
+  $("predictLower").disabled=false;
+  $("nextHigher").disabled=true;
+
+  updateHigher();
+
+ }catch(error){
+  alert(error.message);
+ }finally{
+  $("startHigher").disabled=false;
+ }
+}
+
+async function predictHigher(direction){
+ if(higherLocked || !higherCurrent) return;
+
+ higherLocked=true;
+
+ $("predictHigher").disabled=true;
+ $("predictLower").disabled=true;
+
+ try{
+  const cards=await drawCards(1);
+  const next=cards[0];
+
+  const currentValue=cardValue(higherCurrent);
+  const nextValue=cardValue(next);
+
+  higherRounds++;
+
+  let message="";
+
+  if(nextValue===currentValue){
+   message="It's a tie! No points awarded.";
+   higherStreak=0;
+  }else{
+   const correct=direction==="higher"
+    ? nextValue>currentValue
+    : nextValue<currentValue;
+
+   if(correct){
+    higherScore+=10;
+    higherStreak++;
+    message="Correct prediction! +10 points 🎉";
+   }else{
+    higherStreak=0;
+    message="Wrong prediction! Better luck next round.";
+   }
+  }
+
+  renderCards($("higherCards"),[higherCurrent,next]);
+
+  $("higherMessage").textContent=
+   message+" Previous: "+higherCurrent.value+
+   ", next: "+next.value+".";
+
+  higherCurrent=next;
+
+  $("nextHigher").disabled=false;
+  updateHigher();
+
+ }catch(error){
+  alert(error.message);
+  higherLocked=false;
+  $("predictHigher").disabled=false;
+  $("predictLower").disabled=false;
+ }
+}
+
+$("startHigher").addEventListener("click",startHigher);
+
+$("predictHigher").addEventListener("click",()=>{
+ predictHigher("higher");
+});
+
+$("predictLower").addEventListener("click",()=>{
+ predictHigher("lower");
+});
+
+$("nextHigher").addEventListener("click",()=>{
+ higherLocked=false;
+ $("predictHigher").disabled=false;
+ $("predictLower").disabled=false;
+ $("nextHigher").disabled=true;
+ $("higherMessage").textContent="Make your next prediction!";
+});
+
+/* =====================================
+   BLACKJACK
+===================================== */
+
+function blackjackTotal(cards){
+ let total=0;
+ let aces=0;
+
+ cards.forEach(card=>{
+  total+=cardPoints(card);
+  if(card.value==="ACE") aces++;
+ });
+
+ while(total>21 && aces>0){
+  total-=10;
+  aces--;
+ }
+
+ return total;
+}
+
+function renderBlackjack(){
+ renderCards($("playerCards"),playerCards);
+ renderCards($("dealerCards"),dealerCards,dealerHidden);
+
+ $("playerTotal").textContent=
+  "You: "+blackjackTotal(playerCards);
+
+ $("dealerTotal").textContent=
+  dealerHidden
+   ? "Dealer: ?"
+   : "Dealer: "+blackjackTotal(dealerCards);
+}
+
+async function startBlackjack(){
+ try{
+  $("startBlackjack").disabled=true;
+
+  await createDeck();
+
+  const cards=await drawCards(4);
+
+  playerCards=[cards[0],cards[2]];
+  dealerCards=[cards[1],cards[3]];
+
+  blackjackActive=true;
+  blackjackFinished=false;
+  dealerHidden=true;
+
+  $("blackjackMessage").textContent="Your turn. Hit or stand.";
+
+  $("hitButton").disabled=false;
+  $("standButton").disabled=false;
+
+  renderBlackjack();
+
+  if(blackjackTotal(playerCards)===21){
+   await standBlackjack();
+  }
+
+ }catch(error){
+  alert(error.message);
+ }finally{
+  $("startBlackjack").disabled=false;
+ }
+}
+
+async function hitBlackjack(){
+ if(!blackjackActive || blackjackFinished) return;
+
+ try{
+  const cards=await drawCards(1);
+  playerCards.push(cards[0]);
+
+  renderBlackjack();
+
+  const total=blackjackTotal(playerCards);
+
+  if(total>21){
+   finishBlackjack("Loss","You went over 21. You bust!");
+  }else if(total===21){
+   await standBlackjack();
+  }
+
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+async function standBlackjack(){
+ if(!blackjackActive || blackjackFinished) return;
+
+ try{
+  $("hitButton").disabled=true;
+  $("standButton").disabled=true;
+
+  dealerHidden=false;
+
+  while(blackjackTotal(dealerCards)<17){
+   const cards=await drawCards(1);
+   dealerCards.push(cards[0]);
+  }
+
+  renderBlackjack();
+
+  const player=blackjackTotal(playerCards);
+  const dealer=blackjackTotal(dealerCards);
+
+  if(dealer>21){
+   finishBlackjack("Win","Dealer busts! You win!");
+  }else if(player>dealer){
+   finishBlackjack("Win","Your hand is higher. You win!");
+  }else if(player<dealer){
+   finishBlackjack("Loss","Dealer wins this round.");
+  }else{
+   finishBlackjack("Tie","It's a push. Nobody wins.");
+  }
+
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+function finishBlackjack(result,message){
+ blackjackFinished=true;
+ blackjackActive=false;
+ dealerHidden=false;
+
+ renderBlackjack();
+
+ $("blackjackMessage").textContent=message;
+
+ $("hitButton").disabled=true;
+ $("standButton").disabled=true;
+
+ saveRecord("Blackjack",result,
+  "Your total: "+blackjackTotal(playerCards)+
+  ", Dealer: "+blackjackTotal(dealerCards)
+ );
+}
+
+$("startBlackjack").addEventListener("click",startBlackjack);
+$("hitButton").addEventListener("click",hitBlackjack);
+$("standButton").addEventListener("click",standBlackjack);
+
+/* =====================================
+   WAR
+===================================== */
+
+function updateWar(){
+ $("warWins").textContent=warWins;
+ $("warLosses").textContent=warLosses;
+ $("warTies").textContent=warTies;
+}
+
+async function playWar(){
+ try{
+  $("drawWar").disabled=true;
+  $("warMessage").textContent="Drawing cards...";
+
+  if(!deckId) await createDeck();
+
+  const cards=await drawCards(2);
+
+  const computer=cards[0];
+  const player=cards[1];
+
+  renderCards($("computerWarCard"),[computer]);
+  renderCards($("playerWarCard"),[player]);
+
+  const computerValue=cardValue(computer);
+  const playerValue=cardValue(player);
+
+  if(playerValue>computerValue){
+   warWins++;
+   $("warMessage").textContent="You win this round! 🎉";
+   saveRecord("War","Win","Your "+player.value+" beat "+computer.value);
+  }else if(playerValue<computerValue){
+   warLosses++;
+   $("warMessage").textContent="Computer wins this round.";
+   saveRecord("War","Loss","Computer "+computer.value+" beat "+player.value);
+  }else{
+   warTies++;
+   $("warMessage").textContent="It's a tie!";
+   saveRecord("War","Tie","Both drew "+player.value);
+  }
+
+  updateWar();
+
+ }catch(error){
+  alert(error.message);
+ }finally{
+  $("drawWar").disabled=false;
+ }
+}
+
+function resetWar(){
+ warWins=0;
+ warLosses=0;
+ warTies=0;
+ updateWar();
+
+ $("computerWarCard").innerHTML=
+  '<div class="playing-card card-back">?</div>';
+
+ $("playerWarCard").innerHTML=
+  '<div class="playing-card card-back">?</div>';
+
+ $("warMessage").textContent="Press Draw to begin.";
+}
+
+$("drawWar").addEventListener("click",playWar);
+$("resetWar").addEventListener("click",resetWar);
+
+/* =====================================
+   HISTORY
+===================================== */
+
+function renderHistory(){
+ const data=readRecords();
+ const container=$("historyList");
+
+ if(!data.history.length){
+  container.innerHTML=
+   '<p class="muted" style="padding:20px 0">No games played yet.</p>';
+  return;
+ }
+
+ container.innerHTML=data.history.map(item=>`
+  <div class="list-row">
+   <div>
+    <strong>${escapeText(item.game)}</strong>
+    <div class="muted">${escapeText(item.detail)}</div>
+   </div>
+   <strong style="color:${
+    item.result==="Win"?"#16834a":
+    item.result==="Loss"?"#d93636":"#b07a19"
+   }">${escapeText(item.result)}</strong>
+  </div>
+ `).join("");
+}
+
+$("clearHistory").addEventListener("click",()=>{
+ if(!confirm("Delete all your card game records?")) return;
+
+ localStorage.removeItem(STORAGE);
+ updateStats();
+ renderHistory();
+});
+
+/* =====================================
+   INIT
+===================================== */
+
+updateStats();
+updateHigher();
+updateWar();
+
+$("predictHigher").disabled=true;
+$("predictLower").disabled=true;
+
+</script>
+</body>
+</html>
