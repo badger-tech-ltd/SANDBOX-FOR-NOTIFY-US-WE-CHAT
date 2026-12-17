@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#281b43">
+<title>Blind Dating | NotifyUs We Chat</title>
+
+<style>
+:root{
+    --primary:#39265b;
+    --secondary:#8055a9;
+    --pink:#e95b91;
+    --bg:#f7f5fa;
+    --white:#fff;
+    --text:#292333;
+    --muted:#817b8d;
+    --border:#ebe5f1;
+    --success:#18794e;
+    --danger:#c03945;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+header{
+    background:var(--primary);
+    color:white;
+    padding:14px 5%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+    width:42px;height:42px;border-radius:14px;
+    display:grid;place-items:center;
+    background:white;color:var(--primary);
+    font-size:23px;font-weight:bold;
+}
+.brand h2{font-size:17px}
+.brand small{display:block;font-size:11px;opacity:.75;margin-top:3px}
+.back{
+    background:transparent;color:white;
+    border:1px solid #ffffff55;
+    border-radius:9px;padding:9px 12px;
+}
+main{width:min(680px,92%);margin:28px auto 55px}
+.hero{
+    background:linear-gradient(135deg,#39265b,#8055a9);
+    color:white;padding:28px;border-radius:19px;
+    margin-bottom:19px;
+}
+.hero small{font-size:11px;letter-spacing:2px;opacity:.8}
+.hero h1{font-size:30px;margin:13px 0}
+.hero p{font-size:14px;line-height:1.7;opacity:.9}
+.panel{
+    background:white;border:1px solid var(--border);
+    border-radius:16px;padding:22px;margin-bottom:16px;
+    box-shadow:0 7px 25px #3320440a;
+}
+.panel h2{font-size:19px;color:var(--primary);margin-bottom:8px}
+.subtitle{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.field{margin-bottom:19px}
+.field>label{
+    display:block;font-weight:bold;
+    font-size:13px;margin-bottom:10px;
+}
+.grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0}
+.choice label{
+    display:block;text-align:center;
+    padding:15px 10px;border:1px solid var(--border);
+    border-radius:10px;font-size:13px;cursor:pointer;
+}
+.choice input:checked+label{
+    border-color:var(--secondary);
+    background:#f3edf9;color:var(--primary);
+    box-shadow:inset 0 0 0 1px var(--secondary);
+}
+select{
+    width:100%;padding:14px;
+    border:1px solid var(--border);
+    border-radius:10px;background:white;
+    color:var(--text);outline:none;
+}
+.consent{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12px;line-height:1.6;
+    color:var(--muted);margin:16px 0;
+}
+.consent input{margin-top:3px;accent-color:var(--primary)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{
+    border:0;border-radius:10px;
+    padding:13px 17px;font-size:13px;font-weight:bold;
+}
+.primary{background:var(--primary);color:white}
+.light{background:#f0eaf6;color:var(--primary)}
+.danger{background:#fff0f0;color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{
+    padding:14px;border-radius:11px;
+    font-size:13px;line-height:1.6;
+    margin-bottom:16px;display:none;
+}
+.status.show{display:block}
+.info{background:#f0eafa;color:#56377b}
+.success{background:#eaf8f0;color:var(--success)}
+.error{background:#fff0f0;color:var(--danger)}
+.match-status{
+    display:none;text-align:center;
+    padding:25px 15px;background:#faf7fc;
+    border:1px solid var(--border);
+    border-radius:13px;margin-bottom:18px;
+}
+.match-status.show{display:block}
+.match-icon{font-size:45px;margin-bottom:12px}
+.match-status h3{color:var(--primary);font-size:19px;margin-bottom:9px}
+.match-status p{font-size:13px;line-height:1.7;color:var(--muted)}
+.pulse{
+    width:12px;height:12px;border-radius:50%;
+    background:#9a72c2;display:inline-block;
+    animation:pulse 1.2s infinite;margin-right:7px;
+}
+@keyframes pulse{
+    0%{box-shadow:0 0 0 0 #9a72c255}
+    70%{box-shadow:0 0 0 10px #9a72c200}
+    100%{box-shadow:0 0 0 0 #9a72c200}
+}
+.privacy{
+    background:#f8f5fb;border:1px solid var(--border);
+    padding:15px;border-radius:11px;
+    font-size:12px;line-height:1.8;color:var(--muted);
+}
+.privacy strong{color:var(--primary)}
+.hidden{display:none!important}
+footer{
+    text-align:center;padding:20px;
+    color:var(--muted);font-size:11px;line-height:1.8;
+}
+@media(max-width:480px){
+    .hero h1{font-size:25px}
+    .panel{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="logo">N</div>
+        <div>
+            <h2>NotifyUs Blind Dating</h2>
+            <small>Connect beyond identities</small>
+        </div>
+    </div>
+    <button class="back" onclick="location.href='leisure.html'">
+        ← Leisure
+    </button>
+</header>
+
+<main>
+
+    <section class="hero">
+        <small>PRIVATE • ANONYMOUS • OPTIONAL</small>
+        <h1>Meet without being seen. ♥</h1>
+        <p>
+            Discover a possible connection without displaying your
+            identity. Select your preferences and join the experience.
+        </p>
+    </section>
+
+    <div id="message" class="status"></div>
+
+    <section class="panel">
+        <h2>Your participation</h2>
+        <p class="subtitle">
+            This experience is intended for adults aged 18 and above.
+            Participation is completely optional.
+        </p>
+
+        <div id="matchStatus" class="match-status">
+            <div class="match-icon" id="matchIcon">💜</div>
+            <h3 id="matchTitle">Your participation is inactive</h3>
+            <p id="matchDescription"></p>
+        </div>
+
+        <form id="datingForm">
+
+            <div class="field">
+                <label>1. Your gender</label>
+                <div class="grid">
+                    <div class="choice">
+                        <input type="radio" name="gender"
+                               id="male" value="male" required>
+                        <label for="male">Male</label>
+                    </div>
+                    <div class="choice">
+                        <input type="radio" name="gender"
+                               id="female" value="female">
+                        <label for="female">Female</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>2. Interested in</label>
+                <select id="preference" required>
+                    <option value="">Select preference</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="both">Both male and female</option>
+                </select>
+            </div>
+
+            <label class="consent">
+                <input type="checkbox" id="adult" required>
+                <span>I confirm that I am at least 18 years old.</span>
+            </label>
+
+            <label class="consent">
+                <input type="checkbox" id="consent" required>
+                <span>
+                    I voluntarily agree to participate and understand
+                    that my preferences will be saved locally on this device.
+                </span>
+            </label>
+
+            <div class="actions">
+                <button type="submit" class="btn primary" id="joinBtn">
+                    Join Blind Dating
+                </button>
+
+                <button type="button" class="btn light"
+                        id="deactivateBtn">
+                    Deactivate
+                </button>
+
+                <button type="button" class="btn danger"
+                        id="deleteBtn">
+                    Delete my data
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Your privacy</h2>
+        <p class="subtitle">
+            Blind Dating does not require you to create a public profile.
+        </p>
+
+        <div class="privacy">
+            <strong>Information collected in this demo:</strong><br>
+            Gender, matching preference and participation status.
+            <br><br>
+            <strong>Where it is saved:</strong><br>
+            Your browser's local storage on this device.
+            <br><br>
+            <strong>Who can see it:</strong><br>
+            This page does not publish your information or display
+            another participant's information.
+            <br><br>
+            <strong>Important:</strong><br>
+            This is a local demonstration. It cannot find or match
+            other NotifyUs users. Local storage is not a secure
+            private database and may be accessible to someone using
+            the same browser.
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <strong>NotifyUs We Chat</strong><br>
+    Everything in one app.
+</footer>
+
+<script>
+const STORAGE_KEY = "notifyus_blind_dating_v1";
+
+const form = document.getElementById("datingForm");
+const message = document.getElementById("message");
+const matchStatus = document.getElementById("matchStatus");
+
+function showMessage(text,type="info"){
+    message.textContent=text;
+    message.className="status show "+type;
+}
+
+function hideMessage(){
+    message.textContent="";
+    message.className="status";
+}
+
+function getSavedData(){
+    try{
+        return JSON.parse(localStorage.getItem(STORAGE_KEY));
+    }catch(error){
+        return null;
+    }
+}
+
+function saveData(data){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}
+
+function renderStatus(){
+    const data=getSavedData();
+
+    if(!data){
+        matchStatus.classList.remove("show");
+        return;
+    }
+
+    matchStatus.classList.add("show");
+
+    if(data.active){
+        document.getElementById("matchIcon").textContent="💜";
+        document.getElementById("matchTitle").textContent=
+            "You have joined Blind Dating";
+
+        document.getElementById("matchDescription").textContent=
+            "Your preferences are saved on this device. This demonstration does not connect you with other participants.";
+    }else{
+        document.getElementById("matchIcon").textContent="⏸️";
+        document.getElementById("matchTitle").textContent=
+            "Participation is inactive";
+
+        document.getElementById("matchDescription").textContent=
+            "You are not currently participating. You can join again whenever you wish.";
+    }
+
+    if(data.gender){
+        document.getElementById(data.gender).checked=true;
+    }
+
+    document.getElementById("preference").value=
+        data.preference||"";
+
+    document.getElementById("adult").checked=
+        data.adultConfirmed===true;
+
+    document.getElementById("consent").checked=
+        data.consent===true;
+}
+
+form.addEventListener("submit",function(event){
+    event.preventDefault();
+    hideMessage();
+
+    const gender=document.querySelector(
+        'input[name="gender"]:checked'
+    )?.value;
+
+    const preference=document.getElementById("preference").value;
+    const adult=document.getElementById("adult").checked;
+    const consent=document.getElementById("consent").checked;
+
+    if(!gender||!preference){
+        showMessage("Please complete your preferences.","error");
+        return;
+    }
+
+    if(!adult||!consent){
+        showMessage("Please confirm the participation requirements.","error");
+        return;
+    }
+
+    const data={
+        gender:gender,
+        preference:preference,
+        adultConfirmed:true,
+        consent:true,
+        active:true,
+        updatedAt:new Date().toISOString()
+    };
+
+    try{
+        saveData(data);
+        renderStatus();
+
+        showMessage(
+            "Your preferences have been saved on this device.",
+            "success"
+        );
+    }catch(error){
+        showMessage(
+            "Unable to save your preferences in this browser.",
+            "error"
+        );
+    }
+});
+
+document.getElementById("deactivateBtn")
+.addEventListener("click",function(){
+
+    const data=getSavedData();
+
+    if(!data){
+        showMessage("You have not joined yet.","error");
+        return;
+    }
+
+    data.active=false;
+    data.updatedAt=new Date().toISOString();
+
+    saveData(data);
+    renderStatus();
+
+    showMessage("Your participation has been deactivated.","success");
+});
+
+document.getElementById("deleteBtn")
+.addEventListener("click",function(){
+
+    const data=getSavedData();
+
+    if(!data){
+        showMessage("There is no saved information to delete.","info");
+        return;
+    }
+
+    if(!confirm("Permanently delete your saved Blind Dating preferences?")){
+        return;
+    }
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    form.reset();
+    renderStatus();
+
+    showMessage("Your saved preferences have been deleted.","success");
+});
+
+renderStatus();
+</script>
+
+</body>
+</html>
