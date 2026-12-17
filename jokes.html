@@ -1,0 +1,979 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10284b">
+<title>NotifyUs Jokes</title>
+
+<style>
+:root {
+    --primary:#1769e0;
+    --navy:#10284b;
+    --bg:#f4f7fc;
+    --card:#fff;
+    --text:#172033;
+    --muted:#788397;
+    --border:#e6eaf1;
+    --yellow:#fff7df;
+    --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.header{
+    background:var(--navy);
+    color:white;
+    padding:16px;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+.header-inner{
+    max-width:950px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.brand{font-size:20px;font-weight:800}
+.brand small{
+    display:block;
+    font-size:11px;
+    font-weight:400;
+    opacity:.7;
+    margin-top:3px;
+}
+.header-tag{
+    font-size:12px;
+    background:#ffffff20;
+    padding:8px 12px;
+    border-radius:20px;
+}
+.container{
+    max-width:850px;
+    margin:auto;
+    padding:20px 14px 45px;
+}
+.hero{
+    padding:25px;
+    color:white;
+    background:linear-gradient(135deg,#10284b,#1769e0);
+    border-radius:22px;
+    margin-bottom:18px;
+}
+.hero h1{font-size:27px;margin-bottom:9px}
+.hero p{font-size:14px;line-height:1.6;opacity:.9}
+.hero-emoji{font-size:35px;margin-bottom:12px}
+.tabs{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    margin-bottom:17px;
+    padding-bottom:4px;
+}
+.tab{
+    flex-shrink:0;
+    padding:11px 15px;
+    border:1px solid var(--border);
+    background:white;
+    border-radius:25px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--text);
+}
+.tab.active{
+    background:var(--primary);
+    color:white;
+    border-color:var(--primary);
+}
+.panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:19px;
+    margin-bottom:16px;
+    box-shadow:0 3px 12px #142c5010;
+}
+.panel-title{
+    font-size:17px;
+    font-weight:800;
+    margin-bottom:13px;
+}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+.field label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:7px;
+}
+.field select{
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:white;
+    outline:none;
+}
+.btn{
+    border:0;
+    border-radius:11px;
+    background:var(--primary);
+    color:white;
+    padding:13px 17px;
+    font-weight:700;
+    font-size:13px;
+}
+.btn:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{
+    background:#edf2fa;
+    color:var(--text);
+}
+.btn.outline{
+    background:white;
+    color:var(--primary);
+    border:1px solid var(--primary);
+}
+.btn.full{width:100%}
+.button-row{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+.joke-card{
+    background:linear-gradient(145deg,#fff9e8,#fff);
+    border:1px solid #f1e5c6;
+    border-radius:18px;
+    padding:24px 20px;
+    text-align:center;
+    min-height:220px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+.joke-icon{font-size:38px;margin-bottom:15px}
+.joke-category{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-weight:800;
+    color:#a4771c;
+    margin-bottom:14px;
+}
+.joke-text{
+    font-size:19px;
+    font-weight:700;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+.joke-delivery{
+    margin-top:16px;
+    font-size:17px;
+    line-height:1.6;
+    color:#775a1b;
+    font-weight:700;
+}
+.joke-loading{
+    color:var(--muted);
+    font-size:13px;
+}
+.loading{
+    animation:pulse 1s infinite alternate;
+}
+@keyframes pulse{to{opacity:.35}}
+.action-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:9px;
+    margin-top:15px;
+}
+.action{
+    background:#f3f6fb;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 5px;
+    text-align:center;
+    color:var(--text);
+    font-size:11px;
+    font-weight:700;
+}
+.action span{
+    display:block;
+    font-size:21px;
+    margin-bottom:6px;
+}
+.action.active{
+    background:#fff4d9;
+    border-color:#e8c46b;
+}
+.notice{
+    padding:12px;
+    background:#f3f6fb;
+    border-radius:10px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+    margin-top:13px;
+}
+.list-item{
+    padding:14px 0;
+    border-bottom:1px solid var(--border);
+}
+.list-item:last-child{border:0}
+.list-joke{
+    font-size:13px;
+    line-height:1.5;
+    font-weight:600;
+}
+.list-meta{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:6px;
+}
+.list-actions{
+    display:flex;
+    gap:8px;
+    margin-top:9px;
+}
+.small-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:7px 10px;
+    border-radius:8px;
+    font-size:11px;
+}
+.empty{
+    text-align:center;
+    color:var(--muted);
+    padding:25px 10px;
+    font-size:13px;
+}
+.hidden{display:none!important}
+.footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+    padding:20px;
+}
+@media(max-width:500px){
+    .hero{padding:21px}
+    .hero h1{font-size:23px}
+    .panel{padding:15px}
+    .joke-text{font-size:17px}
+    .action-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="brand">
+            NotifyUs
+            <small>Jokes · Campus Edition</small>
+        </div>
+        <div class="header-tag">😂 Laugh a little</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="hero-emoji">😂🤣</div>
+        <h1>Welcome to NotifyUs Jokes</h1>
+        <p>
+            Everyone deserves a good laugh.
+            Discover jokes, share funny moments and brighten
+            someone's day.
+        </p>
+    </section>
+
+    <nav class="tabs">
+        <button class="tab active" data-tab="discover">Discover</button>
+        <button class="tab" data-tab="favorites">My favourites</button>
+        <button class="tab" data-tab="history">Recently viewed</button>
+        <button class="tab" data-tab="submit">Submit a joke</button>
+    </nav>
+
+    <!-- DISCOVER -->
+    <section id="discoverPanel">
+
+        <div class="panel">
+            <h2 class="panel-title">Choose your comedy</h2>
+
+            <div class="controls">
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category">
+                        <option value="Any">All jokes</option>
+                        <option value="Programming">Programming</option>
+                        <option value="Misc">General comedy</option>
+                        <option value="Pun">Puns</option>
+                        <option value="Spooky">Spooky</option>
+                        <option value="Christmas">Christmas</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="type">Joke format</label>
+                    <select id="type">
+                        <option value="any">All formats</option>
+                        <option value="single">One-liners</option>
+                        <option value="twopart">Question and answer</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="notice">
+                Safe mode is enabled to filter out jokes classified
+                as inappropriate by the provider. Always review
+                content before sharing it publicly.
+            </p>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Your next laugh</h2>
+
+            <div class="joke-card" id="jokeCard">
+                <div class="joke-loading">Loading your first joke...</div>
+            </div>
+
+            <div class="action-grid">
+                <button class="action" id="likeButton">
+                    <span>❤️</span>Like
+                </button>
+
+                <button class="action" id="favoriteButton">
+                    <span>⭐</span>Save
+                </button>
+
+                <button class="action" id="shareButton">
+                    <span>📤</span>Share
+                </button>
+
+                <button class="action" id="copyButton">
+                    <span>📋</span>Copy
+                </button>
+            </div>
+
+            <div class="button-row">
+                <button class="btn full" id="nextButton">
+                    😂 Give me another joke
+                </button>
+            </div>
+
+            <p class="muted" id="jokeStatus" style="margin-top:12px">
+                Connect to JokeAPI to discover jokes.
+            </p>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Joke of the day</h2>
+            <p class="muted">
+                Discover a new laugh every day. Save your favourite
+                jokes and share them with your friends.
+            </p>
+            <button class="btn outline full" id="dailyButton"
+                    style="margin-top:13px">
+                Show today's joke
+            </button>
+        </div>
+
+    </section>
+
+    <!-- FAVOURITES -->
+    <section id="favoritesPanel" class="hidden">
+        <div class="panel">
+            <h2 class="panel-title">⭐ My favourite jokes</h2>
+            <p class="muted">Jokes you have saved for later.</p>
+            <div id="favoritesList"></div>
+        </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="historyPanel" class="hidden">
+        <div class="panel">
+            <h2 class="panel-title">🕒 Recently viewed</h2>
+            <p class="muted">Your recently discovered jokes.</p>
+            <div id="historyList"></div>
+            <button class="btn secondary full" id="clearHistory"
+                    style="margin-top:12px">
+                Clear history
+            </button>
+        </div>
+    </section>
+
+    <!-- SUBMIT -->
+    <section id="submitPanel" class="hidden">
+        <div class="panel">
+            <h2 class="panel-title">✍️ Submit your own joke</h2>
+            <p class="muted">
+                Have a funny original joke? Prepare it for the
+                NotifyUs community.
+            </p>
+
+            <div class="field" style="margin-top:17px">
+                <label for="userJoke">Your joke</label>
+                <textarea id="userJoke"
+                    maxlength="1000"
+                    placeholder="Write your joke here..."
+                    style="width:100%;min-height:120px;padding:13px;border:1px solid var(--border);border-radius:10px;resize:vertical;font:inherit;font-size:14px"></textarea>
+            </div>
+
+            <div class="field" style="margin-top:13px">
+                <label for="jokeCategory">Category</label>
+                <select id="jokeCategory">
+                    <option>Campus life</option>
+                    <option>General comedy</option>
+                    <option>Education</option>
+                    <option>Technology</option>
+                    <option>Relationships</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <button class="btn full" id="submitJoke"
+                    style="margin-top:15px">
+                Submit joke
+            </button>
+
+            <div class="notice">
+                Submitted jokes are saved locally in this standalone
+                version. They are not published to other students.
+                Community publishing requires a moderated Firebase
+                submission system.
+            </div>
+
+            <div id="submittedStatus" class="muted"
+                 style="margin-top:12px"></div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">My submitted jokes</h2>
+            <div id="submittedList"></div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    NotifyUs We Chat · Everything in one app.
+</footer>
+
+<script>
+/* =====================================
+   STORAGE
+===================================== */
+
+const KEYS = {
+    favorites:"notifyus_jokes_favorites_v1",
+    history:"notifyus_jokes_history_v1",
+    submitted:"notifyus_jokes_submitted_v1",
+    liked:"notifyus_jokes_liked_v1",
+    daily:"notifyus_jokes_daily_v1"
+};
+
+function readStorage(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function writeStorage(key,value) {
+    localStorage.setItem(key,JSON.stringify(value));
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+/* =====================================
+   STATE
+===================================== */
+
+let currentJoke = null;
+let loading = false;
+
+/* =====================================
+   TABS
+===================================== */
+
+document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click",() => {
+        document.querySelectorAll(".tab").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        tab.classList.add("active");
+
+        const name = tab.dataset.tab;
+
+        ["discover","favorites","history","submit"].forEach(panel => {
+            document.getElementById(panel+"Panel")
+                .classList.toggle("hidden",panel!==name);
+        });
+
+        if(name==="favorites") renderFavorites();
+        if(name==="history") renderHistory();
+        if(name==="submit") renderSubmitted();
+    });
+});
+
+function openTab(name) {
+    document.querySelector(`[data-tab="${name}"]`).click();
+}
+
+/* =====================================
+   JOKE API
+===================================== */
+
+async function fetchJoke() {
+    if(loading) return;
+
+    loading = true;
+
+    $("nextButton").disabled = true;
+    $("nextButton").textContent = "Finding a joke...";
+
+    $("jokeCard").innerHTML =
+        '<div class="joke-loading loading">Searching for something funny...</div>';
+
+    try {
+        const category = $("category").value;
+        const type = $("type").value;
+
+        const params = new URLSearchParams();
+
+        params.set("safe-mode","");
+        params.set("format","json");
+
+        if(type!=="any") params.set("type",type);
+
+        let endpoint = category==="Any"
+            ? "https://v2.jokeapi.dev/joke/Any"
+            : "https://v2.jokeapi.dev/joke/"+encodeURIComponent(category);
+
+        endpoint += "?"+params.toString();
+
+        const response = await fetch(endpoint);
+
+        if(!response.ok) {
+            throw new Error("Joke service unavailable.");
+        }
+
+        const data = await response.json();
+
+        if(data.error) {
+            throw new Error(data.message || "Unable to get a joke.");
+        }
+
+        currentJoke = {
+            id:String(data.id),
+            category:data.category || "General",
+            type:data.type,
+            text:data.type==="single"
+                ? data.joke
+                : data.setup,
+            delivery:data.type==="twopart"
+                ? data.delivery
+                : "",
+            source:"JokeAPI",
+            viewedAt:new Date().toISOString()
+        };
+
+        renderCurrentJoke();
+        addToHistory(currentJoke);
+
+        $("jokeStatus").textContent =
+            "Joke loaded successfully · "+currentJoke.category;
+
+    } catch(error) {
+
+        console.error(error);
+
+        $("jokeCard").innerHTML =
+            '<div class="joke-loading">Unable to load a joke. Check your internet connection and try again.</div>';
+
+        $("jokeStatus").textContent = error.message;
+
+    } finally {
+        loading = false;
+        $("nextButton").disabled = false;
+        $("nextButton").textContent = "😂 Give me another joke";
+    }
+}
+
+function $(id) {
+    return document.getElementById(id);
+}
+
+/* =====================================
+   DISPLAY CURRENT JOKE
+===================================== */
+
+function renderCurrentJoke() {
+    if(!currentJoke) return;
+
+    $("jokeCard").innerHTML = `
+        <div class="joke-icon">😂</div>
+        <div class="joke-category">${escapeHTML(currentJoke.category)}</div>
+        <div class="joke-text">${escapeHTML(currentJoke.text)}</div>
+        ${currentJoke.delivery
+            ? `<div class="joke-delivery">${escapeHTML(currentJoke.delivery)}</div>`
+            : ""}
+    `;
+
+    updateActionButtons();
+}
+
+/* =====================================
+   HISTORY
+===================================== */
+
+function addToHistory(joke) {
+    let history = readStorage(KEYS.history);
+
+    history = history.filter(item => item.id!==joke.id);
+    history.unshift(joke);
+
+    writeStorage(KEYS.history,history.slice(0,50));
+}
+
+function renderHistory() {
+    const history = readStorage(KEYS.history);
+    const container = $("historyList");
+
+    if(!history.length) {
+        container.innerHTML = '<div class="empty">No jokes viewed yet.</div>';
+        return;
+    }
+
+    container.innerHTML = history.map((item,index) => `
+        <div class="list-item">
+            <div class="list-joke">${escapeHTML(item.text)}</div>
+            ${item.delivery
+                ? `<div class="list-joke" style="margin-top:6px;color:#80601b">${escapeHTML(item.delivery)}</div>`
+                : ""}
+            <div class="list-meta">${escapeHTML(item.category)}</div>
+            <div class="list-actions">
+                <button class="small-btn" onclick="restoreHistory(${index})">View</button>
+                <button class="small-btn" onclick="favoriteHistory(${index})">⭐ Save</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function restoreHistory(index) {
+    const history = readStorage(KEYS.history);
+    currentJoke = history[index];
+
+    renderCurrentJoke();
+    openTab("discover");
+}
+
+function favoriteHistory(index) {
+    const history = readStorage(KEYS.history);
+    saveFavorite(history[index]);
+    alert("Joke saved to favourites.");
+}
+
+/* =====================================
+   FAVOURITES
+===================================== */
+
+function saveFavorite(joke) {
+    if(!joke) return;
+
+    let favorites = readStorage(KEYS.favorites);
+
+    if(favorites.some(item=>item.id===joke.id)) return;
+
+    favorites.unshift(joke);
+    writeStorage(KEYS.favorites,favorites.slice(0,100));
+
+    updateActionButtons();
+}
+
+function removeFavorite(id) {
+    const favorites = readStorage(KEYS.favorites)
+        .filter(item=>item.id!==id);
+
+    writeStorage(KEYS.favorites,favorites);
+
+    renderFavorites();
+    updateActionButtons();
+}
+
+function renderFavorites() {
+    const favorites = readStorage(KEYS.favorites);
+    const container = $("favoritesList");
+
+    if(!favorites.length) {
+        container.innerHTML =
+            '<div class="empty">You have not saved any jokes yet. Find one you love!</div>';
+        return;
+    }
+
+    container.innerHTML = favorites.map(item => `
+        <div class="list-item">
+            <div class="list-joke">${escapeHTML(item.text)}</div>
+            ${item.delivery
+                ? `<div class="list-joke" style="margin-top:6px;color:#80601b">${escapeHTML(item.delivery)}</div>`
+                : ""}
+            <div class="list-meta">${escapeHTML(item.category)}</div>
+            <div class="list-actions">
+                <button class="small-btn"
+                    onclick="removeFavorite('${escapeHTML(item.id)}')">
+                    Remove
+                </button>
+                <button class="small-btn"
+                    onclick="shareSaved('${encodeURIComponent(item.id)}')">
+                    Share
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function updateActionButtons() {
+    if(!currentJoke) return;
+
+    const favorites = readStorage(KEYS.favorites);
+    const liked = readStorage(KEYS.liked);
+
+    const saved = favorites.some(item=>item.id===currentJoke.id);
+    const hasLiked = liked.includes(currentJoke.id);
+
+    $("favoriteButton").classList.toggle("active",saved);
+    $("likeButton").classList.toggle("active",hasLiked);
+
+    $("favoriteButton").querySelector("span").textContent =
+        saved ? "⭐" : "☆";
+
+    $("likeButton").querySelector("span").textContent =
+        hasLiked ? "❤️" : "🤍";
+}
+
+/* =====================================
+   LIKE
+===================================== */
+
+$("likeButton").addEventListener("click",() => {
+    if(!currentJoke) return;
+
+    let liked = readStorage(KEYS.liked);
+
+    if(liked.includes(currentJoke.id)) {
+        liked = liked.filter(id=>id!==currentJoke.id);
+    } else {
+        liked.push(currentJoke.id);
+    }
+
+    writeStorage(KEYS.liked,liked);
+    updateActionButtons();
+});
+
+/* =====================================
+   SAVE
+===================================== */
+
+$("favoriteButton").addEventListener("click",() => {
+    if(!currentJoke) return;
+
+    const favorites = readStorage(KEYS.favorites);
+    const exists = favorites.some(item=>item.id===currentJoke.id);
+
+    if(exists) {
+        removeFavorite(currentJoke.id);
+    } else {
+        saveFavorite(currentJoke);
+    }
+});
+
+/* =====================================
+   COPY AND SHARE
+===================================== */
+
+function getShareText(joke) {
+    return `😂 NotifyUs Jokes\n\n${joke.text}${joke.delivery ? "\n\n"+joke.delivery : ""}\n\nEnjoy more entertainment on NotifyUs We Chat!`;
+}
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        alert("Copied successfully!");
+    } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+        alert("Copied!");
+    }
+}
+
+$("copyButton").addEventListener("click",() => {
+    if(currentJoke) copyText(getShareText(currentJoke));
+});
+
+$("shareButton").addEventListener("click",async () => {
+    if(!currentJoke) return;
+
+    const text = getShareText(currentJoke);
+
+    if(navigator.share) {
+        try {
+            await navigator.share({
+                title:"NotifyUs Jokes",
+                text
+            });
+        } catch(error) {
+            if(error.name!=="AbortError") console.error(error);
+        }
+    } else {
+        copyText(text);
+    }
+});
+
+function shareSaved(encodedId) {
+    const id = decodeURIComponent(encodedId);
+    const joke = readStorage(KEYS.favorites).find(item=>item.id===id);
+    if(joke) copyText(getShareText(joke));
+}
+
+/* =====================================
+   FILTER CHANGES
+===================================== */
+
+$("category").addEventListener("change",fetchJoke);
+$("type").addEventListener("change",fetchJoke);
+$("nextButton").addEventListener("click",fetchJoke);
+
+/* =====================================
+   DAILY JOKE
+===================================== */
+
+$("dailyButton").addEventListener("click",async () => {
+    const today = new Date().toISOString().slice(0,10);
+    const saved = readStorage(KEYS.daily);
+
+    const existing = saved.find(item=>item.date===today);
+
+    if(existing) {
+        currentJoke = existing.joke;
+        renderCurrentJoke();
+        openTab("discover");
+        return;
+    }
+
+    await fetchJoke();
+
+    if(currentJoke) {
+        const updated = [
+            ...saved.filter(item=>item.date!==today),
+            {date:today,joke:currentJoke}
+        ];
+
+        writeStorage(KEYS.daily,updated.slice(-30));
+    }
+
+    openTab("discover");
+});
+
+/* =====================================
+   CLEAR HISTORY
+===================================== */
+
+$("clearHistory").addEventListener("click",() => {
+    if(!confirm("Clear your recently viewed jokes?")) return;
+
+    writeStorage(KEYS.history,[]);
+    renderHistory();
+});
+
+/* =====================================
+   SUBMIT ORIGINAL JOKE
+===================================== */
+
+$("submitJoke").addEventListener("click",() => {
+    const text = $("userJoke").value.trim();
+    const category = $("jokeCategory").value;
+
+    if(text.length<5) {
+        alert("Please write a longer joke.");
+        return;
+    }
+
+    const submitted = readStorage(KEYS.submitted);
+
+    submitted.unshift({
+        id:"custom_"+Date.now(),
+        text,
+        category,
+        status:"Saved on this device",
+        createdAt:new Date().toISOString()
+    });
+
+    writeStorage(KEYS.submitted,submitted.slice(0,100));
+
+    $("userJoke").value="";
+    $("submittedStatus").textContent =
+        "Your joke has been saved on this device.";
+
+    renderSubmitted();
+});
+
+function renderSubmitted() {
+    const submitted = readStorage(KEYS.submitted);
+    const container = $("submittedList");
+
+    if(!submitted.length) {
+        container.innerHTML =
+            '<div class="empty">You have not submitted any jokes.</div>';
+        return;
+    }
+
+    container.innerHTML = submitted.map(item=>`
+        <div class="list-item">
+            <div class="list-joke">${escapeHTML(item.text)}</div>
+            <div class="list-meta">
+                ${escapeHTML(item.category)} · ${escapeHTML(item.status)}
+            </div>
+        </div>
+    `).join("");
+}
+
+/* =====================================
+   INITIALISE
+===================================== */
+
+fetchJoke();
+</script>
+
+</body>
+</html>
