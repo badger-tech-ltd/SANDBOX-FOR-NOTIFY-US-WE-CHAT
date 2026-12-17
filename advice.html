@@ -1,0 +1,1340 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+<title>NotifyUs Advice</title>
+
+<style>
+:root {
+    --primary: #123b63;
+    --primary-light: #eaf2fa;
+    --accent: #2878c7;
+    --background: #f4f7fb;
+    --surface: #ffffff;
+    --text: #172b3a;
+    --muted: #718096;
+    --border: #e5ebf1;
+    --success: #16845b;
+    --shadow: 0 8px 28px rgba(20, 45, 70, .07);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.topbar {
+    background: var(--primary);
+    color: white;
+    padding: 17px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: #fff;
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.brand h2 {
+    font-size: 19px;
+}
+
+.brand small {
+    display: block;
+    opacity: .75;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.header-btn {
+    border: 1px solid rgba(255,255,255,.35);
+    color: white;
+    background: transparent;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.header-btn:hover {
+    background: rgba(255,255,255,.12);
+}
+
+.container {
+    width: min(1100px, 92%);
+    margin: auto;
+    padding: 27px 0 60px;
+}
+
+.intro {
+    margin-bottom: 24px;
+}
+
+.intro h1 {
+    font-size: clamp(25px, 4vw, 34px);
+    margin-bottom: 8px;
+    color: var(--primary);
+}
+
+.intro p {
+    color: var(--muted);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.daily-card {
+    background: linear-gradient(125deg, #123b63, #236da8);
+    border-radius: 20px;
+    padding: 27px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow);
+}
+
+.daily-card::after {
+    content: "✦";
+    position: absolute;
+    right: 30px;
+    top: -25px;
+    font-size: 150px;
+    opacity: .09;
+}
+
+.daily-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: .8;
+    margin-bottom: 18px;
+}
+
+.daily-card h2 {
+    font-size: 23px;
+    line-height: 1.5;
+    max-width: 760px;
+    margin-bottom: 17px;
+    position: relative;
+    z-index: 1;
+}
+
+.daily-card p {
+    font-size: 13px;
+    opacity: .8;
+}
+
+.daily-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    position: relative;
+    z-index: 1;
+}
+
+.btn {
+    border: 0;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-white {
+    background: white;
+    color: var(--primary);
+}
+
+.btn-outline-white {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,.5);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-light {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.btn-danger {
+    background: #fff0f0;
+    color: #bd3030;
+}
+
+.btn-small {
+    padding: 8px 11px;
+    font-size: 12px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 27px 0 15px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    color: var(--primary);
+}
+
+.section-heading span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.category {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 17px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.category:hover,
+.category.active {
+    border-color: var(--accent);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.category .emoji {
+    font-size: 25px;
+    display: block;
+    margin-bottom: 9px;
+}
+
+.category strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.category small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    outline: none;
+}
+
+.search-box input:focus,
+textarea:focus {
+    border-color: var(--accent);
+}
+
+select {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    color: var(--text);
+    outline: none;
+}
+
+.advice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.advice-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 19px;
+    box-shadow: 0 3px 12px rgba(20,45,70,.025);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.tag {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 20px;
+    padding: 6px 9px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.favorite-btn {
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+    color: #aab5c0;
+}
+
+.favorite-btn.saved {
+    color: #e3a322;
+}
+
+.advice-card h3 {
+    font-size: 16px;
+    line-height: 1.55;
+    margin-bottom: 12px;
+}
+
+.advice-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.card-actions {
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+    padding-top: 13px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--muted);
+    background: white;
+    border-radius: 13px;
+    border: 1px dashed var(--border);
+}
+
+.empty-state div {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+.panel h2 {
+    font-size: 19px;
+    color: var(--primary);
+    margin-bottom: 7px;
+}
+
+.panel > p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 105px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    outline: none;
+    line-height: 1.5;
+}
+
+.reflection-tools {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 11px;
+    flex-wrap: wrap;
+}
+
+.reflection-list {
+    margin-top: 18px;
+    display: grid;
+    gap: 10px;
+}
+
+.reflection {
+    padding: 13px;
+    background: #f7f9fc;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.reflection small {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.reflection p {
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.reflection button {
+    margin-top: 9px;
+}
+
+.footer {
+    text-align: center;
+    padding: 30px 15px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #172b3a;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    z-index: 100;
+    transition: .3s;
+    opacity: 0;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+@media(max-width: 700px) {
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .advice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 13px 4%;
+    }
+
+    .header-btn {
+        padding: 8px 9px;
+    }
+
+    .brand h2 {
+        font-size: 16px;
+    }
+
+    .daily-card {
+        padding: 21px;
+    }
+
+    .daily-card h2 {
+        font-size: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">N</div>
+        <div>
+            <h2>NotifyUs Advice</h2>
+            <small>Everything in one app.</small>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <button class="header-btn" onclick="showFavorites()">★ Favourites</button>
+        <button class="header-btn" onclick="window.location.href='leisure.html'">← Leisure</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h1>A little advice can change a lot.</h1>
+        <p>
+            Discover ideas, practical lessons and encouragement to help you
+            navigate campus life, relationships, leadership and your future.
+        </p>
+    </section>
+
+    <section class="daily-card">
+        <div class="daily-label">✦ Your daily advice</div>
+        <h2 id="dailyAdvice">Your journey is not a competition. Focus on becoming better than you were yesterday.</h2>
+        <p id="dailyCategory">PERSONAL GROWTH</p>
+
+        <div class="daily-actions">
+            <button class="btn btn-white" onclick="newDailyAdvice()">New advice ↻</button>
+            <button class="btn btn-outline-white" onclick="saveDailyAdvice()">☆ Save</button>
+            <button class="btn btn-outline-white" onclick="shareDailyAdvice()">Share ↗</button>
+        </div>
+    </section>
+
+    <div class="section-heading">
+        <h2>Explore categories</h2>
+        <span>Choose what matters to you</span>
+    </div>
+
+    <section class="category-grid" id="categoryGrid">
+        <button class="category active" onclick="selectCategory('All', this)">
+            <span class="emoji">🌟</span>
+            <strong>All advice</strong>
+            <small>Explore everything</small>
+        </button>
+
+        <button class="category" onclick="selectCategory('Studies', this)">
+            <span class="emoji">📚</span>
+            <strong>Studies</strong>
+            <small>Academic success</small>
+        </button>
+
+        <button class="category" onclick="selectCategory('Relationships', this)">
+            <span class="emoji">❤️</span>
+            <strong>Relationships</strong>
+            <small>People and connection</small>
+        </button>
+
+        <button class="category" onclick="selectCategory('Leadership', this)">
+            <span class="emoji">👑</span>
+            <strong>Leadership</strong>
+            <small>Lead with purpose</small>
+        </button>
+
+        <button class="category" onclick="selectCategory('Confidence', this)">
+            <span class="emoji">💪</span>
+            <strong>Confidence</strong>
+            <small>Believe in yourself</small>
+        </button>
+
+        <button class="category" onclick="selectCategory('Wellbeing', this)">
+            <span class="emoji">🌿</span>
+            <strong>Wellbeing</strong>
+            <small>Take care of yourself</small>
+        </button>
+
+        <button class="category" onclick="selectCategory('Career', this)">
+            <span class="emoji">🚀</span>
+            <strong>Career</strong>
+            <small>Prepare for tomorrow</small>
+        </button>
+
+        <button class="category" onclick="selectCategory('Money', this)">
+            <span class="emoji">💰</span>
+            <strong>Money habits</strong>
+            <small>Make wise decisions</small>
+        </button>
+    </section>
+
+    <div class="section-heading">
+        <h2 id="listTitle">Advice for your journey</h2>
+        <span id="adviceCount"></span>
+    </div>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <input type="search" id="searchInput"
+                placeholder="Search advice, topics or keywords..."
+                oninput="renderAdvice()">
+        </div>
+
+        <select id="sortSelect" onchange="renderAdvice()">
+            <option value="default">Recommended</option>
+            <option value="az">Alphabetical</option>
+        </select>
+    </div>
+
+    <section class="advice-grid" id="adviceGrid"></section>
+
+    <section class="panel">
+        <h2>📝 Your personal reflections</h2>
+        <p>
+            Write down lessons, goals, thoughts or decisions inspired by the
+            advice you read. Your reflections are saved privately in this browser.
+        </p>
+
+        <textarea id="reflectionInput"
+            placeholder="What have you learned? What action will you take?"></textarea>
+
+        <div class="reflection-tools">
+            <span style="font-size:12px;color:#718096;align-self:center;">
+                Your reflections are stored on this device.
+            </span>
+            <button class="btn btn-primary" onclick="saveReflection()">Save reflection</button>
+        </div>
+
+        <div class="reflection-list" id="reflectionList"></div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <strong>NotifyUs We Chat</strong><br>
+    Everything in one app.<br>
+    Advice to inspire better decisions and personal growth.
+    <br><br>
+    Advice on this page is for general educational and personal development purposes.
+    It is not a substitute for professional medical, legal or financial guidance.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================
+   ADVICE DATABASE
+========================================== */
+
+const adviceData = [
+    {
+        id: 1,
+        category: "Studies",
+        title: "Consistency beats last-minute pressure.",
+        text: "Studying a little every day helps you understand and remember more than depending entirely on last-minute reading. Build a realistic study routine and protect it."
+    },
+    {
+        id: 2,
+        category: "Studies",
+        title: "Understand before memorising.",
+        text: "Do not simply memorise information to pass an examination. Ask why something happens, how it happens and how you can apply it in real situations."
+    },
+    {
+        id: 3,
+        category: "Studies",
+        title: "Ask questions without shame.",
+        text: "A question you are afraid to ask may be the very thing preventing you from understanding an entire topic. Seek clarification early."
+    },
+    {
+        id: 4,
+        category: "Studies",
+        title: "Your classmates can become your greatest teachers.",
+        text: "Create study groups where members explain concepts to one another. Teaching a topic is one of the best ways to discover whether you truly understand it."
+    },
+    {
+        id: 5,
+        category: "Studies",
+        title: "Protect your attention.",
+        text: "You cannot give your best effort to your studies while constantly dividing your attention. Set aside focused periods for learning and take meaningful breaks."
+    },
+    {
+        id: 6,
+        category: "Studies",
+        title: "Learn from academic setbacks.",
+        text: "A disappointing examination result is feedback, not a permanent definition of your ability. Identify what went wrong and change your approach."
+    },
+    {
+        id: 7,
+        category: "Relationships",
+        title: "Pay attention to actions, not promises.",
+        text: "Words can be attractive, but consistent actions reveal character. Observe how people treat you and others, especially when they have nothing to gain."
+    },
+    {
+        id: 8,
+        category: "Relationships",
+        title: "Communication prevents unnecessary conflict.",
+        text: "Do not expect people to understand every feeling or expectation without being told. Express yourself honestly, calmly and respectfully."
+    },
+    {
+        id: 9,
+        category: "Relationships",
+        title: "Respect boundaries.",
+        text: "Healthy relationships allow people to have personal space, opinions and individual goals. Love and friendship should not require the loss of personal identity."
+    },
+    {
+        id: 10,
+        category: "Relationships",
+        title: "Learn to apologise sincerely.",
+        text: "When you make a mistake, acknowledge it without shifting blame. A sincere apology includes a willingness to change the behaviour that caused harm."
+    },
+    {
+        id: 11,
+        category: "Relationships",
+        title: "Choose your circle carefully.",
+        text: "Spend time with people who encourage responsibility, honesty, growth and good judgement. Your environment can influence your decisions."
+    },
+    {
+        id: 12,
+        category: "Relationships",
+        title: "Do not confuse attention with genuine care.",
+        text: "Someone giving you attention does not automatically mean they respect your feelings, goals or wellbeing. Look for consistency, honesty and mutual respect."
+    },
+    {
+        id: 13,
+        category: "Leadership",
+        title: "Leadership begins with responsibility.",
+        text: "Before demanding that others follow your example, demonstrate the discipline, honesty and commitment you expect from them."
+    },
+    {
+        id: 14,
+        category: "Leadership",
+        title: "Listen before making decisions.",
+        text: "A leader who listens understands problems more accurately. Give people an opportunity to explain their experiences before deciding what should be done."
+    },
+    {
+        id: 15,
+        category: "Leadership",
+        title: "Do not confuse authority with leadership.",
+        text: "A position may give you power to make decisions, but trust is earned through fairness, competence and service."
+    },
+    {
+        id: 16,
+        category: "Leadership",
+        title: "Give credit to your team.",
+        text: "Successful leaders recognise the contributions of others. Celebrate collective achievements instead of presenting every success as an individual accomplishment."
+    },
+    {
+        id: 17,
+        category: "Leadership",
+        title: "Be willing to make difficult decisions.",
+        text: "Leadership sometimes requires choosing what is right over what is popular. Explain your decisions honestly and accept responsibility for their consequences."
+    },
+    {
+        id: 18,
+        category: "Leadership",
+        title: "Develop people, not just projects.",
+        text: "A lasting leader does not only complete activities. They build the confidence, knowledge and capacity of others to continue the work."
+    },
+    {
+        id: 19,
+        category: "Confidence",
+        title: "You do not need everyone's approval.",
+        text: "Listen to constructive criticism, but do not allow every opinion to determine your self-worth. Learn to distinguish useful feedback from unnecessary judgement."
+    },
+    {
+        id: 20,
+        category: "Confidence",
+        title: "Start before you feel completely ready.",
+        text: "Confidence often develops through experience. Begin with what you know, prepare carefully and improve as you gain experience."
+    },
+    {
+        id: 21,
+        category: "Confidence",
+        title: "Do not compare your beginning to someone's middle.",
+        text: "People have different backgrounds, opportunities and timelines. Focus on your own progress instead of measuring your life against someone else's achievements."
+    },
+    {
+        id: 22,
+        category: "Confidence",
+        title: "Your background does not have to determine your future.",
+        text: "Where you come from can shape your experiences, but it does not have to limit your ambitions. Build skills, seek opportunities and take deliberate steps forward."
+    },
+    {
+        id: 23,
+        category: "Confidence",
+        title: "Accept that you are still learning.",
+        text: "You can be ambitious and still be a beginner. Admitting what you do not know creates room for improvement."
+    },
+    {
+        id: 24,
+        category: "Wellbeing",
+        title: "Rest is part of productivity.",
+        text: "Working continuously without adequate rest can reduce concentration and effectiveness. Make sleep, recovery and recreation part of your routine."
+    },
+    {
+        id: 25,
+        category: "Wellbeing",
+        title: "Do not ignore persistent stress.",
+        text: "Recognise when pressure is affecting your daily functioning. Talk to someone you trust and seek professional support when you need it."
+    },
+    {
+        id: 26,
+        category: "Wellbeing",
+        title: "Make time for movement.",
+        text: "Regular physical activity can support physical and mental wellbeing. Start with manageable activities such as walking, stretching or playing a sport."
+    },
+    {
+        id: 27,
+        category: "Wellbeing",
+        title: "You are allowed to ask for help.",
+        text: "Seeking support is not a sign of weakness. Friends, family, university support services and qualified professionals can help you navigate difficult situations."
+    },
+    {
+        id: 28,
+        category: "Wellbeing",
+        title: "Protect your peace without avoiding responsibility.",
+        text: "It is healthy to step away from unnecessary conflict, but important responsibilities still need attention. Learn the difference between setting boundaries and avoiding problems."
+    },
+    {
+        id: 29,
+        category: "Career",
+        title: "Build skills beyond your classroom.",
+        text: "Your academic qualification matters, but communication, teamwork, digital literacy and problem-solving can make you more effective in professional environments."
+    },
+    {
+        id: 30,
+        category: "Career",
+        title: "Start building your professional reputation early.",
+        text: "Be dependable, respectful and willing to learn. The way you handle small responsibilities can influence the opportunities people trust you with later."
+    },
+    {
+        id: 31,
+        category: "Career",
+        title: "Learn to communicate your value.",
+        text: "Develop the ability to explain what you know, what you can do and the contribution you can make. Good work becomes more useful when others understand it."
+    },
+    {
+        id: 32,
+        category: "Career",
+        title: "Seek experience, not only certificates.",
+        text: "Look for meaningful projects, volunteering, internships and practical opportunities that help you apply what you have learned."
+    },
+    {
+        id: 33,
+        category: "Career",
+        title: "Build relationships before you need favours.",
+        text: "Professional networking is about genuine connections, mutual learning and sharing opportunities. Treat people respectfully regardless of their status."
+    },
+    {
+        id: 34,
+        category: "Money",
+        title: "Spend with intention.",
+        text: "Before buying something, consider whether it is necessary, useful and affordable. Small spending decisions can have a significant effect over time."
+    },
+    {
+        id: 35,
+        category: "Money",
+        title: "Develop a saving habit.",
+        text: "You do not have to wait until you earn a lot of money to begin saving. Start with an amount you can realistically maintain."
+    },
+    {
+        id: 36,
+        category: "Money",
+        title: "Understand an opportunity before investing.",
+        text: "Do not commit money because of pressure, attractive promises or fear of missing out. Understand the business model, possible losses, fees and withdrawal conditions."
+    },
+    {
+        id: 37,
+        category: "Money",
+        title: "Avoid borrowing to impress people.",
+        text: "Financial decisions should support your actual needs and goals, not an image you feel pressured to maintain."
+    },
+    {
+        id: 38,
+        category: "Money",
+        title: "Learn to distinguish needs from wants.",
+        text: "Prioritising essential expenses helps you manage limited resources. You can still enjoy life while making responsible financial decisions."
+    }
+];
+
+
+/* ==========================================
+   STORAGE
+========================================== */
+
+const FAVORITES_KEY = "notifyus_advice_favorites";
+const REFLECTIONS_KEY = "notifyus_advice_reflections";
+
+function getFavorites() {
+    try {
+        return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function getReflections() {
+    try {
+        return JSON.parse(localStorage.getItem(REFLECTIONS_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveFavorites(data) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(data));
+}
+
+function saveReflections(data) {
+    localStorage.setItem(REFLECTIONS_KEY, JSON.stringify(data));
+}
+
+
+/* ==========================================
+   DAILY ADVICE
+========================================== */
+
+let dailyAdviceItem = null;
+
+function getDailyAdvice() {
+    const today = new Date();
+    const dayNumber = Math.floor(
+        Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000
+    );
+
+    return adviceData[dayNumber % adviceData.length];
+}
+
+function displayDailyAdvice(item) {
+    dailyAdviceItem = item;
+
+    document.getElementById("dailyAdvice").textContent = item.text;
+    document.getElementById("dailyCategory").textContent =
+        item.category.toUpperCase() + " · " + item.title;
+}
+
+function newDailyAdvice() {
+    let next;
+
+    do {
+        next = adviceData[Math.floor(Math.random() * adviceData.length)];
+    } while (next.id === dailyAdviceItem?.id);
+
+    displayDailyAdvice(next);
+}
+
+function saveDailyAdvice() {
+    if (!dailyAdviceItem) return;
+
+    toggleFavorite(dailyAdviceItem.id);
+}
+
+function shareDailyAdvice() {
+    if (!dailyAdviceItem) return;
+
+    shareText(
+        dailyAdviceItem.title + "\n\n" +
+        dailyAdviceItem.text +
+        "\n\n— NotifyUs We Chat"
+    );
+}
+
+
+/* ==========================================
+   ADVICE DISPLAY AND FILTERING
+========================================== */
+
+let selectedCategory = "All";
+let favoritesOnly = false;
+
+function selectCategory(category, element) {
+    selectedCategory = category;
+    favoritesOnly = false;
+
+    document.querySelectorAll(".category").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    if (element) element.classList.add("active");
+
+    document.getElementById("listTitle").textContent =
+        category === "All" ? "Advice for your journey" : category + " advice";
+
+    renderAdvice();
+}
+
+function showFavorites() {
+    favoritesOnly = true;
+    selectedCategory = "All";
+
+    document.querySelectorAll(".category").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    document.getElementById("listTitle").textContent = "Your favourite advice";
+
+    renderAdvice();
+
+    document.getElementById("listTitle").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+function renderAdvice() {
+    const grid = document.getElementById("adviceGrid");
+    const search = document.getElementById("searchInput").value
+        .trim().toLowerCase();
+
+    const sort = document.getElementById("sortSelect").value;
+    const favorites = getFavorites();
+
+    let filtered = adviceData.filter(item => {
+        const matchesCategory =
+            selectedCategory === "All" ||
+            item.category === selectedCategory;
+
+        const matchesFavorite =
+            !favoritesOnly || favorites.includes(item.id);
+
+        const matchesSearch =
+            !search ||
+            item.title.toLowerCase().includes(search) ||
+            item.text.toLowerCase().includes(search) ||
+            item.category.toLowerCase().includes(search);
+
+        return matchesCategory && matchesFavorite && matchesSearch;
+    });
+
+    if (sort === "az") {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    document.getElementById("adviceCount").textContent =
+        filtered.length + " items";
+
+    if (!filtered.length) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div>🔎</div>
+                <strong>No advice found</strong>
+                <p style="margin-top:8px;">Try another search or explore a different category.</p>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(item => {
+        const isSaved = favorites.includes(item.id);
+
+        return `
+            <article class="advice-card">
+                <div class="card-top">
+                    <span class="tag">${escapeHTML(item.category)}</span>
+
+                    <button class="favorite-btn ${isSaved ? "saved" : ""}"
+                        title="${isSaved ? "Remove favourite" : "Save favourite"}"
+                        onclick="toggleFavorite(${item.id})">
+                        ${isSaved ? "★" : "☆"}
+                    </button>
+                </div>
+
+                <h3>${escapeHTML(item.title)}</h3>
+                <p>${escapeHTML(item.text)}</p>
+
+                <div class="card-actions">
+                    <button class="btn btn-light btn-small"
+                        onclick="shareAdvice(${item.id})">Share ↗</button>
+
+                    <button class="btn btn-light btn-small"
+                        onclick="copyAdvice(${item.id})">Copy text</button>
+
+                    <button class="btn btn-light btn-small"
+                        onclick="useAsReflection(${item.id})">Reflect on this</button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+
+/* ==========================================
+   FAVORITES
+========================================== */
+
+function toggleFavorite(id) {
+    let favorites = getFavorites();
+
+    if (favorites.includes(id)) {
+        favorites = favorites.filter(item => item !== id);
+        showToast("Removed from favourites.");
+    } else {
+        favorites.push(id);
+        showToast("Added to favourites.");
+    }
+
+    saveFavorites(favorites);
+    renderAdvice();
+
+    if (dailyAdviceItem && dailyAdviceItem.id === id) {
+        const button = document.querySelector(".daily-actions .btn:nth-child(2)");
+        if (button) {
+            button.textContent = favorites.includes(id) ? "★ Saved" : "☆ Save";
+        }
+    }
+}
+
+
+/* ==========================================
+   SHARE AND COPY
+========================================== */
+
+function shareAdvice(id) {
+    const item = adviceData.find(a => a.id === id);
+    if (!item) return;
+
+    shareText(item.title + "\n\n" + item.text + "\n\n— NotifyUs We Chat");
+}
+
+function copyAdvice(id) {
+    const item = adviceData.find(a => a.id === id);
+    if (!item) return;
+
+    copyText(item.title + "\n\n" + item.text);
+}
+
+async function shareText(text) {
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: "NotifyUs Advice",
+                text: text
+            });
+        } catch (error) {
+            if (error.name !== "AbortError") copyText(text);
+        }
+    } else {
+        copyText(text);
+    }
+}
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied successfully.");
+    } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+
+        try {
+            document.execCommand("copy");
+            showToast("Copied successfully.");
+        } catch {
+            showToast("Unable to copy. Please select the text manually.");
+        }
+
+        area.remove();
+    }
+}
+
+
+/* ==========================================
+   PERSONAL REFLECTIONS
+========================================== */
+
+function saveReflection() {
+    const input = document.getElementById("reflectionInput");
+    const text = input.value.trim();
+
+    if (!text) {
+        showToast("Write something before saving.");
+        return;
+    }
+
+    const reflections = getReflections();
+
+    reflections.unshift({
+        id: Date.now(),
+        text: text,
+        date: new Date().toISOString()
+    });
+
+    saveReflections(reflections);
+    input.value = "";
+
+    renderReflections();
+    showToast("Reflection saved.");
+}
+
+function renderReflections() {
+    const container = document.getElementById("reflectionList");
+    const reflections = getReflections();
+
+    if (!reflections.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div>📝</div>
+                <strong>No reflections yet</strong>
+                <p style="margin-top:8px;">Your saved thoughts will appear here.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = reflections.map(item => `
+        <div class="reflection">
+            <small>${formatDate(item.date)}</small>
+            <p>${escapeHTML(item.text)}</p>
+
+            <button class="btn btn-danger btn-small"
+                onclick="deleteReflection(${item.id})">
+                Delete
+            </button>
+
+            <button class="btn btn-light btn-small"
+                onclick="copyReflection(${item.id})">
+                Copy
+            </button>
+        </div>
+    `).join("");
+}
+
+function deleteReflection(id) {
+    if (!confirm("Delete this reflection?")) return;
+
+    const reflections = getReflections().filter(item => item.id !== id);
+
+    saveReflections(reflections);
+    renderReflections();
+    showToast("Reflection deleted.");
+}
+
+function copyReflection(id) {
+    const item = getReflections().find(r => r.id === id);
+    if (item) copyText(item.text);
+}
+
+function useAsReflection(id) {
+    const item = adviceData.find(a => a.id === id);
+    if (!item) return;
+
+    const input = document.getElementById("reflectionInput");
+
+    input.value =
+        "Advice: " + item.title +
+        "\n\n" + item.text +
+        "\n\nMy reflection and action:\n";
+
+    document.querySelector(".panel").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    input.focus();
+}
+
+
+/* ==========================================
+   HELPERS
+========================================== */
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatDate(value) {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "Saved reflection";
+
+    return date.toLocaleString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+let toastTimer;
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
+
+/* ==========================================
+   INITIALIZATION
+========================================== */
+
+displayDailyAdvice(getDailyAdvice());
+renderAdvice();
+renderReflections();
+
+</script>
+
+</body>
+</html>
