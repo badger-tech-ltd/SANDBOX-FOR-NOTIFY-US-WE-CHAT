@@ -96,15 +96,16 @@ const fmt=iso=>new Date(iso).toLocaleString([], {weekday:"short",day:"numeric",m
 
 /* ===== API layer: only the secure Netlify backend is called. It holds the key and the shared cache,
    so the browser keeps just a short in-memory cache and merges duplicate requests. ===== */
-let quotaOut=false, srv=null;
+let quotaOut=false,quotaAt=0,srv=null;
 const mem=new Map(), flight=new Map();
 class ApiErr extends Error{constructor(m,kind){super(m);this.kind=kind}}
 async function api(ep,params={},ttl=60){
-  ttl=ttl?Math.min(ttl,120):0;
+  ttl=ttl?(ttl>=86400?ttl:Math.min(ttl,600)):0;
   const qs=new URLSearchParams(params).toString(), key=ep+"?"+qs, hit=mem.get(key);
   if(ttl&&hit&&hit.e>Date.now())return hit.d;
   if(flight.has(key))return flight.get(key);
   if(!navigator.onLine)throw new ApiErr("You are offline. Reconnect to load football data.","offline");
+  if(quotaOut&&ep!=="/status"&&Date.now()-quotaAt<60000)throw new ApiErr("The daily request limit is reached. Fresh data returns after the quota resets.","quota");
   const p=(async()=>{
     let r;try{r=await fetch(CFG.buildUrl(ep,qs),{headers:{Accept:"application/json"}})}catch(e){throw new ApiErr("Could not reach the football backend. Check your connection.","net")}
     const j=(r.headers.get("content-type")||"").includes("json")?await r.json().catch(()=>null):null;
@@ -112,7 +113,7 @@ async function api(ep,params={},ttl=60){
     const e=j.errors;
     if(e&&(Array.isArray(e)?e.length:Object.keys(e).length)){
       const code=e.code||"",m=e.message||Object.values(e).join("; ");
-      if(/QUOTA|RATE_LIMIT/.test(code)||r.status===429){quotaOut=true;throw new ApiErr("The daily request limit is reached. Fresh data returns after the quota resets. "+m,"quota")}
+      if(/QUOTA|RATE_LIMIT/.test(code)||r.status===429){quotaOut=true;quotaAt=Date.now();throw new ApiErr("The daily request limit is reached. Fresh data returns after the quota resets. "+m,"quota")}
       if(code==="MISSING_API_KEY")throw new ApiErr("FOOTBALL_API_KEY is not configured in Netlify.","key");
       throw new ApiErr(m,"invalid");
     }
@@ -168,7 +169,7 @@ async function fillStatus(){
   const el=$("#sbar");if(!el)return;
   const u='<span class="chip">Times shown in '+esc(TZ)+'</span><span class="chip">Shared server cache</span>';
   try{ srv=(await api("/status",{},60)).response;
-    const q=srv&&srv.requests||{};
+    const q=srv&&srv.requests||{};if(q.limit_day&&q.current>=q.limit_day){quotaOut=true;quotaAt=Date.now()}
     el.innerHTML='<span class="chip"><i class="dot ok"></i>API connected</span>'+(q.limit_day?'<span class="chip">Account: '+q.current+" / "+q.limit_day+" requests</span>":"")+u;
   }catch(e){el&&(el.innerHTML='<span class="chip"><i class="dot bad"></i>'+esc(e.kind==="quota"?"Quota reached":e.kind==="nobackend"?"Backend not connected":e.kind==="key"?"API key problem":"API unavailable")+"</span>"+u)}
 }
@@ -187,10 +188,13 @@ const R={
   into($("#h3"),async()=>list((await rows("/fixtures",{date:addDays(-1),timezone:TZ},3600)).filter(f=>f.fixture.status.short==="FT").slice(0,12),"No completed matches."));
   into($("#h4"),async()=>list((await rows("/fixtures",{date:addDays(1),timezone:TZ},1800)).slice(0,12),"No fixtures tomorrow."));
  },
- live(){app.innerHTML=head("Live","Refreshes every "+CFG.LIVE_REFRESH_MS/1000+" seconds while this tab is visible.")+statusBar()+'<div class="tools"><button class="primary" id="lr">Refresh now</button></div><div id="lv"></div>';
-  const tk=VT,load=async(first)=>{const el=$("#lv");if(first)el.innerHTML=skel(4);
-   try{const r=await rows("/fixtures",{live:"all"},0);if(tk===VT){el.innerHTML=list(r,"No live matches right now.");fillStatus()}}catch(e){if(tk===VT)el.innerHTML=errBox(e)}};
-  $("#lr").onclick=()=>load(true);load(true);liveTimer=setInterval(()=>{if(!document.hidden)load()},CFG.LIVE_REFRESH_MS)},
+ live(){app.innerHTML=head("Live","Refreshes about every "+CFG.LIVE_REFRESH_MS/1000+" seconds while this tab is visible (slower when nothing is live).")+statusBar()+'<div class="tools"><button class="primary" id="lr">Refresh now</button></div><div id="lv"></div>';
+  const tk=VT;let busy=false,wait=CFG.LIVE_REFRESH_MS;
+  const load=async(first)=>{if(busy)return;busy=true;const el=$("#lv");if(first)el.innerHTML=skel(4);
+   try{const r=await rows("/fixtures",{live:"all"},0);if(tk===VT){el.innerHTML=list(r,"No live matches right now.");fillStatus();wait=r.length?CFG.LIVE_REFRESH_MS:CFG.LIVE_REFRESH_MS*3}}
+   catch(e){if(tk===VT)el.innerHTML=errBox(e)}finally{busy=false}};
+  const tick=()=>{liveTimer=setTimeout(()=>{if(tk!==VT)return;if(!document.hidden)load();tick()},wait)};
+  $("#lr").onclick=()=>load(true);load(true);tick()},
  fixtures(){fixturesView("fixtures")},results(){fixturesView("results")},
  leagues(){app.innerHTML=head("Leagues","Search competitions or pick a featured one.")+statusBar()+
   '<div class="tools"><input id="q" type="search" placeholder="Search competitions" aria-label="Search competitions"></div><div class="tabs">'+
@@ -200,12 +204,12 @@ const R={
   $("#q").addEventListener("input",debounce(e=>{const v=e.target.value.trim();v.length>=3?leagueList({search:v}):0},600))},
  teams(){app.innerHTML=head("Teams","Search clubs and national teams.")+statusBar()+
   '<div class="tools"><input id="q" type="search" placeholder="Team name (3+ letters)" aria-label="Search teams"></div><div id="tr">'+empty("Type a team name to begin.")+"</div>";fillStatus();
-  $("#q").addEventListener("input",debounce(e=>{const v=e.target.value.trim();if(v.length>=3)into($("#tr"),async()=>teamGrid(await rows("/teams",{search:v},86400)))},600))},
+  $("#q").addEventListener("input",debounce(e=>{const v=e.target.value.trim();if(v.length>=3){const my=++tq;into($("#tr"),async()=>{const r=await rows("/teams",{search:v},86400);return my!==tq?$("#tr").innerHTML:teamGrid(r)})}},600))},
  players(){app.innerHTML=head("Players","Find a player in a competition and season.")+statusBar()+
   '<form class="tools" id="pf"><input id="pn" placeholder="Player name (4+ letters)" aria-label="Player name" required minlength="4">'+
   leagueSelect("pl")+'<input id="ps" type="number" value="'+SEASON+'" min="2000" max="2100" aria-label="Season" style="width:90px"><button class="primary">Search</button></form><div id="pr">'+empty("Enter a name and competition.")+"</div>";fillStatus();
   $("#pf").addEventListener("submit",e=>{e.preventDefault();into($("#pr"),async()=>{const r=await rows("/players",{search:$("#pn").value.trim(),league:$("#pl").value,season:$("#ps").value},86400);
-    return r.length?'<div class="grid">'+r.map(x=>playerCard(x.player,x.statistics[0])).join("")+"</div>":empty("No players found for that competition and season.")})})},
+    return r.length?'<div class="grid">'+r.map(x=>playerCard(x.player,x.statistics[0],$("#ps").value)).join("")+"</div>":empty("No players found for that competition and season.")})})},
  stats(){app.innerHTML=head("Statistics","Always shown for one competition and season.")+statusBar()+
   '<form class="tools" id="sf">'+leagueSelect("sl")+'<input id="ss" type="number" value="'+SEASON+'" min="2000" max="2100" aria-label="Season" style="width:90px"><button class="primary">Show statistics</button></form><div id="sr">'+empty("Choose a competition and season.")+"</div>";fillStatus();
   $("#sf").addEventListener("submit",e=>{e.preventDefault();statsPanel($("#sr"),$("#sl").value,$("#ss").value)});
@@ -223,6 +227,7 @@ async function myFootball(){const el=$("#mine"),F=favGet();if(!(F.team.length+F.
  const c=[...F.team.map(x=>'<button class="chip" data-team="'+esc(x.id)+'">'+esc(x.name)+"</button>"),...F.league.map(x=>'<button class="chip" data-lg="'+esc(x.id)+'">'+esc(x.name)+"</button>"),...F.player.map(x=>'<button class="chip" data-player="'+esc(x.id)+'" data-season="'+SEASON+'">'+esc(x.name)+"</button>"),...F.match.map(x=>'<button class="chip" data-fx="'+esc(x.id)+'">'+esc(x.name)+"</button>")].join("");
  el.innerHTML='<h2>My football</h2><div class="tabs">'+c+'</div><div id="mt"></div><p class="note">Follows and saved matches are stored in this browser only.</p>';
  const tm=F.team.slice(0,4);if(tm.length)into($("#mt"),async()=>list((await Promise.all(tm.map(t=>rows("/fixtures",{team:t.id,next:1,timezone:TZ},300)))).flat(),"No upcoming matches for the teams you follow."))}
+let tq=0,lq=0,sq=0,CURSEASON=0;
 function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 function leagueSelect(id){return '<select id="'+id+'" aria-label="Competition">'+FEATURED.filter(f=>f.id).map(f=>'<option value="'+f.id+'">'+esc(f.n)+"</option>").join("")+"</select>"}
 
@@ -237,7 +242,7 @@ async function fixturesView(kind){
   let all=[];
   const draw=()=>{const c=$("#fc").value,k=$("#fk").value,s=$("#fs").value,t=$("#ft").value.toLowerCase();
     $("#fr").innerHTML=list(all.filter(f=>(!c||f.league.name===c)&&(!k||f.league.country===k)&&(!s||(s==="LIVE"?live(f.fixture.status.short):f.fixture.status.short===s))&&
-     (!t||(f.teams.home.name+" "+f.teams.away.name).toLowerCase().includes(t))).filter(f=>res?["FT","AET","PEN"].includes(f.fixture.status.short)||!P.date===false:true),"No matches match these filters.")};
+     (!t||(f.teams.home.name+" "+f.teams.away.name).toLowerCase().includes(t))).filter(f=>!res||["FT","AET","PEN"].includes(f.fixture.status.short)),"No matches match these filters.")};
   $("#dt2").onchange=e=>go({view:kind,date:e.target.value});
   ["fc","fk","fs"].forEach(i=>$("#"+i).onchange=draw);$("#ft").oninput=debounce(draw,250);
   document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>go({view:kind,date:b.dataset.d}));
@@ -250,8 +255,8 @@ async function fixturesView(kind){
 }
 
 function teamGrid(r){return r.length?'<div class="grid">'+r.map(x=>'<button class="card match" data-team="'+x.team.id+'"><div class="row"><div class="t"><img class="logo" alt="" loading="lazy" src="'+esc(x.team.logo)+'"><span>'+esc(x.team.name)+'</span></div></div><div class="st">'+esc(x.team.country||"")+(x.venue&&x.venue.name?" · "+esc(x.venue.name):"")+"</div></button>").join("")+"</div>":empty("No teams found.")}
-function playerCard(p,s){s=s||{};return '<button class="card match" data-player="'+p.id+'" data-season="'+SEASON+'"><div class="row"><div class="t"><img class="ph" alt="" loading="lazy" src="'+esc(p.photo)+'"><span>'+esc(p.name)+'</span></div></div><div class="st">'+esc(s.team?s.team.name:"")+" · "+esc(p.nationality||"")+"</div></button>"}
-function leagueList(p){into($("#lgr"),async()=>{const r=await rows("/leagues",p,86400);
+function playerCard(p,s,se){s=s||{};return '<button class="card match" data-player="'+p.id+'" data-season="'+(se||SEASON)+'"><div class="row"><div class="t"><img class="ph" alt="" loading="lazy" src="'+esc(p.photo)+'"><span>'+esc(p.name)+'</span></div></div><div class="st">'+esc(s.team?s.team.name:"")+" · "+esc(p.nationality||"")+"</div></button>"}
+function leagueList(p){const my=++lq;into($("#lgr"),async()=>{const r=await rows("/leagues",p,86400);if(my!==lq)return $("#lgr").innerHTML;
   return r.length?'<div class="grid">'+r.slice(0,40).map(x=>'<button class="card match" data-lg="'+x.league.id+'"><div class="row"><div class="t"><img class="logo" alt="" loading="lazy" src="'+esc(x.league.logo)+'"><span>'+esc(x.league.name)+'</span></div></div><div class="st">'+esc(x.country.name)+" · "+esc(x.league.type)+"</div></button>").join("")+"</div>":empty("No competitions found.")})}
 
 /* Standings + top lists (reused) */
@@ -260,7 +265,7 @@ function standingsHtml(r){const s=r[0]&&r[0].league.standings;if(!s)return empty
   g.map(t=>'<tr><td>'+t.rank+'</td><td><span class="t"><img class="logo" alt="" src="'+esc(t.team.logo)+'"><a href="?team='+t.team.id+'" data-team="'+t.team.id+'">'+esc(t.team.name)+'</a></span></td><td>'+t.all.played+"</td><td>"+t.all.win+"</td><td>"+t.all.draw+"</td><td>"+t.all.lose+"</td><td>"+t.all.goals.for+"</td><td>"+t.all.goals.against+"</td><td>"+t.goalsDiff+"</td><td><b>"+t.points+"</b></td></tr>").join("")+"</table></div>").join("")}
 function topHtml(r,key,label){if(!r.length)return empty("No data available for this competition and season.");
   const val=s=>key==="yellow"||key==="red"?s.cards[key]:s.goals[key],max=Math.max(...r.map(x=>val(x.statistics[0])||0),1);
-  return r.slice(0,15).map(x=>{const s=x.statistics[0],v=val(s)||0;return '<div class="row"><a class="t" style="width:46%" href="?player='+x.player.id+'" data-player="'+x.player.id+'" data-season="'+SEASON+'"><img class="ph" style="width:30px;height:30px" alt="" loading="lazy" src="'+esc(x.player.photo)+'"><span>'+esc(x.player.name)+" · "+esc(s.team.name)+'</span></a><div class="bar2"><i style="width:'+v/max*100+'%"></i></div><b>'+v+"</b></div>"}).join("")+'<p class="note">'+label+"</p>"}
+  return r.slice(0,15).map(x=>{const s=x.statistics[0],v=val(s)||0;return '<div class="row"><a class="t" style="width:46%" href="?player='+x.player.id+'" data-player="'+x.player.id+'" data-season="'+(CURSEASON||SEASON)+'"><img class="ph" style="width:30px;height:30px" alt="" loading="lazy" src="'+esc(x.player.photo)+'"><span>'+esc(x.player.name)+" · "+esc(s.team.name)+'</span></a><div class="bar2"><i style="width:'+v/max*100+'%"></i></div><b>'+v+"</b></div>"}).join("")+'<p class="note">'+label+"</p>"}
 function perfBars(r){const g=r[0]&&r[0].league.standings&&r[0].league.standings[0];if(!g)return"";
   const mx=Math.max(...g.map(t=>Math.max(t.all.goals.for,t.all.goals.against)),1);
   return '<div class="card"><h3>Goals scored and conceded</h3>'+g.slice(0,10).map(t=>'<div class="row"><span class="t" style="width:34%"><img class="logo" alt="" src="'+esc(t.team.logo)+'"><span>'+esc(t.team.name)+'</span></span><div style="flex:1"><div class="bar2"><i style="width:'+t.all.goals.for/mx*100+'%"></i></div><div class="bar2" style="margin-top:3px"><i style="background:var(--live);width:'+t.all.goals.against/mx*100+'%"></i></div></div><span class="note">'+t.all.goals.for+" / "+t.all.goals.against+"</span></div>").join("")+'<p class="note">Green: goals scored. Red: goals conceded. Clean sheets and cards per team are on each team profile when the API provides them.</p></div>'}
@@ -269,7 +274,7 @@ async function leagueDetail(id){
   const el=$("#lgr");el.innerHTML=skel(3);
   try{const L=(await rows("/leagues",{id},86400))[0];if(!L){el.innerHTML=empty("Competition not found.");return}
    const seasons=L.seasons.slice().reverse(),cur=seasons.find(s=>s.current)||seasons[0],season=P.season||cur.year,cov=(seasons.find(s=>s.year==season)||cur).coverage||{};
-   const tabs=[["standings","Standings",cov.standings!==false],["fixtures","Fixtures",1],["results","Results",1],["scorers","Top scorers",cov.top_scorers!==false],["assists","Top assists",cov.top_assists!==false],["yellow","Yellow cards",1],["red","Red cards",1],["teams","Teams",1]];
+   CURSEASON=season;const tabs=[["standings","Standings",cov.standings!==false],["fixtures","Fixtures",1],["results","Results",1],["scorers","Top scorers",cov.top_scorers!==false],["assists","Top assists",cov.top_assists!==false],["yellow","Yellow cards",1],["red","Red cards",1],["teams","Teams",1]];
    el.innerHTML='<div class="card" style="margin-top:12px"><div class="row"><div class="t"><img class="big" alt="" src="'+esc(L.league.logo)+'"><div><h3>'+esc(L.league.name)+'</h3><div class="note">'+esc(L.country.name)+" · Season "+esc(season)+'</div>'+favBtn("league",L.league.id,L.league.name,L.league.logo)+'</div></div><select id="sel" aria-label="Season">'+seasons.map(s=>'<option'+(s.year==season?" selected":"")+">"+s.year+"</option>").join("")+'</select></div>'+
    '<div class="tabs" role="tablist">'+tabs.filter(t=>t[2]).map((t,i)=>'<button class="chip'+(i?"":" on")+'" role="tab" data-tab="'+t[0]+'">'+t[1]+"</button>").join("")+'</div><div id="tp"></div></div>';
    $("#sel").onchange=e=>go({view:"leagues",league:id,season:e.target.value});
@@ -287,13 +292,13 @@ async function leagueDetail(id){
 
 async function statsPanel(el,league,season){el.innerHTML=skel(4);
   try{const [st,sc,as,L]=await Promise.all([rows("/standings",{league,season},3600),rows("/players/topscorers",{league,season},21600).catch(()=>[]),rows("/players/topassists",{league,season},21600).catch(()=>[]),rows("/leagues",{id:league},86400).catch(()=>[])]);
-   const nm=(L[0]?L[0].league.name:"Competition "+league)+" · "+season;
+   CURSEASON=season;const nm=(L[0]?L[0].league.name:"Competition "+league)+" · "+season;
    el.innerHTML='<h2>'+esc(nm)+"</h2>"+perfBars(st)+'<div class="two"><div class="card"><h3>Top scorers</h3>'+topHtml(sc,"total","Goals, "+nm)+'</div><div class="card"><h3>Top assists</h3>'+topHtml(as,"assists","Assists, "+nm)+"</div></div><h2>League table</h2>"+standingsHtml(st)}
   catch(e){el.innerHTML=errBox(e)}}
 
-async function globalSearch(q){const el=$("#sx");if(q.length<3){el.innerHTML=empty("Type at least 3 letters.");return}
+async function globalSearch(q){const el=$("#sx");if(q.length<3){sq++;el.innerHTML=empty("Type at least 3 letters.");return}
   el.innerHTML=skel(3);
-  const [t,l,c]=await Promise.allSettled([rows("/teams",{search:q},86400),rows("/leagues",{search:q},86400),rows("/countries",{search:q},604800)]);
+  const my=++sq;const [t,l,c]=await Promise.allSettled([rows("/teams",{search:q},86400),rows("/leagues",{search:q},86400),rows("/countries",{search:q},604800)]);if(my!==sq)return;
   const bad=[t,l,c].find(x=>x.status==="rejected");let h="";
   if(t.status==="fulfilled"&&t.value.length)h+="<h2>Teams</h2>"+teamGrid(t.value.slice(0,12));
   if(l.status==="fulfilled"&&l.value.length)h+="<h2>Competitions</h2>"+'<div class="grid">'+l.value.slice(0,12).map(x=>'<button class="card match" data-lg="'+x.league.id+'"><div class="row"><div class="t"><img class="logo" alt="" src="'+esc(x.league.logo)+'"><span>'+esc(x.league.name)+'</span></div></div><div class="st">'+esc(x.country.name)+"</div></button>").join("")+"</div>";
@@ -303,7 +308,7 @@ async function globalSearch(q){const el=$("#sx");if(q.length<3){el.innerHTML=emp
 /* ===== Modal panels ===== */
 function openDlg(title,html){$("#dt").textContent=title;$("#dbody").innerHTML=html;if(!dlg.open)dlg.showModal()}
 const closeDlg=()=>{if(dlg.open)dlg.close()};
-dlg.addEventListener("close",()=>{clearInterval(fxTimer);if(P.fixture||P.team||P.player){const q={...P};delete q.fixture;delete q.team;delete q.player;delete q.season_p;go(q,true)}});
+dlg.addEventListener("close",()=>{clearInterval(fxTimer);if(P.fixture||P.team||P.player){const q={...P};delete q.fixture;delete q.team;delete q.player;delete q.season_p;delete q.tab;go(q,true)}});
 $("#dx").onclick=closeDlg;dlg.addEventListener("click",e=>{if(e.target===dlg)closeDlg()});
 
 async function openFixture(id){clearInterval(fxTimer);
@@ -317,11 +322,11 @@ async function openFixture(id){clearInterval(fxTimer);
    $("#dbody").innerHTML='<div id="hero">'+heroHtml(f)+'</div><p style="text-align:center;margin:6px 0">'+favBtn("match",f.fixture.id,t.home.name+" vs "+t.away.name,"")+"</p>"+'<div class="tabs">'+T.map((x,i)=>'<button class="chip'+(i?"":" on")+'" data-ft="'+x[0]+'">'+x[1]+"</button>").join("")+'</div><div id="fp"></div>';
    const cache={},ttl=live(f.fixture.status.short)?0:fin?604800:300;
    const loaders={
-    events:async()=>{const r=await rows("/fixtures/events",{fixture:id},ttl);return r.length?r.map(e=>'<div class="ev"><b>'+e.time.elapsed+(e.time.extra?"+"+e.time.extra:"")+"'</b><span>"+esc(e.type)+" · "+esc(e.detail)+" · "+esc(e.player.name||"")+(e.assist.name?" (assist "+esc(e.assist.name)+")":"")+' <span class="note">'+esc(e.team.name)+"</span></span></div>").join(""):empty("No events recorded yet. Commentary is not provided by this API.")},
-    lineups:async()=>{const r=await rows("/fixtures/lineups",{fixture:id},ttl);return r.length?'<div class="two">'+r.map(x=>'<div class="card"><h3>'+esc(x.team.name)+" · "+esc(x.formation||"")+'</h3><div class="note">Coach: '+esc(x.coach&&x.coach.name||"n/a")+"</div>"+x.startXI.map(p=>'<div class="row"><span>'+(p.player.number??"")+" "+esc(p.player.name)+'</span><span class="note">'+esc(p.player.pos||"")+"</span></div>").join("")+'<h3 style="margin-top:10px">Substitutes</h3>'+x.substitutes.map(p=>'<div class="row"><span>'+(p.player.number??"")+" "+esc(p.player.name)+'</span><span class="note">'+esc(p.player.pos||"")+"</span></div>").join("")+"</div>").join("")+"</div>":empty("Lineups are not available for this match yet.")},
+    events:async()=>{const r=await rows("/fixtures/events",{fixture:id},ttl);return r.length?r.map(e=>'<div class="ev"><b>'+(e.time?.elapsed??"")+(e.time?.extra?"+"+e.time.extra:"")+"'</b><span>"+esc(e.type)+" · "+esc(e.detail)+" · "+esc(e.player?.name||"")+(e.assist?.name?" (assist "+esc(e.assist.name)+")":"")+' <span class="note">'+esc(e.team?.name||"")+"</span></span></div>").join(""):empty("No events recorded yet. Commentary is not provided by this API.")},
+    lineups:async()=>{const r=await rows("/fixtures/lineups",{fixture:id},ttl);return r.length?'<div class="two">'+r.map(x=>'<div class="card"><h3>'+esc(x.team.name)+" · "+esc(x.formation||"")+'</h3><div class="note">Coach: '+esc(x.coach&&x.coach.name||"n/a")+"</div>"+(x.startXI||[]).map(p=>'<div class="row"><span>'+(p.player.number??"")+" "+esc(p.player.name)+'</span><span class="note">'+esc(p.player.pos||"")+"</span></div>").join("")+'<h3 style="margin-top:10px">Substitutes</h3>'+(x.substitutes||[]).map(p=>'<div class="row"><span>'+(p.player.number??"")+" "+esc(p.player.name)+'</span><span class="note">'+esc(p.player.pos||"")+"</span></div>").join("")+"</div>").join("")+"</div>":empty("Lineups are not available for this match yet.")},
     stats:async()=>{const r=await rows("/fixtures/statistics",{fixture:id},ttl);if(r.length<2)return empty("Match statistics are not available.");
-     return r[0].statistics.map((s,i)=>'<div class="cmp"><b>'+(s.value??0)+"</b><span>"+esc(s.type)+"</span><b>"+(r[1].statistics[i]&&r[1].statistics[i].value||0)+"</b></div>").join("")},
-    players:async()=>{const r=await rows("/fixtures/players",{fixture:id},ttl);return r.length?'<div class="two">'+r.map(x=>'<div class="card"><h3>'+esc(x.team.name)+'</h3><div class="wrap"><table><tr><th>#</th><th>Player</th><th>Min</th><th>G</th><th>A</th><th>Rtg</th></tr>'+x.players.filter(p=>p.statistics[0].games.minutes).map(p=>{const s=p.statistics[0];return"<tr><td>"+(s.games.number||"")+'</td><td><a href="?player='+p.player.id+'" data-player="'+p.player.id+'" data-season="'+SEASON+'">'+esc(p.player.name)+"</a></td><td>"+s.games.minutes+"</td><td>"+(s.goals.total||0)+"</td><td>"+(s.goals.assists||0)+"</td><td>"+(s.games.rating?(+s.games.rating).toFixed(1):"–")+"</td></tr>"}).join("")+"</table></div></div>").join("")+"</div>":empty("Player statistics are not available yet.")},
+     return (r[0].statistics||[]).map((s,i)=>'<div class="cmp"><b>'+(s.value??"n/a")+"</b><span>"+esc(s.type)+"</span><b>"+(r[1].statistics?.[i]?.value??"n/a")+"</b></div>").join("")},
+    players:async()=>{const r=await rows("/fixtures/players",{fixture:id},ttl);return r.length?'<div class="two">'+r.map(x=>'<div class="card"><h3>'+esc(x.team.name)+'</h3><div class="wrap"><table><tr><th>#</th><th>Player</th><th>Min</th><th>G</th><th>A</th><th>Rtg</th></tr>'+(x.players||[]).filter(p=>p.statistics?.[0]?.games?.minutes).map(p=>{const s=p.statistics[0];return"<tr><td>"+(s.games.number||"")+'</td><td><a href="?player='+p.player.id+'" data-player="'+p.player.id+'" data-season="'+(f.league.season||SEASON)+'">'+esc(p.player.name)+"</a></td><td>"+s.games.minutes+"</td><td>"+(s.goals?.total||0)+"</td><td>"+(s.goals?.assists||0)+"</td><td>"+(s.games.rating?(+s.games.rating).toFixed(1):"–")+"</td></tr>"}).join("")+"</table></div></div>").join("")+"</div>":empty("Player statistics are not available yet.")},
     h2h:async()=>{const r=await rows("/fixtures",{h2h:t.home.id+"-"+t.away.id,last:10,timezone:TZ},86400);return list(r,"No previous meetings found.")}};
    const show=async k=>{const p=$("#fp");document.querySelectorAll("[data-ft]").forEach(b=>b.classList.toggle("on",b.dataset.ft===k));
     if(cache[k]!=null){p.innerHTML=cache[k];return}p.innerHTML=skel(2);try{cache[k]=await loaders[k]();p.innerHTML=cache[k]}catch(e){p.innerHTML=errBox(e)}};
@@ -346,8 +351,8 @@ async function openTeam(id){
       const s=r;return '<p class="note">'+esc(s.league.name)+" · "+s.league.season+'</p><div class="grid"><div class="card">Played: <b>'+s.fixtures.played.total+"</b><br>Wins: <b>"+s.fixtures.wins.total+"</b> · Draws: <b>"+s.fixtures.draws.total+"</b> · Losses: <b>"+s.fixtures.loses.total+"</b></div><div class=\"card\">Goals for: <b>"+s.goals.for.total.total+"</b><br>Goals against: <b>"+s.goals.against.total.total+"</b></div><div class=\"card\">Clean sheets: <b>"+s.clean_sheet.total+"</b><br>Form: "+esc(s.form||"n/a")+"</div></div>"}};
    const show=async k=>{const p=$("#tp2");document.querySelectorAll("[data-tt]").forEach(b=>b.classList.toggle("on",b.dataset.tt===k));
     if(cache[k]!=null){p.innerHTML=cache[k];return}p.innerHTML=skel(2);try{cache[k]=await load[k]();p.innerHTML=cache[k];
-     const g=$("#tgo");if(g)g.onclick=()=>{const q={...P,league:$("#tl").value};delete cache.stats;go(q,true)}}catch(e){p.innerHTML=errBox(e)}};
-   document.querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>show(b.dataset.tt));show("recent");
+     const g=$("#tgo");if(g)g.onclick=()=>{const q={...P,league:$("#tl").value,tab:"stats"};go(q,true)}}catch(e){p.innerHTML=errBox(e)}};
+   document.querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>show(b.dataset.tt));show(P.tab||"recent");
   }catch(e){openDlg("Team",errBox(e))}}
 
 async function openPlayer(id){
@@ -355,8 +360,8 @@ async function openPlayer(id){
   try{const r=(await rows("/players",{id,season},86400))[0];if(!r){openDlg("Player",empty("No profile for season "+season+". Try another season."));return}
    const p=r.player;$("#dt").textContent=p.name;
    $("#dbody").innerHTML='<div class="row"><div class="t"><img class="ph" style="width:84px;height:84px" alt="" src="'+esc(p.photo)+'"><div><h3>'+esc(p.name)+'</h3><div class="note">'+esc(p.nationality||"")+(p.age?" · Age "+p.age:"")+(p.height?" · "+esc(p.height):"")+(p.weight?" · "+esc(p.weight):"")+"</div>"+favBtn("player",p.id,p.name,p.photo)+"</div></div></div>"+
-   r.statistics.map(s=>'<div class="card" style="margin-top:10px"><h3><span class="t"><img class="logo" alt="" src="'+esc(s.team.logo)+'">'+esc(s.team.name)+" · "+esc(s.league.name)+" "+esc(s.league.season)+'</span></h3><div class="note">'+esc(s.games.position||"")+(s.games.number?" · #"+s.games.number:"")+'</div><div class="grid" style="margin-top:8px">'+
-   [["Appearances",s.games.appearences],["Goals",s.goals.total],["Assists",s.goals.assists],["Minutes",s.games.minutes],["Yellow cards",s.cards.yellow],["Red cards",s.cards.red],["Rating",s.games.rating?(+s.games.rating).toFixed(2):null]].map(x=>'<div><div class="note">'+x[0]+"</div><b>"+(x[1]??"n/a")+"</b></div>").join("")+"</div></div>").join("")+'<p class="note">Season '+esc(season)+". Missing values are shown as n/a because the API did not provide them.</p>";
+   (()=>{const y=+season;return '<div class="tabs"><button class="chip" data-player="'+id+'" data-season="'+(y-1)+'">‹ '+(y-1)+'</button><span class="chip on">'+y+'</span><button class="chip" data-player="'+id+'" data-season="'+(y+1)+'">'+(y+1)+' ›</button></div>'})()+r.statistics.map(s=>'<div class="card" style="margin-top:10px"><h3><span class="t"><img class="logo" alt="" src="'+esc(s.team.logo)+'">'+esc(s.team.name)+" · "+esc(s.league.name)+" "+esc(s.league.season)+'</span></h3><div class="note">'+esc(s.games.position||"")+(s.games.number?" · #"+s.games.number:"")+'</div><div class="grid" style="margin-top:8px">'+
+   [["Appearances",s.games?.appearences],["Goals",s.goals?.total],["Assists",s.goals?.assists],["Minutes",s.games?.minutes],["Yellow cards",s.cards?.yellow],["Red cards",s.cards?.red],["Rating",s.games?.rating?(+s.games.rating).toFixed(2):null]].map(x=>'<div><div class="note">'+x[0]+"</div><b>"+(x[1]??"n/a")+"</b></div>").join("")+"</div></div>").join("")+'<p class="note">Season '+esc(season)+". Missing values are shown as n/a because the API did not provide them.</p>";
   }catch(e){openDlg("Player",errBox(e))}}
 
 /* ===== Global events ===== */
