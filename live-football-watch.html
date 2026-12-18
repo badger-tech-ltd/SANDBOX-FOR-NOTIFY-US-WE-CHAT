@@ -57,16 +57,48 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.4px}.sub{color:var(--mute);fo
   <div class="brand"><img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo"><div><h1>Notify Us We Chat</h1><p>Everything in one app</p></div></div>
   <span style="width:60px"></span>
 </header>
+
 <main>
-<h2>Live Football</h2>
-<p class="sub">Only broadcasts that YouTube currently reports as live and that look like football matches are shown.</p>
-<div class="srch"><input id="q" type="search" placeholder="Search a club, country, competition or match" aria-label="Search live football"><button class="btn pri" id="rf">Refresh</button></div>
-<div class="chips" id="chips" role="group" aria-label="Filters"></div>
-<div class="stat" id="stat" aria-live="polite"></div>
-<div class="grid" id="grid"></div>
-<div id="state" aria-live="polite"></div>
-<div style="text-align:center;margin-top:16px"><button class="btn" id="more" hidden>Show more</button></div>
+
+    <div class="page-heading">
+        <div>
+            <h2>Live Football</h2>
+            <p class="sub">Watch live football broadcasts.</p>
+        </div>
+        <button class="btn" id="rf" type="button">
+            ↻ Refresh
+        </button>
+    </div>
+
+    <div class="srch">
+        <input
+            id="q"
+            type="search"
+            placeholder="Search teams or competitions..."
+            aria-label="Search live football"
+        >
+        <button class="btn pri" id="searchBtn" type="button">
+            Search
+        </button>
+    </div>
+
+    <div class="chips" id="chips" role="group"
+         aria-label="Football filters"></div>
+
+    <div class="stat" id="stat" aria-live="polite"></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div id="state" aria-live="polite"></div>
+
+    <div style="text-align:center;margin-top:16px">
+        <button class="btn" id="more" type="button" hidden>
+            Show more
+        </button>
+    </div>
+
 </main>
+
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
