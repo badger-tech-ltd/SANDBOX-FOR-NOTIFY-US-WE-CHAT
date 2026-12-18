@@ -551,35 +551,10 @@ button { cursor: pointer; }
 </header>
 
 <main class="container">
-    <section class="intro" aria-labelledby="introHeading">
-        <div>
-            <div class="intro-eyebrow">Editorial Notes</div>
-            <h1 id="introHeading">Advice for a more thoughtful life.</h1>
-            <p>
-                Practical wisdom, clear perspectives and measured counsel for
-                everyday life, learning, leadership and professional growth.
-            </p>
-        </div>
-        <div class="intro-media">
-            <img
-                src="https://raw.githubusercontent.com/badger-tech-ltd/SANDBOX-FOR-NOTIFY-US-WE-CHAT/main/advice%20and%20motivation%20illustration.png"
-                alt="Editorial illustration of thoughtful advice and personal growth"
-                class="intro-illustration"
-                loading="eager"
-                decoding="async"
-            >
-        </div>
-    </section>
-
-    <div id="sharedNotice" class="shared-notice hidden" role="status">
-        <span><i class="ph ph-link"></i> Viewing a shared piece of advice.</span>
-        <button type="button" id="clearSharedBtn">
-            <i class="ph ph-arrow-counter-clockwise"></i> Random feed
-        </button>
-    </div>
 
     <div class="search-wrap">
         <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
+
         <input
             type="search"
             id="searchInput"
@@ -588,7 +563,14 @@ button { cursor: pointer; }
             aria-label="Search for advice"
             autocomplete="off"
         >
-        <button type="button" id="searchClear" class="search-clear hidden" aria-label="Clear search" title="Clear search">
+
+        <button
+            type="button"
+            id="searchClear"
+            class="search-clear hidden"
+            aria-label="Clear search"
+            title="Clear search"
+        >
             <i class="ph ph-x"></i>
         </button>
     </div>
