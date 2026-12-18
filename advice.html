@@ -32,8 +32,9 @@
     --navy-soft: #1d4368;
     --blue: #2563a8;
     --blue-tint: #eef4fa;
-    --bg: #f6f8fb;
+    --bg: #f1f3f5;
     --surface: #ffffff;
+    --card-surround: #eef0f2;
     --ink: #132230;
     --muted: #5a6b7c;
     --line: #dfe6ee;
@@ -128,6 +129,22 @@ button { cursor: pointer; }
     background: rgba(255, 255, 255, .14);
     border-color: rgba(255, 255, 255, .34);
 }
+
+.signup-btn {
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--navy);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.signup-btn:hover { background: #eaf1f8; }
 
 /* LAYOUT */
 
@@ -241,10 +258,29 @@ button { cursor: pointer; }
     pointer-events: none;
 }
 
+.search-submit {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+.search-submit:hover { background: var(--navy-soft); }
+.search-submit:focus-visible, .signup-btn:focus-visible { outline: 3px solid #8db8e5; outline-offset: 2px; }
+
 .search-input {
     width: 100%;
     height: 48px;
-    padding: 0 42px 0 44px;
+    padding: 0 88px 0 44px;
     border-radius: 12px;
     border: 1px solid var(--line);
     background: var(--surface);
@@ -262,7 +298,7 @@ button { cursor: pointer; }
 
 .search-clear {
     position: absolute;
-    right: 10px;
+    right: 50px;
     top: 50%;
     transform: translateY(-50%);
     width: 30px;
@@ -308,8 +344,8 @@ button { cursor: pointer; }
 }
 
 .advice-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: #ffffff;
+    border: 1px solid #e5e8eb;
     border-radius: 14px;
     padding: 24px;
     box-shadow: var(--shadow-sm);
@@ -544,6 +580,7 @@ button { cursor: pointer; }
     </a>
 
     <div class="header-actions">
+        <a id="signupBtn" class="signup-btn hidden" href="signup.html">Sign Up</a>
         <a class="icon-btn" href="leisure.html" aria-label="Back to Leisure" title="Back to Leisure">
             <i class="ph ph-arrow-left"></i>
         </a>
@@ -552,9 +589,12 @@ button { cursor: pointer; }
 
 <main class="container">
 
-    <div class="search-wrap">
-        <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
+    <div id="sharedNotice" class="shared-notice hidden" role="status">
+        <span><i class="ph ph-link"></i> Viewing a shared piece of advice.</span>
+        <button type="button" id="clearSharedBtn">Browse random advice</button>
+    </div>
 
+    <div class="search-wrap">
         <input
             type="search"
             id="searchInput"
@@ -563,6 +603,10 @@ button { cursor: pointer; }
             aria-label="Search for advice"
             autocomplete="off"
         >
+
+        <button type="button" id="searchSubmit" class="search-submit" aria-label="Search advice" title="Search advice">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        </button>
 
         <button
             type="button"
@@ -577,7 +621,7 @@ button { cursor: pointer; }
 
     <div class="feed-meta">
         <strong id="feedHeading">Selected advice</strong>
-        <span id="feedCount"></span>
+        <span id="feedCount" class="hidden"></span>
     </div>
 
     <section class="advice-grid" id="adviceGrid" aria-live="polite"></section>
@@ -619,6 +663,8 @@ const ADVICE_PAGE = "advice.html";
 const API_BASE = "https://api.adviceslip.com";
 const LOGO_URL = "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
 const PAGE_SIZE = 10;
+const ADVICE_STORAGE_KEY = "notifyus_advice_library_v1";
+const MAX_LOCAL_ADVICES = 5000;
 
 const $ = id => document.getElementById(id);
 
@@ -667,20 +713,55 @@ function adviceUrl(id) {
     return `${SITE_URL}/${ADVICE_PAGE}?id=${encodeURIComponent(id)}`;
 }
 
-function cacheAdvice(item) {
-    if (item && item.id != null) {
-        adviceStore.set(String(item.id), { id: String(item.id), advice: String(item.advice || "") });
+function loadSavedAdvices() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(ADVICE_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) {
+            saved.forEach(item => {
+                if (item && item.id != null && item.advice) {
+                    adviceStore.set(String(item.id), { id: String(item.id), advice: String(item.advice) });
+                }
+            });
+        }
+    } catch (error) {
+        console.warn("Could not read saved advice library:", error);
     }
 }
 
+function persistAdviceLibrary() {
+    try {
+        const all = Array.from(adviceStore.values()).slice(-MAX_LOCAL_ADVICES);
+        localStorage.setItem(ADVICE_STORAGE_KEY, JSON.stringify(all));
+    } catch (error) {
+        console.warn("Could not save advice locally:", error);
+        toast("Browser storage is full; some new advice may not be saved");
+    }
+}
+
+function cacheAdvice(item) {
+    if (item && item.id != null && item.advice) {
+        adviceStore.set(String(item.id), { id: String(item.id), advice: String(item.advice) });
+        persistAdviceLibrary();
+    }
+}
+
+function cacheAdvices(items) {
+    items.forEach(item => {
+        if (item && item.id != null && item.advice) {
+            adviceStore.set(String(item.id), { id: String(item.id), advice: String(item.advice) });
+        }
+    });
+    persistAdviceLibrary();
+}
+
 function formatShareMessage(item) {
-    return `${item.advice}\n\n${adviceUrl(item.id)}`;
+    return `${item.advice}\n\n#NOTIFY`;
 }
 
 async function copyFallback(text) {
     try {
         await navigator.clipboard.writeText(text);
-        toast("Link and advice copied");
+        toast("Advice copied");
     } catch {
         try {
             const ta = document.createElement("textarea");
@@ -692,7 +773,7 @@ async function copyFallback(text) {
             ta.select();
             document.execCommand("copy");
             ta.remove();
-            toast("Link and advice copied");
+            toast("Advice copied");
         } catch {
             toast("Unable to share right now");
         }
@@ -703,15 +784,13 @@ async function shareAdvice(id) {
     const item = adviceStore.get(String(id));
     if (!item) return;
 
-    const url = adviceUrl(item.id);
     const text = formatShareMessage(item);
 
     if (navigator.share) {
         try {
             await navigator.share({
-                title: "NotifyUs Advice",
-                text,
-                url
+                title: "NOTIFY US WE CHAT Advice",
+                text
             });
             return;
         } catch (err) {
@@ -763,11 +842,22 @@ async function fetchSlipById(id) {
 }
 
 async function searchSlips(query) {
+    const needle = query.toLocaleLowerCase();
+    const localMatches = Array.from(adviceStore.values()).filter(item =>
+        item.advice.toLocaleLowerCase().includes(needle)
+    );
+
+    // Always search the permanent local library first. If it already has matches,
+    // show them immediately and then optionally enrich from the remote service.
+    if (localMatches.length) return shuffleArray(localMatches);
+
     const data = await apiGet(`/advice/search/${encodeURIComponent(query)}`);
     if (!data || !Array.isArray(data.slips)) return [];
-    return data.slips
+    const remote = data.slips
         .filter(s => s && s.id != null && s.advice)
         .map(s => ({ id: String(s.id), advice: String(s.advice) }));
+    cacheAdvices(remote);
+    return remote;
 }
 
 function shuffleArray(list) {
@@ -783,12 +873,24 @@ function shuffleArray(list) {
    5. AUTH (preserved)
 ===================================================== */
 
+// Keep Firebase login on this browser across refreshes/restarts.
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => {
+    console.warn("Firebase local auth persistence unavailable:", error);
+});
+
 auth.onAuthStateChanged(user => {
-    currentUser = user;
+    currentUser = user || null;
+    updateSignupButton();
     if (user) {
         db.collection("users").doc(user.uid).get().catch(() => {});
     }
 });
+
+function updateSignupButton() {
+    const button = $("signupBtn");
+    if (!button) return;
+    button.classList.toggle("hidden", !(isSharedMode && !currentUser));
+}
 
 /* =====================================================
    6. RENDERING & INFINITE SCROLL
@@ -815,7 +917,7 @@ function renderCardHtml(item) {
 
 function updateFeedMeta(label, countText) {
     $("feedHeading").textContent = label;
-    $("feedCount").textContent = countText;
+    $("feedCount").textContent = "";
 }
 
 function renderStateBox(title, body, withRetry = false) {
@@ -882,23 +984,33 @@ function setupInfiniteScroll() {
 
 async function resetRandomFeed() {
     const gen = ++feedGeneration;
+    currentQuery = "";
     isSharedMode = false;
+    updateSignupButton();
     hasMoreRandom = true;
     feedItems = [];
     seenIds.clear();
     $("sharedNotice").classList.add("hidden");
     updateFeedMeta("Selected advice", "");
-    $("adviceGrid").innerHTML = `
-        <div class="state-box">
-            <div class="loader-inline" style="justify-content:center;">
-                <span class="spinner"></span>
-                <span>Selecting advice...</span>
+    const saved = shuffleArray(Array.from(adviceStore.values())).slice(0, PAGE_SIZE);
+    if (saved.length) {
+        feedItems = saved;
+        saved.forEach(item => seenIds.add(String(item.id)));
+        $("adviceGrid").innerHTML = saved.map(renderCardHtml).join("");
+        updateFeedMeta("Your saved advice", "");
+    } else {
+        $("adviceGrid").innerHTML = `
+            <div class="state-box">
+                <div class="loader-inline" style="justify-content:center;">
+                    <span class="spinner"></span>
+                    <span>Selecting advice...</span>
+                </div>
             </div>
-        </div>
-    `;
+        `;
+    }
     $("feedTail").innerHTML = "";
 
-    await loadRandomBatch(PAGE_SIZE, true, gen);
+    await loadRandomBatch(PAGE_SIZE, !saved.length, gen);
 }
 
 async function loadRandomBatch(targetCount, isInitial, expectedGen = feedGeneration) {
@@ -959,7 +1071,7 @@ async function loadRandomBatch(targetCount, isInitial, expectedGen = feedGenerat
         grid.insertAdjacentHTML("beforeend", collected.map(renderCardHtml).join(""));
     }
 
-    updateFeedMeta("Selected advice", `${feedItems.length} items`);
+    updateFeedMeta("Selected advice", "");
     updateTailControl();
     setupInfiniteScroll();
 }
@@ -967,6 +1079,7 @@ async function loadRandomBatch(targetCount, isInitial, expectedGen = feedGenerat
 async function runSearch(query) {
     const gen = ++feedGeneration;
     isSharedMode = false;
+    updateSignupButton();
     $("sharedNotice").classList.add("hidden");
 
     const trimmed = query.trim();
@@ -1004,12 +1117,12 @@ async function runSearch(query) {
 
         if (!unique.length) {
             renderStateBox("No matching advice", "Try another word or clear the search field.");
-            updateFeedMeta(`Results for "${trimmed}"`, "0 items");
+            updateFeedMeta(`Results for "${trimmed}"`, "");
             return;
         }
 
         $("adviceGrid").innerHTML = unique.map(renderCardHtml).join("");
-        updateFeedMeta(`Results for "${trimmed}"`, `${unique.length} items`);
+        updateFeedMeta(`Results for "${trimmed}"`, "");
         $("feedTail").innerHTML = "";
     } catch {
         if (gen !== feedGeneration) return;
@@ -1020,6 +1133,7 @@ async function runSearch(query) {
 async function openSharedId(id) {
     const gen = ++feedGeneration;
     isSharedMode = true;
+    updateSignupButton();
     currentQuery = "";
     $("searchInput").value = "";
     $("searchClear").classList.add("hidden");
@@ -1041,10 +1155,17 @@ async function openSharedId(id) {
         cacheAdvice(slip);
         feedItems = [slip];
         $("adviceGrid").innerHTML = renderCardHtml(slip);
-        updateFeedMeta("Shared advice", "1 item");
+        updateFeedMeta("Shared advice", "");
     } catch {
         if (gen !== feedGeneration) return;
-        renderStateBox("Advice unavailable", "This shared link could not be loaded.", false);
+        const savedShared = adviceStore.get(String(id));
+        if (savedShared) {
+            feedItems = [savedShared];
+            $("adviceGrid").innerHTML = renderCardHtml(savedShared);
+            updateFeedMeta("Shared advice", "");
+            return;
+        }
+        renderStateBox("Advice unavailable", "This shared link could not be loaded on this device. Ask the sender to share the advice text.", false);
         $("feedTail").innerHTML = `<button type="button" class="load-more-btn" id="sharedFallbackBtn">Browse random advice</button>`;
         $("sharedFallbackBtn").addEventListener("click", () => {
             history.replaceState(null, "", location.pathname);
@@ -1120,7 +1241,7 @@ async function downloadAdviceImage(id, buttonEl) {
         ctx.fillStyle = "#2563a8";
         ctx.font = "700 22px Inter, Arial, sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText("NOTIFYUS ADVICE", 112, 138);
+        ctx.fillText("NOTIFY US WE CHAT Advice", 112, 138);
 
         // Auto-fit advice typography
         const textMaxWidth = size - 224;
@@ -1225,6 +1346,20 @@ $("adviceGrid").addEventListener("click", event => {
     if (action === "download") downloadAdviceImage(id, btn);
 });
 
+function submitAdviceSearch() {
+    clearTimeout(searchTimer);
+    currentQuery = $("searchInput").value.trim();
+    runSearch(currentQuery);
+}
+
+$("searchSubmit").addEventListener("click", submitAdviceSearch);
+$("searchInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        submitAdviceSearch();
+    }
+});
+
 $("searchInput").addEventListener("input", () => {
     const val = $("searchInput").value;
     $("searchClear").classList.toggle("hidden", val.trim().length === 0);
@@ -1251,6 +1386,7 @@ $("clearSharedBtn").addEventListener("click", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+    loadSavedAdvices();
     const sharedId = new URLSearchParams(location.search).get("id");
     if (sharedId) {
         openSharedId(sharedId);
