@@ -325,7 +325,59 @@ button {
     display: none !important;
 }
 
-/* BOTTOM: ONLY VIDEO TIME */
+/* BOTTOM: VIDEO TITLE & READ MORE */
+
+.video-bottom-info {
+    position: absolute;
+    left: 14px;
+    right: 78px;
+    bottom: 54px;
+    z-index: 8;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.video-bottom-title {
+    flex: 1;
+    min-width: 0;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-shadow: 0 1px 6px rgba(0,0,0,.9);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.read-more-btn {
+    pointer-events: auto;
+    flex-shrink: 0;
+    background: rgba(0,0,0,.62);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 18px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+    transition: background .2s, transform .15s;
+}
+
+.read-more-btn:hover {
+    background: rgba(0,0,0,.8);
+}
+
+.read-more-btn:active {
+    transform: scale(.94);
+}
+
+/* BOTTOM: VIDEO TIME */
 
 .video-time {
     position: absolute;
@@ -535,6 +587,21 @@ button {
 
     .side-actions {
         right: 22px;
+    }
+
+    .video-bottom-info {
+        left: 22px;
+        right: 88px;
+        bottom: 58px;
+    }
+
+    .video-bottom-title {
+        font-size: 16px;
+    }
+
+    .read-more-btn {
+        font-size: 12px;
+        padding: 7px 14px;
     }
 
     .video-time {
@@ -1275,13 +1342,11 @@ function createVideoCard(video) {
                 <span class="action-label">Download</span>
             </button>
 
-            <button class="side-action details-action">
-                <span class="action-icon">
-                    <i class="ph ph-info"></i>
-                </span>
-                <span class="action-label">Details</span>
-            </button>
+        </div>
 
+        <div class="video-bottom-info">
+            <div class="video-bottom-title">${escapeHTML(video.title || "Untitled video")}</div>
+            <button type="button" class="read-more-btn">Read more</button>
         </div>
 
         <div class="video-time">--:--</div>
@@ -1350,7 +1415,7 @@ function createVideoCard(video) {
             downloadVideo(video);
     }
 
-    card.querySelector(".details-action").onclick = () =>
+    card.querySelector(".read-more-btn").onclick = () =>
         openDetails(video);
 
     videoObserver.observe(card);
