@@ -449,10 +449,11 @@ const R = {
     $("#q").addEventListener("input", debounce(e => globalSearch(e.target.value.trim()), 700));
   },
 
- community() {
-  window.location.href =
-    "chats.html?communityId=world-foot-ball-community-585";
-}
+  community() {
+    window.location.href =
+      "chats.html?communityId=world-foot-ball-community-585";
+  }
+};
 
 async function myFootball() {
   const el = $("#mine"), F = favGet();
