@@ -4,58 +4,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080f1d">
+<meta name="theme-color" content="#ffffff">
 
-<title>Leisure | NotifyUs We Chat</title>
+<title>Leisure | Notify Us We Chat</title>
 
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 
 <style>
 :root {
-    --bg: #080f1d;
-    --card: #111d30;
-    --card-hover: #192941;
-    --text: #ffffff;
-    --muted: #9aabc2;
-    --blue: #3984f7;
-    --border: rgba(255,255,255,.08);
-    --logo: "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+    --primary: #2478e8;
+    --text: #172337;
+    --muted: #718096;
+    --background: #f5f8fc;
+    --border: #e8edf4;
 }
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
     font-family: Arial, Helvetica, sans-serif;
-    padding-bottom: 85px;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 90px;
 }
 
-/* HEADER */
+/* ================= HEADER ================= */
 
-.header {
+#topHeader {
     position: sticky;
     top: 0;
     z-index: 100;
-    padding: 13px 5%;
+    width: 100%;
+    min-height: 67px;
+    background: #fff;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    background: rgba(8,15,29,.96);
-    backdrop-filter: blur(14px);
+    padding: 9px 4%;
     border-bottom: 1px solid var(--border);
+    gap: 10px;
 }
 
-.brand {
+.brand-container {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
+    cursor: pointer;
     min-width: 0;
 }
 
@@ -64,85 +63,75 @@ body {
     height: 43px;
     border-radius: 50%;
     object-fit: cover;
-    flex-shrink: 0;
 }
 
 .brand-text {
     min-width: 0;
 }
 
-.brand-name {
+.brand-text h1 {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 750;
+    color: #172337;
     white-space: nowrap;
 }
 
-.brand-name span {
-    color: #66a7ff;
-}
-
-.brand-tagline {
+.brand-text p {
     font-size: 10px;
-    color: var(--muted);
+    color: #78879a;
     margin-top: 3px;
 }
 
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 7px;
 }
 
 .icon-btn {
-    width: 39px;
-    height: 39px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: #142238;
-    color: white;
+    width: 37px;
+    height: 37px;
+    border: none;
+    background: #f1f5fa;
+    color: #33445c;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
     text-decoration: none;
+    font-size: 19px;
     cursor: pointer;
     position: relative;
 }
 
 .icon-btn:hover {
-    background: #203651;
+    background: #e5efff;
+    color: var(--primary);
 }
 
 .ai-symbol {
     font-size: 13px;
-    font-weight: bold;
-    color: #83b9ff;
+    font-weight: 800;
+    color: #2478e8;
 }
 
-.badge {
+.bell-btn .badge {
     position: absolute;
-    top: -5px;
-    right: -5px;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 4px;
-    border-radius: 20px;
-    background: #f04452;
-    color: white;
-    font-size: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
 }
 
 .install-app-btn {
     border: none;
-    border-radius: 9px;
-    background: #3984f7;
-    color: white;
+    background: var(--primary);
+    color: #fff;
     padding: 9px 12px;
+    border-radius: 20px;
     font-size: 11px;
-    font-weight: bold;
     cursor: pointer;
 }
 
@@ -150,11 +139,12 @@ body {
     display: none;
 }
 
-/* SEARCH */
+/* ================= SEARCH ================= */
 
 .search-panel {
     display: none;
-    padding: 13px 5%;
+    padding: 12px 4%;
+    background: #fff;
     border-bottom: 1px solid var(--border);
 }
 
@@ -164,90 +154,86 @@ body {
 
 .search-panel input {
     width: 100%;
-    padding: 13px 15px;
-    border-radius: 12px;
+    padding: 12px 15px;
     border: 1px solid var(--border);
+    background: #f5f8fc;
+    border-radius: 12px;
     outline: none;
-    background: #142238;
-    color: white;
     font-size: 14px;
 }
 
 .search-panel input:focus {
-    border-color: var(--blue);
+    border-color: var(--primary);
 }
 
-/* MAIN */
+/* ================= PAGE ================= */
 
-.container {
+main {
     width: 100%;
     max-width: 1250px;
     margin: auto;
-    padding: 30px 5% 45px;
+    padding: 25px 4% 40px;
 }
 
-.heading {
-    margin-bottom: 25px;
+.page-heading {
+    margin-bottom: 20px;
 }
 
-.heading h1 {
-    font-size: clamp(24px, 4vw, 34px);
-    margin-bottom: 9px;
+.page-heading h2 {
+    font-size: 23px;
+    font-weight: 750;
+    margin-bottom: 6px;
 }
 
-.heading p {
-    color: var(--muted);
+.page-heading p {
     font-size: 13px;
-    line-height: 1.6;
+    color: var(--muted);
+    line-height: 1.5;
 }
 
-/* GRID */
+/* ================= CARDS ================= */
 
 .leisure-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 13px;
 }
 
 .leisure-card {
+    display: block;
     position: relative;
     min-width: 0;
-    min-height: 175px;
-    border-radius: 17px;
+    aspect-ratio: 0.88 / 1;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    border-radius: 14px;
+    background: #dce5f0;
     text-decoration: none;
-    color: white;
-    background: #142238;
-    border: 1px solid var(--border);
+    color: #fff;
+    border: none;
     cursor: pointer;
+    box-shadow: 0 3px 12px rgba(22, 42, 70, .08);
+    transition: transform .2s ease, box-shadow .2s ease;
     text-align: left;
-    transition: transform .2s ease, border-color .2s ease;
-    isolation: isolate;
+    font-family: inherit;
 }
 
 .leisure-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(83,163,255,.6);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(22, 42, 70, .15);
 }
 
-.leisure-card:focus-visible {
-    outline: 2px solid #66a7ff;
-    outline-offset: 3px;
-}
-
-/* CARD IMAGES */
-
-.card-image {
+.leisure-card img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    z-index: -2;
-    background: #142238;
+    display: block;
+    transition: transform .4s ease;
+}
+
+.leisure-card:hover img {
+    transform: scale(1.05);
 }
 
 .leisure-card::after {
@@ -256,151 +242,144 @@ body {
     inset: 0;
     background: linear-gradient(
         to top,
-        rgba(3,9,19,.97) 0%,
-        rgba(3,9,19,.68) 38%,
-        rgba(3,9,19,.08) 100%
+        rgba(0, 0, 0, .82) 0%,
+        rgba(0, 0, 0, .25) 45%,
+        rgba(0, 0, 0, 0) 75%
     );
-    z-index: -1;
-}
-
-.card-content {
-    padding: 13px;
-    position: relative;
     z-index: 1;
 }
 
-.card-top {
+.card-content {
     position: absolute;
-    top: 11px;
-    left: 11px;
-    right: 11px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    z-index: 2;
+    left: 10px;
+    right: 7px;
+    bottom: 11px;
+    pointer-events: none;
 }
 
-.card-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19px;
-    background: rgba(0,0,0,.45);
-    backdrop-filter: blur(8px);
-}
-
-.card-arrow {
-    width: 29px;
-    height: 29px;
-    border-radius: 50%;
-    background: rgba(0,0,0,.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-}
-
-.card-content h2 {
-    font-size: 15px;
-    margin-bottom: 5px;
+.card-content h3 {
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.2;
+    margin-bottom: 4px;
 }
 
 .card-content p {
     font-size: 10px;
-    line-height: 1.5;
-    color: rgba(255,255,255,.8);
+    line-height: 1.35;
+    color: rgba(255,255,255,.85);
 }
 
-.coming-label {
+.coming-tag {
     display: inline-block;
-    color: #ffd17c;
-    font-size: 9px;
-    font-weight: bold;
-    letter-spacing: .6px;
-    margin-top: 7px;
+    margin-top: 6px;
+    padding: 4px 7px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.2);
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: .4px;
     text-transform: uppercase;
 }
+
+/* ================= EMPTY SEARCH ================= */
 
 .no-results {
     display: none;
     text-align: center;
     color: var(--muted);
     padding: 35px 10px;
-    font-size: 13px;
+    font-size: 14px;
 }
 
-/* FLOATING MENU */
+/* ================= FLOATING MENU ================= */
 
 .floating-menu-btn {
     position: fixed;
-    left: 15px;
-    bottom: 100px;
-    z-index: 200;
-    width: 46px;
-    height: 46px;
-    border: 1px solid rgba(255,255,255,.12);
+    left: 14px;
+    bottom: 105px;
+    z-index: 150;
+    width: 47px;
+    height: 47px;
+    border: none;
     border-radius: 50%;
-    background: #172b46;
-    color: white;
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 3px 15px rgba(0,0,0,.16);
     font-size: 23px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     cursor: pointer;
-    box-shadow: 0 5px 20px rgba(0,0,0,.3);
 }
 
-/* BOTTOM NAVIGATION */
+/* ================= BOTTOM NAV ================= */
 
 .bottom-nav {
     position: fixed;
+    z-index: 200;
     bottom: 0;
     left: 0;
     width: 100%;
-    z-index: 150;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 10px 5px calc(10px + env(safe-area-inset-bottom));
-    background: rgba(10,19,34,.97);
-    backdrop-filter: blur(15px);
+    height: 68px;
+    background: #fff;
     border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 4px 5px env(safe-area-inset-bottom, 0);
 }
 
 .nav-item {
-    flex: 1;
     border: none;
     background: transparent;
-    color: #8294ad;
+    color: #8290a3;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 4px;
+    min-width: 48px;
     cursor: pointer;
-    font-size: 19px;
+    font-size: 21px;
 }
 
 .nav-item.active {
-    color: #66a7ff;
+    color: var(--primary);
 }
 
 .nav-label {
-    font-size: 9px;
+    font-size: 10px;
+    font-weight: 600;
 }
 
-/* COMING SOON MODAL */
+.create-btn-container {
+    width: 52px;
+    display: flex;
+    justify-content: center;
+}
+
+.create-btn {
+    width: 45px;
+    height: 45px;
+    border: none;
+    border-radius: 15px;
+    background: var(--primary);
+    color: white;
+    font-size: 25px;
+    box-shadow: 0 4px 12px rgba(36,120,232,.3);
+    cursor: pointer;
+}
+
+/* ================= COMING SOON MODAL ================= */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.78);
+    background: rgba(8, 18, 34, .65);
+    z-index: 500;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    z-index: 1000;
 }
 
 .modal-overlay.active {
@@ -411,9 +390,8 @@ body {
     width: 100%;
     max-width: 350px;
     padding: 28px 23px;
+    background: #fff;
     border-radius: 20px;
-    background: #142238;
-    border: 1px solid var(--border);
     text-align: center;
     animation: appear .2s ease;
 }
@@ -429,20 +407,23 @@ body {
     }
 }
 
-.modal-icon {
-    font-size: 42px;
-    margin-bottom: 14px;
+.modal img {
+    width: 95px;
+    height: 95px;
+    border-radius: 15px;
+    object-fit: cover;
+    margin-bottom: 15px;
 }
 
 .modal h2 {
-    font-size: 23px;
-    margin-bottom: 10px;
+    font-size: 22px;
+    margin-bottom: 9px;
 }
 
 .modal p {
-    color: var(--muted);
     font-size: 13px;
-    line-height: 1.7;
+    color: var(--muted);
+    line-height: 1.6;
     margin-bottom: 20px;
 }
 
@@ -450,114 +431,93 @@ body {
     width: 100%;
     border: none;
     padding: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
     border-radius: 10px;
-    background: var(--blue);
-    color: white;
-    font-weight: bold;
     cursor: pointer;
 }
 
-/* FOOTER */
-
-.footer {
-    text-align: center;
-    color: #71839d;
-    font-size: 11px;
-    padding: 25px 10px;
-    border-top: 1px solid var(--border);
-}
-
-/* TABLETS */
+/* ================= RESPONSIVE ================= */
 
 @media (min-width: 700px) {
+    main {
+        padding-top: 35px;
+    }
+
     .leisure-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 20px;
     }
 
-    .leisure-card {
-        min-height: 220px;
-    }
-
     .card-content {
-        padding: 18px;
+        left: 17px;
+        bottom: 17px;
     }
 
-    .card-content h2 {
+    .card-content h3 {
         font-size: 19px;
     }
 
     .card-content p {
-        font-size: 12px;
-    }
-
-    .card-icon {
-        width: 42px;
-        height: 42px;
-        font-size: 22px;
+        font-size: 13px;
     }
 }
-
-/* LARGE SCREENS */
 
 @media (min-width: 1100px) {
     .leisure-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-
-    .leisure-card {
-        min-height: 245px;
-    }
 }
 
-/* SMALL PHONES */
-
-@media (max-width: 360px) {
-    .header {
-        padding: 11px 3%;
+@media (max-width: 370px) {
+    #topHeader {
+        padding-left: 3%;
+        padding-right: 3%;
     }
 
     .brand-logo {
-        width: 37px;
-        height: 37px;
+        width: 36px;
+        height: 36px;
     }
 
-    .brand-name {
+    .brand-text h1 {
         font-size: 13px;
     }
 
-    .brand-tagline {
+    .brand-text p {
         font-size: 9px;
     }
 
     .header-actions {
-        gap: 5px;
+        gap: 4px;
     }
 
     .icon-btn {
-        width: 34px;
-        height: 34px;
+        width: 32px;
+        height: 32px;
+        font-size: 17px;
     }
 
     .leisure-grid {
-        gap: 9px;
+        gap: 8px;
     }
 
     .leisure-card {
-        min-height: 145px;
-        border-radius: 13px;
+        border-radius: 10px;
     }
 
     .card-content {
-        padding: 9px;
+        left: 7px;
+        bottom: 8px;
     }
 
-    .card-content h2 {
-        font-size: 12px;
+    .card-content h3 {
+        font-size: 11px;
     }
 
     .card-content p {
-        font-size: 9px;
+        font-size: 8px;
     }
 }
 </style>
@@ -565,21 +525,24 @@ body {
 
 <body>
 
-<!-- HEADER -->
+<!-- ================= HEADER ================= -->
 
-<header class="header">
+<header id="topHeader">
 
-    <div class="brand">
+    <div class="brand-container"
+         onclick="window.location.href='index.html'">
+
         <img
-            class="brand-logo"
             src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-            alt="NotifyUs logo"
+            alt="NotifyUs Logo"
+            class="brand-logo"
         >
 
         <div class="brand-text">
-            <div class="brand-name">Notify Us <span>We Chat</span></div>
-            <div class="brand-tagline">Everything in one app.</div>
+            <h1>Notify Us We Chat</h1>
+            <p>Everything in one app</p>
         </div>
+
     </div>
 
     <div class="header-actions">
@@ -591,7 +554,7 @@ body {
         </button>
 
         <a href="notify-ai.html"
-           class="icon-btn"
+           class="icon-btn ai-header-btn"
            aria-label="Notify AI"
            title="Notify AI">
             <span class="ai-symbol">Ai</span>
@@ -604,7 +567,7 @@ body {
             Install
         </button>
 
-        <button class="icon-btn"
+        <button class="icon-btn bell-btn"
                 onclick="window.location.href='notifications.html'"
                 aria-label="Notifications">
             <i class="ph ph-bell"></i>
@@ -619,23 +582,18 @@ body {
 <!-- SEARCH -->
 
 <div class="search-panel" id="searchPanel">
-    <input
-        type="search"
-        id="leisureSearch"
-        placeholder="Search movies, football, jokes..."
-    >
+    <input type="search"
+           id="leisureSearch"
+           placeholder="Search movies, football, jokes...">
 </div>
 
-<!-- MAIN CONTENT -->
+<!-- ================= MAIN CONTENT ================= -->
 
-<main class="container">
+<main>
 
-    <section class="heading">
-        <h1>Leisure & Entertainment</h1>
-        <p>
-            Take a break, explore, learn, laugh and enjoy.
-            Discover entertainment and experiences on NotifyUs.
-        </p>
+    <section class="page-heading">
+        <h2>Leisure & Entertainment</h2>
+        <p>Explore, enjoy, discover and take a break.</p>
     </section>
 
     <section class="leisure-grid" id="leisureGrid">
@@ -644,23 +602,17 @@ body {
 
         <a href="movies.html"
            class="leisure-card"
-           data-search="movies films cinema entertainment">
+           data-search="movies films cinema">
 
             <img
-                class="card-image"
-                data-github="movie%20watching%20illustration.png"
-                data-cloudinary="https://res.cloudinary.com/dp81zzxlh/image/upload/movie_watching_illustration_ou3rao"
+                data-github-src="movie%20watching%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/movie_watching_illustration_ou3rao"
                 alt="Friends watching a movie"
-                loading="eager"
+                loading="lazy"
             >
 
-            <div class="card-top">
-                <span class="card-icon">🎬</span>
-                <span class="card-arrow">↗</span>
-            </div>
-
             <div class="card-content">
-                <h2>Movies</h2>
+                <h3>Movies</h3>
                 <p>Discover and watch movies.</p>
             </div>
         </a>
@@ -672,20 +624,14 @@ body {
            data-search="football soccer sports">
 
             <img
-                class="card-image"
-                data-github="3679a9d0-2d00-433c-96da-92079ddcb34a.png"
-                data-cloudinary="https://res.cloudinary.com/dp81zzxlh/image/upload/football_rpzbk2"
+                data-github-src="3679a9d0-2d00-433c-96da-92079ddcb34a.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/football_rpzbk2"
                 alt="Football illustration"
-                loading="eager"
+                loading="lazy"
             >
 
-            <div class="card-top">
-                <span class="card-icon">⚽</span>
-                <span class="card-arrow">↗</span>
-            </div>
-
             <div class="card-content">
-                <h2>Football</h2>
+                <h3>Football</h3>
                 <p>Explore the world of football.</p>
             </div>
         </a>
@@ -697,20 +643,14 @@ body {
            data-search="old videos vintage memories">
 
             <img
-                class="card-image"
-                data-github="old%20videos%20illustration.png"
-                data-cloudinary="https://res.cloudinary.com/dp81zzxlh/image/upload/old_videos_illustration_uygstk"
+                data-github-src="old%20videos%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/old_videos_illustration_uygstk"
                 alt="Old videos and vintage equipment"
-                loading="eager"
+                loading="lazy"
             >
 
-            <div class="card-top">
-                <span class="card-icon">📼</span>
-                <span class="card-arrow">↗</span>
-            </div>
-
             <div class="card-content">
-                <h2>Old Videos</h2>
+                <h3>Old Videos</h3>
                 <p>Rediscover memorable videos.</p>
             </div>
         </a>
@@ -722,20 +662,14 @@ body {
            data-search="advice motivation inspiration life lessons">
 
             <img
-                class="card-image"
-                data-github="advice%20and%20motivation%20illustration.png"
-                data-cloudinary="https://res.cloudinary.com/dp81zzxlh/image/upload/v1797574549/advice_and_motivation_illustration_jijrax.png"
+                data-github-src="advice%20and%20motivation%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1797574549/advice_and_motivation_illustration_jijrax.png"
                 alt="Advice and motivation illustration"
-                loading="eager"
+                loading="lazy"
             >
 
-            <div class="card-top">
-                <span class="card-icon">💡</span>
-                <span class="card-arrow">↗</span>
-            </div>
-
             <div class="card-content">
-                <h2>Advice</h2>
+                <h3>Advice</h3>
                 <p>Guidance, ideas and motivation.</p>
             </div>
         </a>
@@ -747,20 +681,14 @@ body {
            data-search="jokes comedy laughter humour">
 
             <img
-                class="card-image"
-                data-github="jokes%20illustration.png"
-                data-cloudinary="https://res.cloudinary.com/dp81zzxlh/image/upload/jokes_illustration_hui7yu"
+                data-github-src="jokes%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/jokes_illustration_hui7yu"
                 alt="Friends laughing together"
-                loading="eager"
+                loading="lazy"
             >
 
-            <div class="card-top">
-                <span class="card-icon">😂</span>
-                <span class="card-arrow">↗</span>
-            </div>
-
             <div class="card-content">
-                <h2>Jokes</h2>
+                <h3>Jokes</h3>
                 <p>Enjoy humour and funny moments.</p>
             </div>
         </a>
@@ -773,22 +701,16 @@ body {
                 data-search="blind dating relationships connections">
 
             <img
-                class="card-image"
-                data-github="blinddating%20image%20illustration.png"
-                data-cloudinary="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
+                data-github-src="blinddating%20image%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
                 alt="Blind dating illustration"
-                loading="eager"
+                loading="lazy"
             >
 
-            <div class="card-top">
-                <span class="card-icon">💗</span>
-                <span class="card-arrow">→</span>
-            </div>
-
             <div class="card-content">
-                <h2>Blind Dating</h2>
+                <h3>Blind Dating</h3>
                 <p>Discover new connections.</p>
-                <span class="coming-label">Coming Soon</span>
+                <span class="coming-tag">Coming Soon</span>
             </div>
         </button>
 
@@ -800,11 +722,7 @@ body {
 
 </main>
 
-<footer class="footer">
-    NotifyUs We Chat · Everything in one app.
-</footer>
-
-<!-- FLOATING MENU -->
+<!-- ================= FLOATING MENU ================= -->
 
 <button class="floating-menu-btn"
         onclick="window.location.href='menu.html'"
@@ -812,7 +730,7 @@ body {
     <i class="ph ph-list"></i>
 </button>
 
-<!-- BOTTOM NAVIGATION -->
+<!-- ================= BOTTOM NAVIGATION ================= -->
 
 <nav class="bottom-nav">
 
@@ -828,27 +746,29 @@ body {
         <span class="nav-label">Chats</span>
     </button>
 
-    <button class="nav-item"
-            onclick="window.location.href='create.html'">
-        <i class="ph ph-plus-circle"></i>
-        <span class="nav-label">Create</span>
-    </button>
+    <div class="create-btn-container">
+        <button class="create-btn"
+                onclick="window.location.href='create.html'"
+                aria-label="Create">
+            <i class="ph ph-plus"></i>
+        </button>
+    </div>
 
     <button class="nav-item"
             onclick="window.location.href='posts.html'">
-        <i class="ph ph-users-three"></i>
+        <i class="ph ph-file-text"></i>
         <span class="nav-label">Posts</span>
     </button>
 
     <button class="nav-item"
             onclick="window.location.href='profile.html'">
-        <i class="ph ph-user-circle"></i>
+        <i class="ph ph-user"></i>
         <span class="nav-label">Profile</span>
     </button>
 
 </nav>
 
-<!-- BLIND DATING MODAL -->
+<!-- ================= BLIND DATING MODAL ================= -->
 
 <div class="modal-overlay" id="comingSoonModal">
 
@@ -857,15 +777,19 @@ body {
          aria-modal="true"
          aria-labelledby="modalTitle">
 
-        <div class="modal-icon">💗</div>
+        <img
+            data-github-src="blinddating%20image%20illustration.png"
+            data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
+            alt="Blind Dating illustration"
+        >
 
         <h2 id="modalTitle">Coming Soon!</h2>
 
         <p>
             Blind Dating is currently under development.
-            Soon, you will be able to discover new people,
-            make connections and explore meaningful interactions
-            on NotifyUs.
+            Soon, you will be able to meet new people,
+            discover connections and explore meaningful
+            interactions on NotifyUs.
         </p>
 
         <button class="close-btn" id="closeModal">
@@ -873,399 +797,542 @@ body {
         </button>
 
     </div>
-
 </div>
 
 <script>
 
-/* =====================================
-   IMAGE FALLBACK AND INDEXEDDB CACHE
-===================================== */
+/* =====================================================
+   NOTIFYUS ILLUSTRATION LOADER
 
-const LOGO_URL =
-"https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+   Image priority:
+   1. Locally cached image
+   2. GitHub image
+   3. Cloudinary image
+   4. NotifyUs logo
 
-const IMAGE_DB_NAME = "NotifyUsLeisureImageCache";
-const IMAGE_STORE = "illustrations";
+   Successfully loaded images are cached when possible.
+===================================================== */
 
-let imageDatabase = null;
-const activeImageTimers = new WeakMap();
+const NOTIFYUS_LOGO_FALLBACK =
+    "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+
+const ILLUSTRATION_DB_NAME =
+    "NotifyUsLeisureImageCache";
+
+const ILLUSTRATION_STORE_NAME =
+    "illustrations";
+
+const ILLUSTRATION_DB_VERSION = 1;
+
+
+/* ================= INDEXEDDB ================= */
 
 function openIllustrationDatabase() {
 
     return new Promise((resolve, reject) => {
 
-        if (imageDatabase) {
-            resolve(imageDatabase);
+        if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB is not supported."));
             return;
         }
 
-        if (!window.indexedDB) {
-            reject(new Error("IndexedDB unavailable"));
-            return;
-        }
+        const request = indexedDB.open(
+            ILLUSTRATION_DB_NAME,
+            ILLUSTRATION_DB_VERSION
+        );
 
-        const request = indexedDB.open(IMAGE_DB_NAME, 1);
+        request.onupgradeneeded = () => {
 
-        request.onupgradeneeded = event => {
-            const db = event.target.result;
+            const database = request.result;
 
-            if (!db.objectStoreNames.contains(IMAGE_STORE)) {
-                db.createObjectStore(IMAGE_STORE);
+            if (!database.objectStoreNames.contains(
+                ILLUSTRATION_STORE_NAME
+            )) {
+
+                database.createObjectStore(
+                    ILLUSTRATION_STORE_NAME
+                );
             }
         };
 
-        request.onsuccess = event => {
-            imageDatabase = event.target.result;
-            resolve(imageDatabase);
+        request.onsuccess = () => {
+            resolve(request.result);
         };
 
-        request.onerror = () => reject(request.error);
+        request.onerror = () => {
+            reject(request.error);
+        };
 
     });
 }
 
-function getCachedIllustration(key) {
 
-    return openIllustrationDatabase().then(db => {
+/* ================= GET CACHED IMAGE ================= */
 
-        return new Promise((resolve, reject) => {
+async function getCachedIllustration(url) {
 
-            const transaction = db.transaction(
-                IMAGE_STORE,
-                "readonly"
+    const database = await openIllustrationDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            ILLUSTRATION_STORE_NAME,
+            "readonly"
+        );
+
+        const request = transaction
+            .objectStore(ILLUSTRATION_STORE_NAME)
+            .get(url);
+
+        request.onsuccess = () => {
+
+            database.close();
+
+            resolve(request.result || null);
+        };
+
+        request.onerror = () => {
+
+            database.close();
+
+            reject(request.error);
+        };
+
+    });
+}
+
+
+/* ================= SAVE CACHED IMAGE ================= */
+
+async function saveIllustration(url, imageBlob) {
+
+    const database = await openIllustrationDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            ILLUSTRATION_STORE_NAME,
+            "readwrite"
+        );
+
+        transaction
+            .objectStore(ILLUSTRATION_STORE_NAME)
+            .put(imageBlob, url);
+
+        transaction.oncomplete = () => {
+
+            database.close();
+
+            resolve(true);
+        };
+
+        transaction.onerror = () => {
+
+            database.close();
+
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+
+            database.close();
+
+            reject(
+                transaction.error ||
+                new Error("Image cache save was aborted.")
             );
+        };
 
-            const request = transaction
-                .objectStore(IMAGE_STORE)
-                .get(key);
+    });
+}
 
-            request.onsuccess = () => resolve(request.result || null);
-            request.onerror = () => reject(request.error);
 
+/* ================= CACHE IMAGE IN BACKGROUND ================= */
+
+async function cacheLoadedIllustration(img, imageUrl) {
+
+    try {
+
+        const response = await fetch(imageUrl, {
+            mode: "cors",
+            cache: "force-cache"
         });
 
-    });
-}
+        if (!response.ok) return;
 
-function saveIllustration(key, blob) {
+        const imageBlob = await response.blob();
 
-    return openIllustrationDatabase().then(db => {
+        if (
+            !imageBlob.type.startsWith("image/") ||
+            imageBlob.size === 0
+        ) {
+            return;
+        }
 
-        return new Promise((resolve, reject) => {
+        await saveIllustration(imageUrl, imageBlob);
 
-            const transaction = db.transaction(
-                IMAGE_STORE,
-                "readwrite"
-            );
+    } catch (error) {
 
-            transaction.objectStore(IMAGE_STORE).put(blob, key);
-
-            transaction.oncomplete = () => resolve(true);
-            transaction.onerror = () => reject(transaction.error);
-
-        });
-
-    });
-}
-
-function clearImageTimers(img) {
-
-    const timers = activeImageTimers.get(img);
-
-    if (timers) {
-        clearTimeout(timers.cloudinary);
-        clearTimeout(timers.logo);
+        // Image can still display even when caching is blocked.
+        console.warn(
+            "NotifyUs could not cache this illustration:",
+            error
+        );
     }
 }
 
+
+/* ================= IMAGE FALLBACK ================= */
+
 function showLogoFallback(img) {
 
-    clearImageTimers(img);
+    if (img.dataset.activeSource === "logo") {
+        return;
+    }
 
-    if (img.dataset.showingLogo === "true") return;
+    img.dataset.activeSource = "logo";
 
-    img.dataset.showingLogo = "true";
-    img.src = LOGO_URL;
+    img.onerror = null;
+
+    img.src = NOTIFYUS_LOGO_FALLBACK;
 }
 
-function tryCloudinary(img) {
 
-    if (img.dataset.triedCloudinary === "true") return;
+/* ================= LOAD ONE ILLUSTRATION ================= */
 
-    img.dataset.triedCloudinary = "true";
+async function loadLeisureIllustration(img) {
 
-    const cloudinaryURL = img.dataset.cloudinary;
+    const githubFile = img.dataset.githubSrc;
+    const cloudinaryUrl = img.dataset.cloudinarySrc;
 
-    if (!cloudinaryURL) {
+    if (!githubFile && !cloudinaryUrl) {
         showLogoFallback(img);
         return;
     }
 
-    img.dataset.activeSource = "cloudinary";
-    img.src = cloudinaryURL;
-}
+    // Set fallback handlers before assigning any image source.
 
-function cacheImageInBackground(img, sourceURL, cacheKey) {
+    img.onerror = function () {
 
-    fetch(sourceURL, {
-        mode: "cors",
-        cache: "force-cache"
-    })
-    .then(response => {
+        if (img.dataset.activeSource === "github") {
 
-        if (!response.ok) {
-            throw new Error("Image caching failed");
-        }
+            // GitHub failed. Try Cloudinary.
 
-        return response.blob();
+            if (cloudinaryUrl) {
 
-    })
-    .then(blob => saveIllustration(cacheKey, blob))
-    .catch(error => {
-        // Displayed image remains unchanged if caching fails.
-        console.warn("Illustration cache unavailable:", error);
-    });
-}
+                img.dataset.activeSource = "cloudinary";
 
-async function loadLeisureImage(img) {
+                img.src = cloudinaryUrl;
 
-    const githubFile = img.dataset.github;
-    const githubURL = new URL(githubFile, document.baseURI).href;
+            } else {
 
-    const cacheKey = "github:" + githubFile;
+                showLogoFallback(img);
+            }
 
-    img.dataset.triedCloudinary = "false";
-    img.dataset.showingLogo = "false";
-    img.dataset.activeSource = "github";
-
-    /*
-       Start with GitHub.
-       If a cached copy exists, use it immediately.
-       Otherwise load the GitHub file directly.
-    */
-
-    try {
-
-        const cachedBlob = await getCachedIllustration(cacheKey);
-
-        if (cachedBlob) {
-
-            const objectURL = URL.createObjectURL(cachedBlob);
-
-            img.dataset.cachedObjectURL = objectURL;
-            img.dataset.activeSource = "cache";
-            img.src = objectURL;
-
-        } else {
-
-            img.src = githubURL;
-
-        }
-
-    } catch (error) {
-
-        img.src = githubURL;
-
-    }
-
-    /*
-       If GitHub has not loaded within 4 seconds,
-       switch to Cloudinary.
-    */
-
-    const cloudinaryTimer = setTimeout(() => {
-
-        if (!img.complete || img.naturalWidth === 0) {
-            tryCloudinary(img);
-        }
-
-    }, 4000);
-
-    /*
-       If no usable illustration has loaded within 8 seconds,
-       switch to the NotifyUs logo.
-    */
-
-    const logoTimer = setTimeout(() => {
-
-        if (!img.complete || img.naturalWidth === 0) {
-            showLogoFallback(img);
-        }
-
-    }, 8000);
-
-    activeImageTimers.set(img, {
-        cloudinary: cloudinaryTimer,
-        logo: logoTimer
-    });
-
-    /*
-       Handle successful image loading.
-    */
-
-    img.addEventListener("load", function handleImageLoad() {
-
-        if (img.naturalWidth === 0) return;
-
-        clearImageTimers(img);
-
-        const source = img.dataset.activeSource;
-
-        /*
-           Cache GitHub images for future visits.
-           A failed cache request does not affect display.
-        */
-
-        if (source === "github") {
-            cacheImageInBackground(img, githubURL, cacheKey);
-        }
-
-    });
-
-    /*
-       If GitHub fails, try Cloudinary.
-       If Cloudinary fails, show logo.
-    */
-
-    img.addEventListener("error", function handleImageError() {
-
-        if (img.dataset.activeSource === "github" ||
-            img.dataset.activeSource === "cache") {
-
-            tryCloudinary(img);
             return;
         }
 
         if (img.dataset.activeSource === "cloudinary") {
+
+            // Cloudinary failed. Show NotifyUs logo.
+
             showLogoFallback(img);
             return;
         }
 
-        /*
-           Avoid an endless loop if the logo itself fails.
-        */
+        if (img.dataset.activeSource === "cache") {
 
-        if (img.dataset.showingLogo === "true") {
-            img.style.display = "none";
+            // Cached image failed. Retry using GitHub.
+
+            if (githubFile) {
+
+                img.dataset.activeSource = "github";
+
+                img.src = githubFile;
+
+            } else if (cloudinaryUrl) {
+
+                img.dataset.activeSource = "cloudinary";
+
+                img.src = cloudinaryUrl;
+
+            } else {
+
+                showLogoFallback(img);
+            }
+
+            return;
         }
 
-    });
+        showLogoFallback(img);
+    };
 
+
+    // First check locally cached GitHub image.
+
+    if (githubFile) {
+
+        try {
+
+            const cachedBlob =
+                await getCachedIllustration(githubFile);
+
+            if (
+                cachedBlob instanceof Blob &&
+                cachedBlob.size > 0
+            ) {
+
+                const localUrl =
+                    URL.createObjectURL(cachedBlob);
+
+                img.dataset.activeSource = "cache";
+                img.src = localUrl;
+
+                img.dataset.cachedLocally = "true";
+
+                return;
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "NotifyUs local image cache unavailable:",
+                error
+            );
+        }
+    }
+
+
+    // SECOND: GitHub image.
+
+    if (githubFile) {
+
+        img.dataset.activeSource = "github";
+
+        img.onload = () => {
+
+            if (img.dataset.activeSource === "github") {
+
+                cacheLoadedIllustration(img, githubFile);
+            }
+        };
+
+        img.src = githubFile;
+
+        return;
+    }
+
+
+    // THIRD: Cloudinary if GitHub filename is unavailable.
+
+    if (cloudinaryUrl) {
+
+        img.dataset.activeSource = "cloudinary";
+
+        img.onload = () => {
+
+            if (img.dataset.activeSource === "cloudinary") {
+
+                cacheLoadedIllustration(img, cloudinaryUrl);
+            }
+        };
+
+        img.src = cloudinaryUrl;
+
+        return;
+    }
+
+    // FINAL: NotifyUs logo.
+
+    showLogoFallback(img);
 }
 
-/* INITIALIZE ALL SIX IMAGES */
 
-document.querySelectorAll(".card-image").forEach(img => {
-    loadLeisureImage(img);
-});
+/* ================= INITIALIZE ALL IMAGES ================= */
 
-/* ASK THE BROWSER TO KEEP CACHED DATA */
+async function initializeLeisureImageCache() {
 
-if (navigator.storage && navigator.storage.persist) {
-    navigator.storage.persist().catch(() => {});
+    // Request persistent browser storage when supported.
+
+    if (
+        navigator.storage &&
+        navigator.storage.persist
+    ) {
+
+        try {
+
+            await navigator.storage.persist();
+
+        } catch (error) {
+
+            console.warn(
+                "Persistent storage request was not granted:",
+                error
+            );
+        }
+    }
+
+    const illustrationImages =
+        document.querySelectorAll(
+            "img[data-github-src], img[data-cloudinary-src]"
+        );
+
+    await Promise.allSettled(
+
+        Array.from(
+            illustrationImages,
+            img => loadLeisureIllustration(img)
+        )
+
+    );
 }
 
-/* =====================================
-   SEARCH
-===================================== */
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeLeisureImageCache
+);
 
-const searchToggle = document.getElementById("searchToggle");
-const searchPanel = document.getElementById("searchPanel");
-const leisureSearch = document.getElementById("leisureSearch");
-const leisureCards = document.querySelectorAll(".leisure-card");
-const noResults = document.getElementById("noResults");
+
+/* ================= SEARCH ================= */
+
+const searchToggle =
+    document.getElementById("searchToggle");
+
+const searchPanel =
+    document.getElementById("searchPanel");
+
+const leisureSearch =
+    document.getElementById("leisureSearch");
+
+const cards =
+    document.querySelectorAll(".leisure-card");
+
+const noResults =
+    document.getElementById("noResults");
+
 
 searchToggle.addEventListener("click", () => {
 
     searchPanel.classList.toggle("active");
 
     if (searchPanel.classList.contains("active")) {
-        leisureSearch.focus();
-    } else {
-        leisureSearch.value = "";
-        filterLeisure("");
-    }
 
+        leisureSearch.focus();
+
+    } else {
+
+        leisureSearch.value = "";
+
+        filterCards("");
+    }
 });
 
-function filterLeisure(value) {
+
+leisureSearch.addEventListener("input", () => {
+
+    filterCards(leisureSearch.value);
+});
+
+
+function filterCards(value) {
 
     const query = value.toLowerCase().trim();
-    let visibleCount = 0;
 
-    leisureCards.forEach(card => {
+    let visible = 0;
 
-        const searchText =
+    cards.forEach(card => {
+
+        const searchable = (
             (card.dataset.search || "") + " " +
-            card.innerText;
+            card.innerText
+        ).toLowerCase();
 
-        const matches = searchText.toLowerCase().includes(query);
+        const match = searchable.includes(query);
 
-        card.style.display = matches ? "flex" : "none";
+        // Empty string restores the card's natural grid display.
 
-        if (matches) visibleCount++;
+        card.style.display = match ? "" : "none";
+
+        if (match) visible++;
 
     });
 
-    noResults.style.display = visibleCount === 0 ? "block" : "none";
+    noResults.style.display =
+        visible ? "none" : "block";
 }
 
-leisureSearch.addEventListener("input", event => {
-    filterLeisure(event.target.value);
-});
 
-/* =====================================
-   BLIND DATING POPUP
-===================================== */
+/* ================= BLIND DATING ================= */
 
-const blindDatingBtn = document.getElementById("blindDatingBtn");
-const comingSoonModal = document.getElementById("comingSoonModal");
-const closeModal = document.getElementById("closeModal");
+const blindDatingBtn =
+    document.getElementById("blindDatingBtn");
+
+const comingSoonModal =
+    document.getElementById("comingSoonModal");
+
+const closeModal =
+    document.getElementById("closeModal");
+
 
 function openComingSoon() {
+
     comingSoonModal.classList.add("active");
 }
 
+
 function closeComingSoon() {
+
     comingSoonModal.classList.remove("active");
 }
 
-blindDatingBtn.addEventListener("click", openComingSoon);
-closeModal.addEventListener("click", closeComingSoon);
+
+blindDatingBtn.addEventListener(
+    "click",
+    openComingSoon
+);
+
+
+closeModal.addEventListener(
+    "click",
+    closeComingSoon
+);
+
 
 comingSoonModal.addEventListener("click", event => {
 
     if (event.target === comingSoonModal) {
+
         closeComingSoon();
     }
-
 });
+
 
 document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
+
         closeComingSoon();
     }
-
 });
 
-/* =====================================
-   INSTALL APP BUTTON
-===================================== */
+
+/* ================= PWA INSTALL BUTTON ================= */
 
 let deferredInstallPrompt = null;
 
-const installButton = document.getElementById("installAppBtn");
+const installButton =
+    document.getElementById("installAppBtn");
+
 
 window.addEventListener("beforeinstallprompt", event => {
 
     event.preventDefault();
 
     deferredInstallPrompt = event;
-    installButton.hidden = false;
 
+    installButton.hidden = false;
 });
+
 
 installButton.addEventListener("click", async () => {
 
@@ -1276,15 +1343,16 @@ installButton.addEventListener("click", async () => {
     await deferredInstallPrompt.userChoice;
 
     deferredInstallPrompt = null;
-    installButton.hidden = true;
 
+    installButton.hidden = true;
 });
+
 
 window.addEventListener("appinstalled", () => {
 
-    installButton.hidden = true;
     deferredInstallPrompt = null;
 
+    installButton.hidden = true;
 });
 
 </script>
