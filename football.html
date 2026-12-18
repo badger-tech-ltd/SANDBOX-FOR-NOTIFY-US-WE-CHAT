@@ -39,6 +39,8 @@ img.ph{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(
 .st.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;animation:p 1.2s infinite}
 @keyframes p{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+
+   
 input,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
 .primary{background:var(--pitch);color:#fff;border:0;border-radius:8px;padding:8px 14px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -57,17 +59,125 @@ dialog::backdrop{background:#0008}.dh{position:sticky;top:0;background:#fff;padd
 .two{display:grid;gap:12px;grid-template-columns:1fr 1fr}
 .cmp{display:grid;grid-template-columns:60px 1fr 60px;gap:8px;padding:4px 0;text-align:center;font-size:14px}
 .note{font-size:12px;color:var(--mute);margin-top:8px}
+
+
+   .live-watch-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  padding: 20px;
+}
+
+.live-watch-card h2 {
+  margin: 0 0 6px;
+}
+
+.live-watch-card .note {
+  margin: 0;
+}
+
+.community-card {
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.community-card h3 {
+  margin-top: 0;
+}
+
+.community-card p {
+  line-height: 1.6;
+}
+
+.community-card a {
+  display: inline-block;
+  padding: 10px 16px;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+   
 @media(max-width:820px){#menuBtn{display:block}nav{display:none;width:100%;margin:0}nav.open{display:flex}.bar{flex-wrap:wrap}.two{grid-template-columns:1fr}}
 </style>
 </head>
+
+   
 <body>
-<header><div class="bar">
-<div class="brand">Notify Us We Chat<small>Everything in one app.</small></div>
-<button id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav" aria-label="Football sections"></nav>
-</div></header>
+
+<header class="site-header">
+    <div class="bar">
+
+        <!-- NotifyUs Branding -->
+        <a href="football.html" class="brand" aria-label="NotifyUs home">
+            <img
+                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                alt="NotifyUs logo"
+                class="brand-logo"
+            >
+
+            <span class="brand-text">
+                <strong>Notify Us We Chat</strong>
+                <small>Everything in one app.</small>
+            </span>
+        </a>
+
+        <!-- Mobile Menu -->
+        <button
+            id="menuBtn"
+            class="menu-btn"
+            aria-expanded="false"
+            aria-controls="nav"
+            type="button"
+        >
+            <span class="menu-icon">☰</span>
+            <span>Menu</span>
+        </button>
+
+        <!-- Navigation -->
+        <nav id="nav" aria-label="Football sections"></nav>
+
+    </div>
+</header>
+
 <main id="app" tabindex="-1"></main>
-<dialog id="dlg" aria-labelledby="dt"><div class="dh"><b id="dt"></b><button class="x" id="dx">Close</button></div><div class="db" id="dbody"></div></dialog>
+
+<!-- Dialog -->
+<dialog id="dlg" aria-labelledby="dt">
+    <div class="dh">
+        <b id="dt"></b>
+        <button class="x" id="dx" type="button">Close</button>
+    </div>
+
+    <div class="db" id="dbody"></div>
+</dialog>
+
+
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+   const firebaseConfig = {
+  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+  authDomain: "notify-us-we-chat.firebaseapp.com",
+  databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+  projectId: "notify-us-we-chat",
+  storageBucket: "notify-us-we-chat.firebasestorage.app",
+  messagingSenderId: "791536387032",
+  appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+  measurementId: "G-0PL9C5GG1W"
+};
+
+// Reuse an existing Firebase app if one is already initialized.
+const footballFirebaseApp = firebase.apps.length
+  ? firebase.app()
+  : firebase.initializeApp(firebaseConfig);
+
+const footballAuth = footballFirebaseApp.auth();
+const footballDb = footballFirebaseApp.firestore();
+   
 
 <script>
 "use strict";
@@ -164,42 +274,185 @@ function route(){
   if(P.fixture)openFixture(P.fixture,true);else if(P.team)openTeam(P.team,true);else if(P.player)openPlayer(P.player,true);else if(dlg.open)dlg.close();
 }
 const head=(t,s)=>"<h1>"+esc(t)+'</h1><p class="sub">'+esc(s)+"</p>";
-function statusBar(){return '<div class="status" id="sbar"><span class="chip"><i class="dot"></i>Checking API…</span></div>'}
+   
+function statusBar(){
+  return `
+    <div class="status" id="sbar">
+      <span class="chip">Times shown in ${esc(TZ)}</span>
+    </div>
+  `;
+}
+
 async function fillStatus(){
-  const el=$("#sbar");if(!el)return;
-  const u='<span class="chip">Times shown in '+esc(TZ)+'</span><span class="chip">Shared server cache</span>';
-  try{ srv=(await api("/status",{},60)).response;
-    const q=srv&&srv.requests||{};if(q.limit_day&&q.current>=q.limit_day){quotaOut=true;quotaAt=Date.now()}
-    el.innerHTML='<span class="chip"><i class="dot ok"></i>API connected</span>'+(q.limit_day?'<span class="chip">Account: '+q.current+" / "+q.limit_day+" requests</span>":"")+u;
-  }catch(e){el&&(el.innerHTML='<span class="chip"><i class="dot bad"></i>'+esc(e.kind==="quota"?"Quota reached":e.kind==="nobackend"?"Backend not connected":e.kind==="key"?"API key problem":"API unavailable")+"</span>"+u)}
+  const el = $("#sbar");
+  if (!el) return;
+
+  // Check API silently in the background.
+  try {
+    srv = (await api("/status", {}, 60)).response;
+
+    const q = srv && srv.requests || {};
+
+    if (q.limit_day && q.current >= q.limit_day) {
+      quotaOut = true;
+      quotaAt = Date.now();
+    }
+  } catch (e) {
+    // Keep API errors and quota information private.
+    console.warn("Football service status check failed.");
+  }
+
+  // Display only the time zone.
+  el.innerHTML = `
+    <span class="chip">Times shown in ${esc(TZ)}</span>
+  `;
 }
 
 /* ===== Views ===== */
-const R={
- home(){app.innerHTML=head("Football","Live scores, fixtures and results, all in one place.")+statusBar()+
-  '<div id="mine"></div><h2>Live now</h2><div id="h1"></div><h2>Today’s fixtures</h2><div id="h2"></div><h2>Recent results (yesterday)</h2><div id="h3"></div>'+
-  '<h2>Upcoming (tomorrow)</h2><div id="h4"></div><h2>Featured competitions</h2><div class="tabs">'+
-  FEATURED.map(f=>'<button class="chip" data-lg="'+(f.id||"")+'" data-country="'+(f.country||"")+'">'+esc(f.n)+"</button>").join("")+
-  '</div><p class="note">Top scorers and assists load inside each competition and in Statistics, so the home page spends as few requests as possible.</p>'+
-  '<h2>Community</h2><div class="card">Fan discussions, polls and predictions live in <a href="?view=community" data-go="community">Football Community</a>.</div>';
-  fillStatus();
+const R = {
+  home() {
+    app.innerHTML =
+      head("Football", "Live scores, fixtures and results, all in one place.") +
+      statusBar() +
+
+      // Watch live football shortcut
+      `<div class="card live-watch-card">
+        <div>
+          <h2>Watch Football Live</h2>
+          <p class="note">Watch live football matches.</p>
+        </div>
+        <button class="primary" id="homeWatchLive">
+          ▶ Watch Live
+        </button>
+      </div>` +
+
+      '<div id="mine"></div>' +
+
+      '<h2>Live now</h2><div id="h1"></div>' +
+
+      '<h2>Today’s fixtures</h2><div id="h2"></div>' +
+
+      '<h2>Recent results (yesterday)</h2><div id="h3"></div>' +
+
+      '<h2>Upcoming (tomorrow)</h2><div id="h4"></div>' +
+
+      '<h2>Featured competitions</h2>' +
+      '<div class="tabs">' +
+      FEATURED.map(f =>
+        '<button class="chip" data-lg="' +
+        (f.id || "") +
+        '" data-country="' +
+        (f.country || "") +
+        '">' +
+        esc(f.n) +
+        '</button>'
+      ).join("") +
+      '</div>' +
+
+      '<p class="note">Top scorers and assists load inside each competition and in Statistics, helping reduce unnecessary API requests.</p>' +
+
+      '<h2>Football Community</h2>' +
+
+      `<div class="card community-card">
+        <h3>Connect with football fans</h3>
+        <p>Join club discussions, national team discussions, match conversations, polls and predictions.</p>
+        <a href="?view=community" data-go="community" class="primary">
+          Explore Football Community
+        </a>
+      </div>`;
+
+    // Watch live football
+    $("#homeWatchLive").onclick = () => {
+      window.location.href = "live-football-watch.html";
+    };
+
+    fillStatus();
+  }
+};
+
+        
   myFootball();into($("#h1"),async()=>list(await rows("/fixtures",{live:"all"},120),"No live matches right now."));
   into($("#h2"),async()=>list(await rows("/fixtures",{date:ymd(now),timezone:TZ},600),"No fixtures today."));
   into($("#h3"),async()=>list((await rows("/fixtures",{date:addDays(-1),timezone:TZ},3600)).filter(f=>f.fixture.status.short==="FT").slice(0,12),"No completed matches."));
   into($("#h4"),async()=>list((await rows("/fixtures",{date:addDays(1),timezone:TZ},1800)).slice(0,12),"No fixtures tomorrow."));
  },
- live(){app.innerHTML=head("Live","Refreshes about every "+CFG.LIVE_REFRESH_MS/1000+" seconds while this tab is visible (slower when nothing is live).")+statusBar()+'<div class="tools"><button class="primary" id="lr">Refresh now</button></div><div id="lv"></div>';
-  const tk=VT;let busy=false,wait=CFG.LIVE_REFRESH_MS;
-  const load=async(first)=>{if(busy)return;busy=true;const el=$("#lv");if(first)el.innerHTML=skel(4);
-   try{const r=await rows("/fixtures",{live:"all"},0);if(tk===VT){el.innerHTML=list(r,"No live matches right now.");fillStatus();wait=r.length?CFG.LIVE_REFRESH_MS:CFG.LIVE_REFRESH_MS*3}}
-   catch(e){if(tk===VT)el.innerHTML=errBox(e)}finally{busy=false}};
-  const tick=()=>{liveTimer=setTimeout(()=>{if(tk!==VT)return;if(!document.hidden)load();tick()},wait)};
-  $("#lr").onclick=()=>load(true);load(true);tick()},
+
+   
+function live(){
+  app.innerHTML =
+    head("Live","Live football scores and match updates.") +
+    statusBar() +
+
+    `<div class="tools">
+      <button class="primary" id="watchLive">
+        ▶ Watch Football Live
+      </button>
+
+      <button id="lr">
+        Refresh now
+      </button>
+    </div>
+
+    <div id="lv"></div>`;
+
+  // Open the separate live football viewing page.
+  $("#watchLive").onclick = () => {
+    window.location.href = "live-football-watch.html";
+  };
+
+  const tk = VT;
+  let busy = false;
+  let wait = CFG.LIVE_REFRESH_MS;
+
+  const load = async (first) => {
+    if (busy) return;
+
+    busy = true;
+    const el = $("#lv");
+
+    if (first) el.innerHTML = skel(4);
+
+    try {
+      const r = await rows("/fixtures", {live:"all"}, 0);
+
+      if (tk === VT) {
+        el.innerHTML = list(r, "No live matches right now.");
+        fillStatus();
+        wait = r.length
+          ? CFG.LIVE_REFRESH_MS
+          : CFG.LIVE_REFRESH_MS * 3;
+      }
+    } catch (e) {
+      if (tk === VT) el.innerHTML = errBox(e);
+    } finally {
+      busy = false;
+    }
+  };
+
+  const tick = () => {
+    liveTimer = setTimeout(() => {
+      if (tk !== VT) return;
+
+      if (!document.hidden) load();
+
+      tick();
+    }, wait);
+  };
+
+  $("#lr").onclick = () => load(true);
+
+  load(true);
+  tick();
+}
+
+   
  fixtures(){fixturesView("fixtures")},results(){fixturesView("results")},
  leagues(){app.innerHTML=head("Leagues","Search competitions or pick a featured one.")+statusBar()+
   '<div class="tools"><input id="q" type="search" placeholder="Search competitions" aria-label="Search competitions"></div><div class="tabs">'+
   FEATURED.map(f=>'<button class="chip" data-lg="'+(f.id||"")+'" data-country="'+(f.country||"")+'">'+esc(f.n)+"</button>").join("")+'</div><div id="lgr"></div>';
   fillStatus();
+
+           
   if(P.league)leagueDetail(P.league);else if(P.country)leagueList({country:P.country});
   $("#q").addEventListener("input",debounce(e=>{const v=e.target.value.trim();v.length>=3?leagueList({search:v}):0},600))},
  teams(){app.innerHTML=head("Teams","Search clubs and national teams.")+statusBar()+
@@ -218,11 +471,15 @@ const R={
   '<div class="tools"><input id="q" type="search" placeholder="Search (3+ letters)" aria-label="Search football" style="flex:1"></div><p class="note">Each search uses up to 3 requests, then results are cached. For players, use the Players section.</p><div id="sx">'+empty("Start typing to search.")+"</div>";fillStatus();
   $("#q").addEventListener("input",debounce(e=>globalSearch(e.target.value.trim()),700))},
  community(){const has=!!(window.firebase||window.db||window.firestore||window.auth);
+             
   app.innerHTML=head("Football Community","Club, national team, match and competition discussions.")+
   '<div class="grid">'+["Club discussions","National team discussions","Match discussions","Competition discussions","Polls and predictions","Fan opinions"].map(x=>'<div class="card"><h3>'+x+'</h3><p class="note">Not active yet</p></div>').join("")+"</div>"+
   '<div class="err" style="margin-top:14px"><b>Dependency: existing NotifyUs Firebase</b>'+(has?"A Firebase object was detected on this page, but football.html does not invent collection names or security rules. Share the existing posts/comments structure and the rules, then the community can be wired to it.":
   "No existing Firebase app or signed-in NotifyUs user is available to this page. Posts, comments, reactions, polls and predictions need the existing NotifyUs Firebase config, auth and Firestore rules. Nothing here is simulated.")+"</div>"}
 };
+
+
+   
 async function myFootball(){const el=$("#mine"),F=favGet();if(!(F.team.length+F.player.length+F.league.length+F.match.length))return;
  const c=[...F.team.map(x=>'<button class="chip" data-team="'+esc(x.id)+'">'+esc(x.name)+"</button>"),...F.league.map(x=>'<button class="chip" data-lg="'+esc(x.id)+'">'+esc(x.name)+"</button>"),...F.player.map(x=>'<button class="chip" data-player="'+esc(x.id)+'" data-season="'+SEASON+'">'+esc(x.name)+"</button>"),...F.match.map(x=>'<button class="chip" data-fx="'+esc(x.id)+'">'+esc(x.name)+"</button>")].join("");
  el.innerHTML='<h2>My football</h2><div class="tabs">'+c+'</div><div id="mt"></div><p class="note">Follows and saved matches are stored in this browser only.</p>';
@@ -371,6 +628,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-go],[data-fx],[data-team],[data-player],[data-lg],[data-country]");if(!b)return;
   if(b.tagName==="A")e.preventDefault();
   const d=b.dataset;
+   
   if(d.fx)return go({...base(),fixture:d.fx});
   if(d.team)return go({...base(),team:d.team});
   if(d.player)return go({...base(),player:d.player,season:d.season||SEASON});
@@ -378,6 +636,7 @@ document.addEventListener("click",e=>{
   if(d.country){closeDlgQuiet();return go({view:"leagues",country:d.country})}
   if(d.go){closeDlgQuiet();$("#nav").classList.remove("open");go({view:d.go})}
 });
+   
 const base=()=>{const q={...P};delete q.fixture;delete q.team;delete q.player;return q};
 function closeDlgQuiet(){if(dlg.open){P={};dlg.close()}}
 $("#menuBtn").onclick=e=>{const o=$("#nav").classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
