@@ -601,8 +601,10 @@ main {
            data-search="movies films cinema">
 
             <img
-                src="https://res.cloudinary.com/dp81zzxlh/image/upload/movie_watching_illustration_ou3rao"
+                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                data-cache-src="https://res.cloudinary.com/dp81zzxlh/image/upload/movie_watching_illustration_ou3rao"
                 alt="Friends watching a movie"
+                onerror="this.onerror=null;this.src='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';"
                 loading="lazy"
             >
 
@@ -618,8 +620,10 @@ main {
            data-search="football soccer sports">
 
             <img
-                src="https://res.cloudinary.com/dp81zzxlh/image/upload/football_rpzbk2"
+                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                data-cache-src="https://res.cloudinary.com/dp81zzxlh/image/upload/football_rpzbk2"
                 alt="Football illustration"
+                onerror="this.onerror=null;this.src='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';"
                 loading="lazy"
             >
 
@@ -635,8 +639,10 @@ main {
            data-search="old videos vintage memories">
 
             <img
-                src="https://res.cloudinary.com/dp81zzxlh/image/upload/old_videos_illustration_uygstk"
+                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                data-cache-src="https://res.cloudinary.com/dp81zzxlh/image/upload/old_videos_illustration_uygstk"
                 alt="Old videos and vintage equipment"
+                onerror="this.onerror=null;this.src='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';"
                 loading="lazy"
             >
 
@@ -652,8 +658,10 @@ main {
            data-search="advice motivation inspiration life lessons">
 
             <img
-                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1797574549/advice_and_motivation_illustration_jijrax.png"
+                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                data-cache-src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1797574549/advice_and_motivation_illustration_jijrax.png"
                 alt="Advice and motivation illustration"
+                onerror="this.onerror=null;this.src='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';"
                 loading="lazy"
             >
 
@@ -669,8 +677,10 @@ main {
            data-search="jokes comedy laughter humour">
 
             <img
-                src="https://res.cloudinary.com/dp81zzxlh/image/upload/jokes_illustration_hui7yu"
+                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                data-cache-src="https://res.cloudinary.com/dp81zzxlh/image/upload/jokes_illustration_hui7yu"
                 alt="Friends laughing together"
+                onerror="this.onerror=null;this.src='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';"
                 loading="lazy"
             >
 
@@ -687,8 +697,10 @@ main {
                 data-search="blind dating relationships connections">
 
             <img
-                src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
+                src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                data-cache-src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
                 alt="Blind dating illustration"
+                onerror="this.onerror=null;this.src='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';"
                 loading="lazy"
             >
 
@@ -763,8 +775,10 @@ main {
          aria-labelledby="modalTitle">
 
         <img
-            src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
-            alt="Blind Dating"
+            src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+            data-cache-src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
+            alt="Blind Dating illustration"
+            onerror="this.onerror=null;this.src='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';"
         >
 
         <h2 id="modalTitle">Coming Soon!</h2>
@@ -784,6 +798,284 @@ main {
 </div>
 
 <script>
+
+/* =====================================================
+   PERMANENT ILLUSTRATION CACHE
+   Uses IndexedDB to save images on the user's device.
+===================================================== */
+
+const NOTIFYUS_LOGO_FALLBACK =
+    "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+
+const ILLUSTRATION_DB_NAME = "NotifyUsLeisureImageCache";
+const ILLUSTRATION_STORE_NAME = "illustrations";
+const ILLUSTRATION_DB_VERSION = 1;
+
+
+/* OPEN DATABASE */
+
+function openIllustrationDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB is not supported."));
+            return;
+        }
+
+        const request = indexedDB.open(
+            ILLUSTRATION_DB_NAME,
+            ILLUSTRATION_DB_VERSION
+        );
+
+        request.onupgradeneeded = () => {
+
+            const database = request.result;
+
+            if (!database.objectStoreNames.contains(
+                ILLUSTRATION_STORE_NAME
+            )) {
+
+                database.createObjectStore(
+                    ILLUSTRATION_STORE_NAME
+                );
+            }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+
+        request.onerror = () => reject(request.error);
+
+    });
+}
+
+
+/* GET SAVED IMAGE */
+
+async function getCachedIllustration(url) {
+
+    const database = await openIllustrationDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            ILLUSTRATION_STORE_NAME,
+            "readonly"
+        );
+
+        const request = transaction
+            .objectStore(ILLUSTRATION_STORE_NAME)
+            .get(url);
+
+        request.onsuccess = () => {
+
+            database.close();
+
+            resolve(request.result || null);
+        };
+
+        request.onerror = () => {
+
+            database.close();
+
+            reject(request.error);
+        };
+
+    });
+}
+
+
+/* SAVE IMAGE */
+
+async function saveIllustration(url, imageBlob) {
+
+    const database = await openIllustrationDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            ILLUSTRATION_STORE_NAME,
+            "readwrite"
+        );
+
+        transaction
+            .objectStore(ILLUSTRATION_STORE_NAME)
+            .put(imageBlob, url);
+
+        transaction.oncomplete = () => {
+
+            database.close();
+
+            resolve(true);
+        };
+
+        transaction.onerror = () => {
+
+            database.close();
+
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+
+            database.close();
+
+            reject(
+                transaction.error ||
+                new Error("Image cache save was aborted.")
+            );
+        };
+
+    });
+}
+
+
+/* LOGO FALLBACK */
+
+function showImageFallback(img) {
+
+    img.onerror = null;
+
+    img.src = NOTIFYUS_LOGO_FALLBACK;
+}
+
+
+/* LOAD OR CACHE EACH ILLUSTRATION */
+
+async function cacheAndDisplayIllustration(img) {
+
+    const imageUrl = img.dataset.cacheSrc;
+
+    if (!imageUrl) return;
+
+    img.onerror = () => showImageFallback(img);
+
+    try {
+
+        // FIRST: Check whether the image is already on the device.
+
+        const cachedBlob = await getCachedIllustration(imageUrl);
+
+        if (
+            cachedBlob instanceof Blob &&
+            cachedBlob.size > 0
+        ) {
+
+            const localImageUrl = URL.createObjectURL(cachedBlob);
+
+            img.src = localImageUrl;
+
+            img.dataset.cachedLocally = "true";
+
+            return;
+        }
+
+
+        // SECOND: Download the image if no saved copy exists.
+
+        const response = await fetch(imageUrl, {
+            mode: "cors",
+            cache: "force-cache"
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Illustration download failed: " + response.status
+            );
+        }
+
+        const imageBlob = await response.blob();
+
+        if (
+            !imageBlob.type.startsWith("image/") ||
+            imageBlob.size === 0
+        ) {
+
+            throw new Error(
+                "The downloaded file is not a valid image."
+            );
+        }
+
+
+        // THIRD: Save the image permanently in IndexedDB.
+
+        await saveIllustration(imageUrl, imageBlob);
+
+
+        // FOURTH: Display the locally saved image.
+
+        img.src = URL.createObjectURL(imageBlob);
+
+        img.dataset.cachedLocally = "true";
+
+    } catch (error) {
+
+        console.warn(
+            "NotifyUs illustration cache:",
+            error
+        );
+
+        // If caching fails, try loading the original image normally.
+        // If that also fails, the NotifyUs logo will appear.
+
+        img.onerror = () => showImageFallback(img);
+
+        img.src = imageUrl;
+    }
+}
+
+
+/* INITIALIZE CACHE WHEN PAGE LOADS */
+
+async function initializeLeisureImageCache() {
+
+    // Request persistent storage from the browser where supported.
+
+    if (
+        navigator.storage &&
+        navigator.storage.persist
+    ) {
+
+        try {
+
+            await navigator.storage.persist();
+
+        } catch (error) {
+
+            console.warn(
+                "Persistent storage request was not granted:",
+                error
+            );
+        }
+    }
+
+
+    // Get all illustrations on this page.
+
+    const illustrationImages = document.querySelectorAll(
+        "img[data-cache-src]"
+    );
+
+
+    // Download and cache all illustrations concurrently.
+
+    await Promise.allSettled(
+
+        Array.from(
+            illustrationImages,
+            img => cacheAndDisplayIllustration(img)
+        )
+
+    );
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeLeisureImageCache
+);
+
+
 /* ================= SEARCH ================= */
 
 const searchToggle = document.getElementById("searchToggle");
@@ -793,25 +1085,34 @@ const cards = document.querySelectorAll(".leisure-card");
 const noResults = document.getElementById("noResults");
 
 searchToggle.addEventListener("click", () => {
+
     searchPanel.classList.toggle("active");
 
     if (searchPanel.classList.contains("active")) {
+
         leisureSearch.focus();
+
     } else {
+
         leisureSearch.value = "";
+
         filterCards("");
     }
 });
 
 leisureSearch.addEventListener("input", () => {
+
     filterCards(leisureSearch.value);
 });
 
 function filterCards(value) {
+
     const query = value.toLowerCase().trim();
+
     let visible = 0;
 
     cards.forEach(card => {
+
         const searchable = (
             card.dataset.search + " " +
             card.innerText
@@ -822,10 +1123,12 @@ function filterCards(value) {
         card.style.display = match ? "block" : "none";
 
         if (match) visible++;
+
     });
 
     noResults.style.display = visible ? "none" : "block";
 }
+
 
 /* ================= BLIND DATING ================= */
 
@@ -839,27 +1142,41 @@ const closeModal =
     document.getElementById("closeModal");
 
 function openComingSoon() {
+
     comingSoonModal.classList.add("active");
 }
 
 function closeComingSoon() {
+
     comingSoonModal.classList.remove("active");
 }
 
-blindDatingBtn.addEventListener("click", openComingSoon);
-closeModal.addEventListener("click", closeComingSoon);
+blindDatingBtn.addEventListener(
+    "click",
+    openComingSoon
+);
+
+closeModal.addEventListener(
+    "click",
+    closeComingSoon
+);
 
 comingSoonModal.addEventListener("click", event => {
+
     if (event.target === comingSoonModal) {
+
         closeComingSoon();
     }
 });
 
 document.addEventListener("keydown", event => {
+
     if (event.key === "Escape") {
+
         closeComingSoon();
     }
 });
+
 
 /* ================= PWA INSTALL BUTTON ================= */
 
@@ -869,12 +1186,16 @@ const installButton =
     document.getElementById("installAppBtn");
 
 window.addEventListener("beforeinstallprompt", event => {
+
     event.preventDefault();
+
     deferredInstallPrompt = event;
+
     installButton.hidden = false;
 });
 
 installButton.addEventListener("click", async () => {
+
     if (!deferredInstallPrompt) return;
 
     deferredInstallPrompt.prompt();
@@ -882,13 +1203,17 @@ installButton.addEventListener("click", async () => {
     await deferredInstallPrompt.userChoice;
 
     deferredInstallPrompt = null;
+
     installButton.hidden = true;
 });
 
 window.addEventListener("appinstalled", () => {
+
     deferredInstallPrompt = null;
+
     installButton.hidden = true;
 });
+
 </script>
 
 </body>
