@@ -910,7 +910,31 @@ const state = {
 };
 
 const makeId = prefix => prefix + "_" + crypto.randomUUID().replaceAll("-","");
-const lines = value => String(value ?? "").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+const lines = value => Array.isArray(value)
+    ? value.map(x=>String(x ?? "").trim()).filter(Boolean)
+    : String(value ?? "").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+
+/* Keep the creator's editing model as arrays, but store list fields as
+   newline-separated strings for compatibility with the respondent page. */
+const QUESTION_LIST_FIELDS = ["options","rows","columns","fields","fileNames"];
+
+function normaliseQuestion(question){
+    const q={...(question||{})};
+    for(const key of QUESTION_LIST_FIELDS){
+        if(q[key]!==undefined && q[key]!==null) q[key]=lines(q[key]);
+    }
+    return q;
+}
+
+function serialiseQuestion(question){
+    const q=JSON.parse(JSON.stringify(question||{}));
+    for(const key of QUESTION_LIST_FIELDS){
+        if(q[key]!==undefined && q[key]!==null){
+            q[key]=lines(q[key]).join("\n");
+        }
+    }
+    return q;
+}
 
 function esc(value){
     return String(value ?? "").replace(/[&<>"']/g,c=>({
@@ -1243,8 +1267,11 @@ function fillForm(data){
     $("oneSubmission").checked=data.settings?.oneSubmission!==false;
     $("allowEdit").checked=!!data.settings?.allowEdit;
 
-    state.data=data;
-    state.admins=Array.isArray(data.admins)?data.admins:[];
+    state.data={
+        ...data,
+        questions:Array.isArray(data.questions)?data.questions.map(normaliseQuestion):[]
+    };
+    state.admins=Array.isArray(data.admins)?data.admins.map(a=>({...a})):[];
     renderCover();
     renderQuestions();
     renderAdmins();
@@ -2170,7 +2197,7 @@ function snapshotPayload(){
         closingAt:data.closingAt,
         privacy:data.privacy,
         settings:data.settings,
-        questions:state.data.questions.map(q=>JSON.parse(JSON.stringify(q))),
+        questions:state.data.questions.map(serialiseQuestion),
         admins:state.admins.map(a=>({
             uid:a.uid,
             email:a.email,
@@ -2229,6 +2256,16 @@ async function saveTool(publish=false){
 
         const payload=snapshotPayload();
 
+        /* An appointed administrator may edit tool content, but the owner
+           alone controls the administrator roster. Never let an admin save
+           a stale or modified roster over the owner's current appointments. */
+        if(existing && !state.isOwner){
+            payload.admins=Array.isArray(existing.admins)?existing.admins:[];
+            payload.adminUids=Array.isArray(existing.adminUids)
+                ?existing.adminUids
+                :payload.admins.map(a=>a.uid).filter(Boolean);
+        }
+
         const creator=existing?.creator||{
             uid:state.user.uid,
             fullName:state.profile.fullName||state.user.displayName||"",
@@ -2266,7 +2303,14 @@ async function saveTool(publish=false){
             );
         }
 
-        state.data={...state.data,...body};
+        state.data={
+            ...state.data,
+            ...body,
+            questions:payload.questions.map(normaliseQuestion),
+            admins:payload.admins,
+            adminUids:payload.adminUids
+        };
+        state.admins=Array.isArray(payload.admins)?payload.admins.map(a=>({...a})):[];
         state.editingId=id;
         state.dirty=false;
         setStatus("All changes saved");
@@ -2432,7 +2476,9 @@ async function openTool(id){
         state.data={
             ...data,
             assessmentId:id,
-            questions:Array.isArray(data.questions)?data.questions:[]
+            questions:Array.isArray(data.questions)?data.questions.map(normaliseQuestion):[],
+            admins:Array.isArray(data.admins)?data.admins:[],
+            adminUids:Array.isArray(data.adminUids)?data.adminUids:[]
         };
 
         fillForm(state.data);
