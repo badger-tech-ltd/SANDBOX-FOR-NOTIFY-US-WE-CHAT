@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Discover assessments, surveys, questionnaires and application forms on NotifyUs.">
+  <title>Assessment & Application Tools | NotifyUs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web">
+  <style>
+    :root{--blue:#1769e0;--navy:#10233f;--ink:#17202d;--muted:#667085;--line:#e7ebf0;--soft:#f5f7fa;--white:#fff;--green:#168653;--radius:18px}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f7f8fa;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+    a{color:inherit;text-decoration:none}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .topinner{max-width:1120px;margin:auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+    .brandmark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#1769e0,#54a4ff);color:#fff;display:grid;place-items:center;font-size:20px}
+    .toplinks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:11px;font:600 13px Inter;cursor:pointer;transition:.18s}
+    .btn:hover{transform:translateY(-1px);border-color:#b9c7d8}
+    .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .btn.primary:hover{background:#1058c2}
+    .btn.ghost{background:transparent}
+    main{max-width:1120px;margin:0 auto;padding:28px 20px 90px}
+    .hero{background:linear-gradient(120deg,#10233f,#174f91 65%,#267bdc);color:white;border-radius:24px;padding:30px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;box-shadow:0 12px 32px rgba(16,35,63,.13)}
+    .eyebrow{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#c9e1ff}
+    h1{font-size:clamp(25px,4vw,36px);line-height:1.15;letter-spacing:-1.1px;margin:9px 0}
+    .hero p{max-width:650px;color:#e2edfb;line-height:1.65;margin:0;font-size:14px}
+    .hero-icon{width:88px;height:88px;border-radius:25px;background:rgba(255,255,255,.13);display:grid;place-items:center;font-size:48px}
+    .quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    .hero .btn:not(.primary){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:white}
+    .hero .btn.primary{background:white;color:#124b91;border-color:white}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:30px 0 15px}
+    h2{font-size:19px;letter-spacing:-.4px;margin:0}
+    .sub{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+    .searchrow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;margin:18px 0}
+    .searchbox{position:relative}
+    .searchbox i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#8490a0;font-size:19px}
+    input,select{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:white;padding:0 14px;font:14px Inter;color:var(--ink);outline:none}
+    .searchbox input{padding-left:44px}
+    input:focus,select:focus{border-color:#7da9e8;box-shadow:0 0 0 3px rgba(23,105,224,.1)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+    .chip{border:1px solid var(--line);border-radius:999px;background:#fff;padding:8px 12px;font:600 12px Inter;color:#526071;cursor:pointer}
+    .chip.active{background:#eaf2ff;border-color:#b9d2fb;color:#1559b5}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+    .tool{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column;min-height:245px;transition:.18s}
+    .tool:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(20,35,55,.07);border-color:#d4deeb}
+    .cover{height:112px;background:linear-gradient(135deg,#e9f1ff,#f4f7fb);display:grid;place-items:center;color:#4779b9;font-size:36px;overflow:hidden}
+    .cover img{width:100%;height:100%;object-fit:cover}
+    .toolbody{padding:16px;display:flex;flex-direction:column;flex:1}
+    .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+    .tag{font-size:10px;font-weight:700;color:#245d9d;background:#edf4ff;border-radius:999px;padding:5px 8px}
+    .tag.open{color:#16724a;background:#eaf7f0}
+    .tool h3{font-size:15px;line-height:1.4;margin:0 0 7px;letter-spacing:-.2px}
+    .description{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .toolfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .org{font-size:11px;color:#7a8492;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .openlink{font-size:12px;font-weight:700;color:var(--blue);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+    .state{background:#fff;border:1px dashed #d7dee8;border-radius:16px;padding:35px 18px;text-align:center;color:var(--muted);grid-column:1/-1}
+    .state i{font-size:34px;color:#9aa8b9}
+    .state h3{font-size:15px;color:var(--ink);margin:10px 0 5px}
+    .state p{font-size:13px;line-height:1.6;margin:0 0 14px}
+    .info-strip{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px 17px;display:flex;gap:12px;align-items:flex-start}
+    .info-strip i{font-size:21px;color:var(--blue)}
+    .info-strip p{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+    footer{max-width:1120px;margin:0 auto;padding:0 20px 30px;color:#8a94a3;font-size:11px}
+    .mobilebar{display:none}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.topinner{padding:11px 14px}.brand span:last-child{font-size:14px}.toplinks .btn{padding:9px 10px;font-size:11px}.toplinks .optional{display:none}main{padding:18px 14px 90px}.hero{padding:22px;border-radius:19px;grid-template-columns:1fr}.hero-icon{display:none}.hero p{font-size:13px}.searchrow{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.tool{min-height:220px}.cover{height:100px}.section-head{align-items:start;flex-direction:column}.mobilebar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:9px 12px;display:flex;justify-content:space-around;z-index:30}.mobilebar a{font-size:10px;color:#657184;display:flex;flex-direction:column;align-items:center;gap:3px}.mobilebar i{font-size:21px}.mobilebar a.active{color:var(--blue)}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topinner">
+    <a class="brand" href="index.html"><span class="brandmark"><i class="ph ph-bell"></i></span><span>NotifyUs We Chat</span></a>
+    <nav class="toplinks" aria-label="Assessment navigation">
+      <a class="btn ghost optional" href="assessment-tool-records.html"><i class="ph ph-folder-open"></i> Assessment Records</a>
+      <a class="btn primary" href="create-assessment-applying-tools.html"><i class="ph ph-plus"></i> Create a tool</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">NotifyUs · Assessment centre</div>
+      <h1>Assessment & Application Tools</h1>
+      <p>Discover and complete surveys, research questionnaires, community assessments and application forms published by organisations and individuals on NotifyUs.</p>
+      <div class="quick-actions">
+        <a class="btn primary" href="create-assessment-applying-tools.html"><i class="ph ph-plus-circle"></i> Create an assessment</a>
+        <a class="btn" href="assessment-tool-records.html"><i class="ph ph-chart-bar"></i> View my records</a>
+      </div>
+    </div>
+    <div class="hero-icon"><i class="ph ph-clipboard-text"></i></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><h2>Explore published tools</h2><p class="sub">Public assessments and applications currently available to respondents.</p></div>
+      <span id="resultCount" class="sub" aria-live="polite">Loading tools…</span>
+    </div>
+    <div class="searchrow">
+      <div class="searchbox"><i class="ph ph-magnifying-glass"></i><input id="searchInput" type="search" placeholder="Search by title, organisation or purpose…" autocomplete="off"></div>
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="">All categories</option>
+        <option>Research</option><option>Survey</option><option>Application</option><option>Community assessment</option><option>Education</option><option>Employment</option><option>Health</option><option>Business</option><option>Government</option><option>Other</option>
+      </select>
+    </div>
+    <div class="chips" id="quickFilters">
+      <button class="chip active" data-filter="">All tools</button>
+      <button class="chip" data-filter="Research">Research</button>
+      <button class="chip" data-filter="Survey">Surveys</button>
+      <button class="chip" data-filter="Application">Applications</button>
+      <button class="chip" data-filter="Education">Education</button>
+      <button class="chip" data-filter="Health">Health</button>
+    </div>
+    <div class="grid" id="toolsGrid">
+      <div class="state"><i class="ph ph-spinner-gap"></i><h3>Loading published tools</h3><p>Please wait while we retrieve available assessments.</p></div>
+    </div>
+  </section>
+
+  <div class="info-strip">
+    <i class="ph ph-shield-check"></i>
+    <p><strong>Privacy matters.</strong> This directory lists only tools marked as <em>Published</em> and <em>Public</em>. Unlisted tools should be opened using their direct link. Private access must be enforced by the platform's Firestore Security Rules or trusted backend.</p>
+  </div>
+</main>
+<footer>NotifyUs We Chat · Everything in one app.</footer>
+
+<nav class="mobilebar" aria-label="Main navigation">
+  <a href="index.html"><i class="ph ph-house"></i><span>Home</span></a>
+  <a href="assessment-and-application-tools.html" class="active"><i class="ph ph-clipboard-text"></i><span>Assessments</span></a>
+  <a href="create-assessment-applying-tools.html"><i class="ph ph-plus-circle"></i><span>Create</span></a>
+  <a href="assessment-tool-records.html"><i class="ph ph-folder-open"></i><span>Records</span></a>
+  <a href="menu.html"><i class="ph ph-squares-four"></i><span>Menu</span></a>
+</nav>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const COLLECTION = "assessments and applying data";
+
+  const grid = document.getElementById("toolsGrid");
+  const searchInput = document.getElementById("searchInput");
+  const categoryFilter = document.getElementById("categoryFilter");
+  const resultCount = document.getElementById("resultCount");
+  let publicTools = [];
+
+  setPersistence(auth, browserLocalPersistence).catch(console.warn);
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    })[c]);
+  }
+
+  function asDate(value) {
+    if (!value) return null;
+    if (typeof value.toDate === "function") return value.toDate();
+    if (value.seconds) return new Date(value.seconds * 1000);
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function toolIsAvailable(tool) {
+    const now = Date.now();
+    const opens = asDate(tool.openingAt);
+    const closes = asDate(tool.closingAt);
+    if (opens && opens.getTime() > now) return false;
+    if (closes && closes.getTime() <= now) return false;
+    return true;
+  }
+
+  function render() {
+    const term = searchInput.value.trim().toLowerCase();
+    const category = categoryFilter.value;
+    const filtered = publicTools.filter(t => {
+      const searchable = [t.title, t.description, t.purpose, t.organisation?.name || t.organisation, t.category].join(" ").toLowerCase();
+      return (!term || searchable.includes(term)) && (!category || t.category === category);
+    });
+
+    resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "tool" : "tools"}`;
+    grid.replaceChildren();
+
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "state";
+      empty.innerHTML = '<i class="ph ph-magnifying-glass"></i><h3>No matching tools found</h3><p>Try another search or category. You can also create a new assessment or application form.</p><a class="btn primary" href="create-assessment-applying-tools.html"><i class="ph ph-plus"></i> Create a tool</a>';
+      grid.append(empty);
+      return;
+    }
+
+    filtered.forEach(tool => {
+      const card = document.createElement("article");
+      card.className = "tool";
+      const categoryText = escapeHTML(tool.category || "Assessment");
+      const org = escapeHTML(tool.organisation?.name || tool.organisation || "Published on NotifyUs");
+      const title = escapeHTML(tool.title || "Untitled assessment");
+      const description = escapeHTML(tool.description || tool.purpose || "Open this tool to read its details and instructions.");
+      const available = toolIsAvailable(tool);
+      const cover = tool.coverImage
+        ? `<img src="${escapeHTML(tool.coverImage)}" alt="">`
+        : '<i class="ph ph-clipboard-text"></i>';
+      const estimated = Number(tool.estimatedMinutes) > 0 ? `${Number(tool.estimatedMinutes)} min` : "";
+      card.innerHTML = `
+        <div class="cover">${cover}</div>
+        <div class="toolbody">
+          <div class="meta"><span class="tag">${categoryText}</span><span class="tag ${available ? "open" : ""}">${available ? "Available" : "Not currently open"}</span></div>
+          <h3>${title}</h3>
+          <p class="description">${description}</p>
+          <div class="toolfoot">
+            <span class="org">${org}${estimated ? " · " + estimated : ""}</span>
+            ${available
+              ? `<a class="openlink" href="assessment-tools.html?id=${encodeURIComponent(tool.id)}">Open tool <i class="ph ph-arrow-up-right"></i></a>`
+              : `<span class="org">Check opening dates</span>`}
+          </div>
+        </div>`;
+      grid.append(card);
+    });
+  }
+
+  async function loadPublicTools() {
+    grid.innerHTML = '<div class="state"><i class="ph ph-spinner-gap"></i><h3>Loading published tools</h3><p>Please wait while we retrieve available assessments.</p></div>';
+    try {
+      // Query by status, then filter privacy and deletion state in the browser.
+      // This avoids requiring a composite Firestore index for the directory.
+      const snap = await getDocs(query(collection(db, COLLECTION), where("status", "==", "published")));
+      publicTools = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(t => t.privacy === "public" && t.status === "published")
+        .sort((a, b) => {
+          const at = asDate(a.publishedAt || a.updatedAt)?.getTime() || 0;
+          const bt = asDate(b.publishedAt || b.updatedAt)?.getTime() || 0;
+          return bt - at;
+        });
+      render();
+    } catch (error) {
+      console.error("Assessment directory loading failed:", error);
+      resultCount.textContent = "Unable to load";
+      grid.innerHTML = `<div class="state"><i class="ph ph-warning-circle"></i><h3>We couldn't load the tools</h3><p>${escapeHTML(error.message || "Check your internet connection and Firestore permissions, then try again.")}</p><button class="btn primary" id="retryLoad"><i class="ph ph-arrow-clockwise"></i> Try again</button></div>`;
+      document.getElementById("retryLoad")?.addEventListener("click", loadPublicTools);
+    }
+  }
+
+  searchInput.addEventListener("input", render);
+  categoryFilter.addEventListener("change", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === categoryFilter.value));
+    render();
+  });
+  document.getElementById("quickFilters").addEventListener("click", event => {
+    const chip = event.target.closest(".chip");
+    if (!chip) return;
+    categoryFilter.value = chip.dataset.filter;
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+    render();
+  });
+
+  // Authentication is observed to preserve the user's existing Firebase session.
+  // Public tools can be browsed without forcing a login on this directory page.
+  onAuthStateChanged(auth, () => loadPublicTools());
+</script>
+</body>
+</html>
