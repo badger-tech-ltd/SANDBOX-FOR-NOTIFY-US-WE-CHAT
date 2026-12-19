@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Assessment Records | NotifyUs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web">
+  <style>
+    :root{--blue:#1769e0;--navy:#10233f;--ink:#17202d;--muted:#667085;--line:#e7ebf0;--soft:#f5f7fa;--white:#fff;--green:#168653;--amber:#a65b08;--red:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:var(--ink);font-family:Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .topinner{max-width:1120px;margin:auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}.brandmark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#1769e0,#54a4ff);color:white;display:grid;place-items:center;font-size:20px}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:white;color:var(--ink);padding:10px 13px;border-radius:10px;font:600 12px Inter;cursor:pointer}.btn:hover{border-color:#b8c8dc}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn.danger{color:var(--red)}
+    main{max-width:1120px;margin:auto;padding:26px 20px 90px}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}.heading h1{font-size:27px;letter-spacing:-.8px;margin:0 0 7px}.heading p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;max-width:680px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}.stat .icon{width:34px;height:34px;border-radius:10px;background:#edf4ff;color:var(--blue);display:grid;place-items:center;font-size:19px;margin-bottom:12px}.stat strong{display:block;font-size:25px;letter-spacing:-.7px}.stat span{font-size:11px;color:var(--muted)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 13px;flex-wrap:wrap}.toolbar h2{font-size:18px;margin:0}.search{position:relative;min-width:min(300px,100%)}.search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8792a2}.search input{width:100%;height:41px;border:1px solid var(--line);border-radius:10px;padding:0 12px 0 37px;font:13px Inter;outline:none;background:white}.search input:focus{border-color:#7da9e8;box-shadow:0 0 0 3px #1769e018}
+    .list{display:flex;flex-direction:column;gap:12px}.assessment{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}.assess-main{display:flex;gap:14px;padding:16px;align-items:flex-start}.cover{width:76px;height:66px;border-radius:10px;flex-shrink:0;background:#edf3fb;display:grid;place-items:center;color:#4779b9;font-size:29px;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}.details{flex:1;min-width:0}.details h3{font-size:15px;margin:1px 0 6px;overflow-wrap:anywhere}.details p{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 9px}.badges{display:flex;gap:6px;flex-wrap:wrap}.badge{font-size:10px;font-weight:700;border-radius:99px;padding:5px 8px;background:#f0f2f5;color:#536071}.badge.published{background:#e9f7ef;color:#16724a}.badge.draft{background:#fff4e5;color:#995500}.badge.private{background:#f1edff;color:#6841a5}
+    .record-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.record-actions .btn{padding:8px 10px}.assess-bottom{border-top:1px solid var(--line);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fcfcfd}.smallmeta{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.responses-panel{border-top:1px solid var(--line);padding:15px 16px;background:#fbfcfe}.responses-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.responses-head h4{font-size:13px;margin:0}.response-list{display:flex;flex-direction:column;gap:8px}.response-row{background:white;border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:10px}.response-row strong{font-size:12px}.response-row small{display:block;font-size:10px;color:var(--muted);margin-top:4px}.empty{padding:32px 18px;text-align:center;background:white;border:1px dashed #d5dce6;border-radius:15px;color:var(--muted)}.empty i{font-size:34px;color:#9aa8b9}.empty h3{font-size:15px;color:var(--ink);margin:10px 0 5px}.empty p{font-size:12px;line-height:1.6;margin:0 0 14px}
+    .modal{display:none;position:fixed;inset:0;background:#10182899;z-index:50;padding:16px;align-items:center;justify-content:center}.modal.show{display:flex}.dialog{width:min(720px,100%);max-height:88vh;overflow:auto;background:white;border-radius:16px;padding:20px}.dialog h2{font-size:17px;margin:0 0 6px}.dialog .muted{font-size:12px;color:var(--muted);line-height:1.5}.answer{border-top:1px solid var(--line);padding:11px 0}.answer b{font-size:12px;display:block;margin-bottom:5px}.answer p{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.loader{padding:45px;text-align:center;color:var(--muted)}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#172033;color:white;border-radius:30px;padding:11px 17px;font-size:12px;display:none;z-index:100;max-width:90%}.note{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 15px;color:var(--muted);font-size:11px;line-height:1.6}.note i{color:var(--blue);font-size:17px;vertical-align:middle;margin-right:5px}
+    .mobilebar{display:none}
+    @media(max-width:700px){.topinner{padding:11px 14px}.brand span:last-child{font-size:13px}.topinner .btn.optional{display:none}main{padding:19px 14px 90px}.heading{flex-direction:column}.heading h1{font-size:24px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.stat span{font-size:10px}.assess-main{padding:13px;flex-wrap:wrap}.cover{width:60px;height:58px}.details{width:calc(100% - 75px)}.record-actions{width:100%;justify-content:flex-start}.assess-bottom{align-items:flex-start;flex-direction:column}.toolbar{align-items:stretch}.search{width:100%}.mobilebar{position:fixed;bottom:0;left:0;right:0;background:#fffffffa;border-top:1px solid var(--line);padding:9px 12px;display:flex;justify-content:space-around;z-index:30}.mobilebar a{font-size:10px;color:#657184;display:flex;flex-direction:column;align-items:center;gap:3px}.mobilebar i{font-size:21px}.mobilebar a.active{color:var(--blue)}}
+  </style>
+</head>
+<body>
+<header class="topbar"><div class="topinner">
+  <a class="brand" href="index.html"><span class="brandmark"><i class="ph ph-bell"></i></span><span>NotifyUs We Chat</span></a>
+  <div class="actions">
+    <a class="btn optional" href="assessment-and-application-tools.html"><i class="ph ph-arrow-left"></i> Assessment directory</a>
+    <a class="btn primary" href="create-assessment-applying-tools.html"><i class="ph ph-plus"></i> Create tool</a>
+  </div>
+</div></header>
+
+<main>
+  <section class="heading">
+    <div><h1>Assessment Records</h1><p>Manage assessments and applications you have created, monitor response totals and review submitted responses where available.</p></div>
+    <button class="btn" id="refreshBtn"><i class="ph ph-arrows-clockwise"></i> Refresh records</button>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="icon"><i class="ph ph-files"></i></div><strong id="totalTools">—</strong><span>My assessment tools</span></div>
+    <div class="stat"><div class="icon"><i class="ph ph-check-circle"></i></div><strong id="publishedTools">—</strong><span>Published tools</span></div>
+    <div class="stat"><div class="icon"><i class="ph ph-chat-circle-text"></i></div><strong id="totalResponses">—</strong><span>Recorded responses*</span></div>
+  </section>
+
+  <div class="toolbar">
+    <h2>My tools and submissions</h2>
+    <div class="search"><i class="ph ph-magnifying-glass"></i><input id="searchInput" type="search" placeholder="Search your tools…" autocomplete="off"></div>
+  </div>
+
+  <section id="recordsList" class="list">
+    <div class="loader"><i class="ph ph-spinner-gap"></i><p>Loading your records…</p></div>
+  </section>
+
+  <div class="note"><i class="ph ph-info"></i><strong>About response records:</strong> this page reads each assessment's <code>responses</code> subcollection. Your respondent page must save submissions there and update the assessment's <code>responseCount</code>. If that submission feature is not yet connected, response panels will be empty even when the assessment itself exists. Firestore Security Rules must restrict records to the assessment owner and authorised administrators.</div>
+</main>
+
+<nav class="mobilebar" aria-label="Main navigation">
+  <a href="index.html"><i class="ph ph-house"></i><span>Home</span></a>
+  <a href="assessment-and-application-tools.html"><i class="ph ph-clipboard-text"></i><span>Assessments</span></a>
+  <a href="create-assessment-applying-tools.html"><i class="ph ph-plus-circle"></i><span>Create</span></a>
+  <a href="assessment-tool-records.html" class="active"><i class="ph ph-folder-open"></i><span>Records</span></a>
+  <a href="menu.html"><i class="ph ph-squares-four"></i><span>Menu</span></a>
+</nav>
+
+<div class="modal" id="modal"><div class="dialog" id="dialog"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import { getFirestore, collection, query, where, getDocs, doc, getDoc, orderBy } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+  };
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const auth = getAuth(app), db = getFirestore(app);
+  const COLLECTION = "assessments and applying data";
+  const $ = id => document.getElementById(id);
+  let currentUser = null, tools = [], responseCache = new Map();
+
+  setPersistence(auth, browserLocalPersistence).catch(console.warn);
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+  }
+  function dateOf(value) {
+    if (!value) return null;
+    if (typeof value.toDate === "function") return value.toDate();
+    if (value.seconds) return new Date(value.seconds * 1000);
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  function formatDate(value) {
+    const d = dateOf(value);
+    return d ? new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(d) : "Not specified";
+  }
+  function toast(message) {
+    $("toast").textContent = message;
+    $("toast").style.display = "block";
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => $("toast").style.display = "none", 3200);
+  }
+  function modal(title, subtitle, content) {
+    $("dialog").innerHTML = `<h2>${esc(title)}</h2><p class="muted">${esc(subtitle || "")}</p>${content}<div style="margin-top:16px"><button class="btn" id="closeModal">Close</button></div>`;
+    $("modal").classList.add("show");
+    $("closeModal").onclick = closeModal;
+  }
+  function closeModal() { $("modal").classList.remove("show"); }
+  $("modal").addEventListener("click", e => { if (e.target === $("modal")) closeModal(); });
+
+  function updateStats() {
+    $("totalTools").textContent = tools.length;
+    $("publishedTools").textContent = tools.filter(t => t.status === "published").length;
+    $("totalResponses").textContent = tools.reduce((sum,t) => sum + (Number(t.responseCount) || 0), 0);
+  }
+
+  function renderTools() {
+    const term = $("searchInput").value.trim().toLowerCase();
+    const list = tools.filter(t => [t.title,t.description,t.category,t.privacy,t.status].join(" ").toLowerCase().includes(term));
+    const root = $("recordsList");
+    root.replaceChildren();
+
+    if (!list.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = tools.length
+        ? '<i class="ph ph-magnifying-glass"></i><h3>No matching assessment tools</h3><p>Try another search term.</p>'
+        : '<i class="ph ph-folder-open"></i><h3>No assessment records yet</h3><p>When you create and save an assessment or application form, it will appear here.</p><a class="btn primary" href="create-assessment-applying-tools.html"><i class="ph ph-plus"></i> Create your first tool</a>';
+      root.append(empty);
+      return;
+    }
+
+    list.forEach(tool => {
+      const card = document.createElement("article");
+      card.className = "assessment";
+      const cover = tool.coverImage
+        ? `<img src="${esc(tool.coverImage)}" alt="">`
+        : '<i class="ph ph-clipboard-text"></i>';
+      const statusClass = tool.status === "published" ? "published" : "draft";
+      const responses = Number(tool.responseCount) || 0;
+      card.innerHTML = `
+        <div class="assess-main">
+          <div class="cover">${cover}</div>
+          <div class="details">
+            <h3>${esc(tool.title || "Untitled assessment")}</h3>
+            <p>${esc(tool.description || tool.purpose || "No description provided.")}</p>
+            <div class="badges">
+              <span class="badge ${statusClass}">${esc(tool.status || "draft")}</span>
+              <span class="badge">${esc(tool.category || "Assessment")}</span>
+              <span class="badge ${tool.privacy === "private" ? "private" : ""}">${esc(tool.privacy || "public")}</span>
+            </div>
+          </div>
+          <div class="record-actions">
+            <button class="btn" data-action="responses" data-id="${esc(tool.id)}"><i class="ph ph-chat-circle-text"></i> Responses (${responses})</button>
+            <a class="btn" href="create-assessment-applying-tools.html"><i class="ph ph-pencil-simple"></i> Open creator</a>
+            ${tool.status === "published" ? `<a class="btn" href="assessment-tools.html?id=${encodeURIComponent(tool.id)}" target="_blank" rel="noopener"><i class="ph ph-arrow-square-out"></i> Respondent view</a>` : ""}
+          </div>
+        </div>
+        <div class="assess-bottom">
+          <div class="smallmeta"><span><i class="ph ph-calendar-blank"></i> Updated: ${esc(formatDate(tool.updatedAt || tool.createdAt))}</span><span><i class="ph ph-clock"></i> Closes: ${esc(formatDate(tool.closingAt))}</span><span><i class="ph ph-git-branch"></i> Version ${Number(tool.version) || 0}</span></div>
+          <span class="smallmeta">ID: ${esc(tool.id)}</span>
+        </div>
+        <div class="responses-panel" id="responses-${esc(tool.id)}" hidden></div>`;
+      root.append(card);
+    });
+  }
+
+  async function loadTools() {
+    if (!currentUser) return;
+    $("recordsList").innerHTML = '<div class="loader"><i class="ph ph-spinner-gap"></i><p>Loading your records…</p></div>';
+    try {
+      // Match the ownership field used by create-assessment-applying-tools.html.
+      const snap = await getDocs(query(collection(db,COLLECTION),where("creator.uid","==",currentUser.uid)));
+      tools = snap.docs.map(d => ({id:d.id,...d.data()}))
+        .filter(t => t.status !== "deleted")
+        .sort((a,b) => (dateOf(b.updatedAt || b.createdAt)?.getTime() || 0) - (dateOf(a.updatedAt || a.createdAt)?.getTime() || 0));
+      responseCache.clear();
+      updateStats();
+      renderTools();
+    } catch (error) {
+      console.error("Could not load assessment records:",error);
+      $("recordsList").innerHTML = `<div class="empty"><i class="ph ph-warning-circle"></i><h3>Unable to load records</h3><p>${esc(error.message || "Check your connection and Firestore permissions.")}</p><button class="btn primary" id="retryBtn"><i class="ph ph-arrow-clockwise"></i> Try again</button></div>`;
+      $("retryBtn")?.addEventListener("click",loadTools);
+    }
+  }
+
+  function respondentLabel(data, id) {
+    return data.respondent?.fullName || data.respondentName || data.fullName || data.email || data.respondent?.email || `Response ${id.slice(0,8)}`;
+  }
+  function responseDate(data) {
+    return formatDate(data.submittedAt || data.createdAt || data.timestamp);
+  }
+  function valueText(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    if (Array.isArray(value)) return value.map(valueText).join(", ");
+    if (typeof value === "object") {
+      if (value.name) return String(value.name);
+      if (value.url) return String(value.url);
+      try { return JSON.stringify(value); } catch { return "[Response value]"; }
+    }
+    return String(value);
+  }
+  function responseAnswers(data) {
+    const answers = data.answers || data.responses || data.data || {};
+    if (Array.isArray(answers)) {
+      return answers.map((a,i) => ({
+        question: a.questionTitle || a.title || a.question || `Answer ${i+1}`,
+        value: a.value ?? a.answer ?? a.response
+      }));
+    }
+    if (answers && typeof answers === "object") {
+      return Object.entries(answers).map(([key,value]) => ({
+        question: data.questionTitles?.[key] || data.questions?.[key]?.title || key,
+        value
+      }));
+    }
+    return [];
+  }
+
+  async function showResponses(assessmentId, button) {
+    const tool = tools.find(t => t.id === assessmentId);
+    const panel = document.getElementById(`responses-${assessmentId}`);
+    if (!tool || !panel) return;
+    if (!panel.hidden) { panel.hidden = true; return; }
+    panel.hidden = false;
+    panel.innerHTML = '<div class="loader">Loading submitted responses…</div>';
+    try {
+      let records = responseCache.get(assessmentId);
+      if (!records) {
+        const snap = await getDocs(collection(db,COLLECTION,assessmentId,"responses"));
+        records = snap.docs.map(d => ({id:d.id,...d.data()}))
+          .sort((a,b) => (dateOf(b.submittedAt || b.createdAt)?.getTime() || 0) - (dateOf(a.submittedAt || a.createdAt)?.getTime() || 0));
+        responseCache.set(assessmentId,records);
+      }
+      if (!records.length) {
+        panel.innerHTML = '<div class="empty"><i class="ph ph-inbox"></i><h3>No submitted responses found</h3><p>Responses will appear here when the respondent page saves them in this assessment’s <code>responses</code> subcollection.</p></div>';
+        return;
+      }
+      const rows = records.map((r,i) => `
+        <div class="response-row">
+          <div><strong>${esc(respondentLabel(r,r.id))}</strong><small>${esc(responseDate(r))} · ${esc(r.status || "Submitted")}</small></div>
+          <button class="btn" data-action="view-response" data-assessment="${esc(assessmentId)}" data-response="${esc(r.id)}">View response</button>
+        </div>`).join("");
+      panel.innerHTML = `<div class="responses-head"><h4>${records.length} submitted ${records.length===1?"response":"responses"}</h4><button class="btn" data-action="export" data-id="${esc(assessmentId)}"><i class="ph ph-download-simple"></i> Export CSV</button></div><div class="response-list">${rows}</div>`;
+    } catch (error) {
+      console.error("Could not load responses:",error);
+      panel.innerHTML = `<div class="empty"><i class="ph ph-lock-key"></i><h3>Responses could not be accessed</h3><p>${esc(error.message || "Check the response subcollection permissions.")}</p></div>`;
+    }
+  }
+
+  function viewResponse(assessmentId,responseId) {
+    const records = responseCache.get(assessmentId) || [];
+    const r = records.find(x => x.id === responseId);
+    if (!r) return;
+    const answers = responseAnswers(r);
+    const content = `
+      <div class="answer"><b>Respondent</b><p>${esc(respondentLabel(r,r.id))}</p></div>
+      <div class="answer"><b>Submitted</b><p>${esc(responseDate(r))}</p></div>
+      ${answers.length ? answers.map(a => `<div class="answer"><b>${esc(a.question)}</b><p>${esc(valueText(a.value))}</p></div>`).join("") : '<div class="answer"><p>No answer fields were found in this response record.</p></div>'}`;
+    modal("Submitted response",`Assessment: ${tools.find(t=>t.id===assessmentId)?.title || assessmentId}`,content);
+  }
+
+  function csvCell(value) {
+    const s = String(value ?? "");
+    return `"${s.replace(/"/g,'""')}"`;
+  }
+  function exportResponses(assessmentId) {
+    const tool = tools.find(t => t.id === assessmentId);
+    const records = responseCache.get(assessmentId) || [];
+    if (!records.length) return toast("There are no responses to export.");
+    const rows = [["Response ID","Respondent","Submitted At","Question","Answer"]];
+    records.forEach(r => {
+      const answers = responseAnswers(r);
+      if (!answers.length) rows.push([r.id,respondentLabel(r,r.id),responseDate(r),"",""]);
+      else answers.forEach(a => rows.push([r.id,respondentLabel(r,r.id),responseDate(r),a.question,valueText(a.value)]));
+    });
+    const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+    const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(tool?.title || "assessment").replace(/[^a-z0-9-_]+/gi,"-").toLowerCase()}-responses.csv`;
+    document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    toast("CSV export prepared.");
+  }
+
+  $("recordsList").addEventListener("click", async event => {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+    const action = button.dataset.action;
+    if (action === "responses") await showResponses(button.dataset.id,button);
+    if (action === "view-response") viewResponse(button.dataset.assessment,button.dataset.response);
+    if (action === "export") exportResponses(button.dataset.id);
+  });
+  $("searchInput").addEventListener("input",renderTools);
+  $("refreshBtn").addEventListener("click",loadTools);
+
+  onAuthStateChanged(auth, user => {
+    if (!user) {
+      const returnTo = encodeURIComponent("assessment-tool-records.html");
+      window.location.replace(`login.html?returnTo=${returnTo}`);
+      return;
+    }
+    currentUser = user;
+    loadTools();
+  });
+</script>
+</body>
+</html>
