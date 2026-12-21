@@ -580,6 +580,33 @@ let currentMode = 'structure'; // 'structure', 'edit'
 let leadershipStructure = [];
 let previousLeaders = [];
 
+/*
+ * Firestore does not support arrays nested directly inside arrays.
+ * Legacy format: [ [office, office], [office] ]
+ * Safe format:   [{ level: 1, offices: [office, office] }, ...]
+ * This normalizer reads both formats and migrates legacy data on save.
+ */
+function normalizeLeadershipStructure(rawStructure) {
+    if (!Array.isArray(rawStructure)) return [];
+
+    return rawStructure.map((level, index) => {
+        if (Array.isArray(level)) {
+            return {
+                level: index + 1,
+                offices: level.filter(office => office && typeof office === "object" && !Array.isArray(office))
+            };
+        }
+        if (level && typeof level === "object" && Array.isArray(level.offices)) {
+            return {
+                ...level,
+                level: Number(level.level) || index + 1,
+                offices: level.offices.filter(office => office && typeof office === "object" && !Array.isArray(office))
+            };
+        }
+        return { level: index + 1, offices: [] };
+    }).filter(level => level.offices.length > 0);
+}
+
 let selectedPermissions = new Set();
 let currentLevelIndex = 0;
 let editingOfficeRef = null;
@@ -624,7 +651,7 @@ auth.onAuthStateChanged(async user => {
         if (!cSnap.exists) throw new Error("Community not found.");
         communityData = cSnap.data();
 
-        leadershipStructure = Array.isArray(communityData.leadershipStructure) ? communityData.leadershipStructure : [];
+        leadershipStructure = normalizeLeadershipStructure(communityData.leadershipStructure);
         previousLeaders = Array.isArray(communityData.previousLeaders) ? communityData.previousLeaders : [];
 
         renderPermissionsGrid();
@@ -721,7 +748,7 @@ function userHasPermission(permId) {
     if (!userEmail) return false;
 
     for (const level of leadershipStructure) {
-        for (const office of level) {
+        for (const office of level.offices) {
             if (office.occupantEmail && office.occupantEmail.toLowerCase() === userEmail) {
                 if (Array.isArray(office.permissions) && office.permissions.includes(permId)) {
                     return true;
@@ -775,7 +802,7 @@ function togglePermission(permId) {
 async function renderStructure() {
     const tree = $("structureTree");
     
-    if (leadershipStructure.length === 0 || leadershipStructure.every(lvl => !lvl || lvl.length === 0)) {
+    if (leadershipStructure.length === 0 || leadershipStructure.every(level => !level.offices || level.offices.length === 0)) {
         tree.innerHTML = `
             <div class="empty-state" id="emptyStructure">
                 <i class="ph ph-tree-structure"></i>
@@ -788,12 +815,13 @@ async function renderStructure() {
     let html = "";
     for (let lvlIndex = 0; lvlIndex < leadershipStructure.length; lvlIndex++) {
         const level = leadershipStructure[lvlIndex];
-        if (!level || level.length === 0) continue;
-        const levelNum = lvlIndex + 1;
-        
+        const offices = level && Array.isArray(level.offices) ? level.offices : [];
+        if (offices.length === 0) continue;
+        const levelNum = level.level || (lvlIndex + 1);
+
         let officeCards = "";
-        for (let offIndex = 0; offIndex < level.length; offIndex++) {
-            const office = level[offIndex];
+        for (let offIndex = 0; offIndex < offices.length; offIndex++) {
+            const office = offices[offIndex];
             const permCount = (office.permissions || []).length;
             const isSelected = currentMode === 'edit' && editingOfficeRef && editingOfficeRef.levelIndex === lvlIndex && editingOfficeRef.officeIndex === offIndex;
             
@@ -899,9 +927,9 @@ async function handleNextStep() {
     }
 
     if (!leadershipStructure[currentLevelIndex]) {
-        leadershipStructure[currentLevelIndex] = [];
+        leadershipStructure[currentLevelIndex] = { level: currentLevelIndex + 1, offices: [] };
     }
-    leadershipStructure[currentLevelIndex].push({
+    leadershipStructure[currentLevelIndex].offices.push({
         title, 
         occupantName: name, 
         occupantEmail: email, 
@@ -931,7 +959,7 @@ function handleHierarchyChoice(choice) {
     } else if (choice === 'vertical') {
         currentLevelIndex++;
         if (!leadershipStructure[currentLevelIndex]) {
-            leadershipStructure[currentLevelIndex] = [];
+            leadershipStructure[currentLevelIndex] = { level: currentLevelIndex + 1, offices: [] };
         }
         showToast("Moving down to Level " + (currentLevelIndex + 1) + ". Add the next office below.");
         $("officeTitle").focus();
@@ -942,14 +970,26 @@ function handleHierarchyChoice(choice) {
 
 async function saveStructureToFirestore() {
     try {
+        if (!communityId) throw new Error("Community ID is missing.");
+
+        // Convert any legacy array-of-arrays data before sending it to Firestore.
+        const safeStructure = normalizeLeadershipStructure(leadershipStructure);
+
         await db.collection("organisations").doc(communityId).update({
-            leadershipStructure: leadershipStructure,
+            leadershipStructure: safeStructure,
+            previousLeaders: Array.isArray(previousLeaders) ? previousLeaders : [],
             updatedAt: FV.serverTimestamp()
         });
+
+        leadershipStructure = safeStructure;
+        communityData.leadershipStructure = safeStructure;
+        communityData.previousLeaders = previousLeaders;
         showToast("Leadership structure saved successfully!");
+        return true;
     } catch (err) {
         console.error("Save structure error:", err);
         showToast("Failed to save structure: " + err.message);
+        return false;
     }
 }
 
@@ -970,7 +1010,7 @@ function selectOfficeForEdit(levelIndex, officeIndex) {
     if (currentMode !== 'edit') return;
 
     editingOfficeRef = { levelIndex, officeIndex };
-    const office = leadershipStructure[levelIndex][officeIndex];
+    const office = leadershipStructure[levelIndex].offices[officeIndex];
 
     $("officeTitle").value = office.title || "";
     $("occupantName").value = office.occupantName || "";
@@ -994,7 +1034,7 @@ async function saveEditedOffice() {
     if (!validateForm()) return;
 
     const { levelIndex, officeIndex } = editingOfficeRef;
-    const oldOffice = leadershipStructure[levelIndex][officeIndex];
+    const oldOffice = leadershipStructure[levelIndex].offices[officeIndex];
 
     const newEmail = $("occupantEmail").value.trim();
     let photoUrl = oldOffice.photoUrl || "";
@@ -1033,18 +1073,18 @@ async function saveEditedOffice() {
         } catch (e) { console.warn(e); }
     }
 
-    leadershipStructure[levelIndex][officeIndex] = updatedOffice;
+    leadershipStructure[levelIndex].offices[officeIndex] = updatedOffice;
     renderStructure();
-    saveStructureToFirestore();
+    await saveStructureToFirestore();
 }
 
-function pushUp() {
+async function pushUp() {
     if (currentMode !== 'edit' || !editingOfficeRef) {
         showToast("Select an office first.");
         return;
     }
     const { levelIndex, officeIndex } = editingOfficeRef;
-    leadershipStructure[levelIndex].splice(officeIndex, 0, {
+    leadershipStructure[levelIndex].offices.splice(officeIndex, 0, {
         title: "New Office Space",
         occupantName: "",
         occupantEmail: "",
@@ -1055,16 +1095,17 @@ function pushUp() {
     });
     editingOfficeRef.officeIndex = officeIndex;
     renderStructure();
+    await saveStructureToFirestore();
     showToast("Created space above/before selected office.");
 }
 
-function pushDown() {
+async function pushDown() {
     if (currentMode !== 'edit' || !editingOfficeRef) {
         showToast("Select an office first.");
         return;
     }
     const { levelIndex, officeIndex } = editingOfficeRef;
-    leadershipStructure[levelIndex].splice(officeIndex + 1, 0, {
+    leadershipStructure[levelIndex].offices.splice(officeIndex + 1, 0, {
         title: "New Office Space",
         occupantName: "",
         occupantEmail: "",
@@ -1074,6 +1115,7 @@ function pushDown() {
         permissions: []
     });
     renderStructure();
+    await saveStructureToFirestore();
     showToast("Created space below/after selected office.");
 }
 
@@ -1087,7 +1129,7 @@ function removeSelectedOffice() {
         return;
     }
     const { levelIndex, officeIndex } = editingOfficeRef;
-    const office = leadershipStructure[levelIndex][officeIndex];
+    const office = leadershipStructure[levelIndex].offices[officeIndex];
     pendingRemoveTarget = { levelIndex, officeIndex };
     
     $("removeModalDesc").textContent = `Remove "${office.title || 'this office'}" (${office.occupantName || 'Vacant'}) from the leadership structure?`;
@@ -1100,8 +1142,8 @@ async function confirmRemoveOffice() {
     pendingRemoveTarget = null;
     closeModal('removeModal');
 
-    const removed = leadershipStructure[levelIndex][officeIndex];
-    leadershipStructure[levelIndex].splice(officeIndex, 1);
+    const removed = leadershipStructure[levelIndex].offices[officeIndex];
+    leadershipStructure[levelIndex].offices.splice(officeIndex, 1);
     
     // If office had an occupant, archive them to previous leaders
     if (removed && removed.occupantName) {
@@ -1116,8 +1158,9 @@ async function confirmRemoveOffice() {
         });
     }
 
-    if (leadershipStructure[levelIndex].length === 0) {
+    if (leadershipStructure[levelIndex].offices.length === 0) {
         leadershipStructure.splice(levelIndex, 1);
+        leadershipStructure.forEach((level, index) => { level.level = index + 1; });
     }
     
     editingOfficeRef = null;
@@ -1125,15 +1168,8 @@ async function confirmRemoveOffice() {
     renderStructure();
     updatePermissionUI();
     
-    try {
-        await db.collection("organisations").doc(communityId).update({
-            leadershipStructure: leadershipStructure,
-            previousLeaders: previousLeaders,
-            updatedAt: FV.serverTimestamp()
-        });
-    } catch (e) { console.warn(e); }
-    
-    showToast("Office removed from structure.");
+    const saved = await saveStructureToFirestore();
+    if (saved) showToast("Office removed from structure.");
 }
 
 function closeModal(id) {
