@@ -557,6 +557,9 @@ const initials = n => (n || "?").trim().split(/\s+/).slice(0,2).map(w => w[0]).j
    2. PERMISSIONS DEFINITIONS
 ===================================================== */
 const AVAILABLE_PERMISSIONS = [
+    { id: 'view_concerns', label: 'View and review submitted community concerns', icon: 'ph-eye' },
+    { id: 'manage_concerns', label: 'Update concerns, request clarification, and post leader responses', icon: 'ph-flag' },
+    { id: 'access_boardroom', label: 'Access and participate in the private leaders Board Room', icon: 'ph-chats-teardrop' },
     { id: 'manage_members', label: 'Add, approve, or remove community members', icon: 'ph-users' },
     { id: 'edit_structure', label: 'Edit community structure, leadership, and promote members', icon: 'ph-tree-structure' },
     { id: 'edit_policies', label: 'Edit community policies, rules, and regulations', icon: 'ph-file-text' },
@@ -683,6 +686,7 @@ async function lookupProfileByEmail(email) {
         if (!snap.empty) {
             const u = snap.docs[0].data();
             const result = {
+                uid: snap.docs[0].id,
                 photoURL: u.photoURL || u.profilePicture || "",
                 fullName: u.fullName || ""
             };
@@ -921,9 +925,13 @@ async function handleNextStep() {
 
     // Auto-pull photo if email provided
     let photoUrl = "";
+    let occupantUid = "";
     if (email) {
         const found = await lookupProfileByEmail(email);
-        if (found && found.photoURL) photoUrl = found.photoURL;
+        if (found) {
+            photoUrl = found.photoURL || "";
+            occupantUid = found.uid || "";
+        }
     }
 
     if (!leadershipStructure[currentLevelIndex]) {
@@ -932,7 +940,8 @@ async function handleNextStep() {
     leadershipStructure[currentLevelIndex].offices.push({
         title, 
         occupantName: name, 
-        occupantEmail: email, 
+        occupantEmail: email,
+        occupantUid,
         photoUrl,
         termStart,
         termEnd,
@@ -1047,6 +1056,7 @@ async function saveEditedOffice() {
         title: $("officeTitle").value.trim() || "Untitled Office",
         occupantName: $("occupantName").value.trim(),
         occupantEmail: newEmail,
+        occupantUid,
         photoUrl,
         termStart: $("termStart").value,
         termEnd: $("termEnd").value,
