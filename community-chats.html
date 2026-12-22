@@ -73,6 +73,15 @@
         .community-meta { min-width: 0; flex: 1; }
         .community-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .community-category { font-size: 11px; color: var(--gray); }
+        .community-switch-btn { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 12px; border:1px solid #dbeafe; border-radius:18px; background:#eff6ff; color:var(--primary-blue); font-size:12px; font-weight:800; white-space:nowrap; }
+        .community-switch-btn:active { transform:scale(.97); }
+        .switch-community-option { display:flex; align-items:center; gap:11px; padding:12px; border:1px solid var(--light-gray); border-radius:12px; margin-bottom:8px; cursor:pointer; }
+        .switch-community-option.active { background:#eff6ff; border-color:#bfdbfe; }
+        .switch-community-option .logo { width:42px; height:42px; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#eef2f7; font-size:13px; font-weight:800; flex-shrink:0; }
+        .switch-community-option .logo img { width:100%; height:100%; object-fit:cover; }
+        .switch-community-option .details { min-width:0; flex:1; }
+        .switch-community-option h4 { font-size:13px; font-weight:800; }
+        .switch-community-option p { font-size:11px; color:var(--gray); margin-top:3px; }
 
         /* --- MAIN --- */
         main { max-width: 700px; margin: 0 auto; padding: 0 16px 20px; width: 100%; }
@@ -274,6 +283,9 @@
             <div class="community-name" id="commName">Community</div>
         </div>
     </div>
+    <button class="community-switch-btn" type="button" onclick="openCommunitySwitchModal()">
+        <i class="ph ph-arrows-left-right"></i> Switch
+    </button>
 </div>
 
 <!-- MAIN -->
@@ -320,6 +332,18 @@
         <i class="ph ph-user"></i><span>Profile</span>
     </button>
 </nav>
+
+<!-- SWITCH COMMUNITY -->
+<div class="modal" id="switchCommunityModal" onclick="closeModal('switchCommunityModal')">
+    <div class="sheet" onclick="event.stopPropagation()">
+        <div class="sheet-head">
+            <h2>Switch community</h2>
+            <button class="close-btn" onclick="closeModal('switchCommunityModal')">×</button>
+        </div>
+        <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">Choose one of your communities to open its groups.</p>
+        <div id="switchCommunityList"><div class="muted">Loading your communities...</div></div>
+    </div>
+</div>
 
 <!-- ================= MODAL: CREATE GROUP ================= -->
 <div class="modal" id="groupModal" onclick="closeModal('groupModal')">
@@ -479,6 +503,69 @@ auth.onAuthStateChanged(async user => {
             </div>`;
     }
 });
+
+async function openCommunitySwitchModal() {
+    const modal = $("switchCommunityModal");
+    const list = $("switchCommunityList");
+    modal.classList.add("show");
+    list.innerHTML = '<div class="muted">Loading your communities...</div>';
+
+    try {
+        const membershipSnap = await db.collection("memberships")
+            .where("userId", "==", currentUser.uid).limit(300).get();
+        const communityIds = new Set();
+        membershipSnap.forEach(doc => {
+            const m = doc.data() || {};
+            const status = String(m.status || "active").toLowerCase();
+            const orgId = m.organisationId || m.communityId;
+            if (orgId && !["pending", "rejected", "declined", "removed"].includes(status)) communityIds.add(orgId);
+        });
+        // Always include the community currently being viewed.
+        communityIds.add(communityId);
+
+        const communities = await Promise.all([...communityIds].map(async id => {
+            const snap = await db.collection("organisations").doc(id).get();
+            return snap.exists ? { id, ...snap.data() } : null;
+        }));
+        const valid = communities.filter(Boolean).sort((a,b) => String(a.name||"").localeCompare(String(b.name||"")));
+
+        if (!valid.length) {
+            list.innerHTML = '<div class="muted">No communities available.</div>';
+            return;
+        }
+        list.innerHTML = "";
+        valid.forEach(org => {
+            const active = org.id === communityId;
+            const logo = org.logoUrl || org.logoURL || org.photoURL || org.imageUrl || "";
+            const item = document.createElement("div");
+            item.className = `switch-community-option ${active ? "active" : ""}`;
+            item.innerHTML = `
+                <div class="logo">${logo ? `<img src="${esc(logo)}" alt="">` : esc(initials(org.name))}</div>
+                <div class="details"><h4>${esc(org.name || "Community")}</h4><p>${esc(org.category || "Organisation")}</p></div>
+                ${active ? '<i class="ph ph-check-circle" style="font-size:21px;color:var(--primary-blue);"></i>' : '<i class="ph ph-chevron-right" style="color:#9ca3af;"></i>'}
+            `;
+            if (!active) item.onclick = () => switchToCommunity(org.id);
+            list.appendChild(item);
+        });
+    } catch (err) {
+        console.error("Could not load communities:", err);
+        list.innerHTML = '<div class="muted">Unable to load communities. Please try again.</div>';
+    }
+}
+
+async function switchToCommunity(nextCommunityId) {
+    if (!nextCommunityId || nextCommunityId === communityId) {
+        closeModal("switchCommunityModal");
+        return;
+    }
+    try {
+        await db.collection("users").doc(currentUser.uid).set({ activeCommunityId: nextCommunityId }, { merge: true });
+        location.href = `community-chats.html?id=${encodeURIComponent(nextCommunityId)}`;
+    } catch (err) {
+        console.error("Community switch failed:", err);
+        alert("Unable to switch community. Please try again.");
+    }
+}
 
 function normalizeLeadership(raw) {
     if (!Array.isArray(raw)) return [];
