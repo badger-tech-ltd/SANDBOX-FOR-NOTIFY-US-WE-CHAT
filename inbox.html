@@ -2077,79 +2077,106 @@ function setupTopics(topics) {
    10. MESSAGE LISTENER
 ========================================= */
 
-function startMessageListener() {
+async function startMessageListener() {
 
     if (messageUnsubscribe) {
         messageUnsubscribe();
+        messageUnsubscribe = null;
     }
 
     const container = $("messages");
+    const contextKey = [currentUser?.uid,chatContext?.type,chatContext?.id,
+        chatContext?.type === "group" ? activeTopic : "direct"].join("|");
 
-    container.innerHTML = "";
+    // Never mix messages from a previous conversation or group topic.
+    lastMessages = [];
+    container.innerHTML = `<div class="empty-state">Opening saved messages...</div>`;
 
-    restoreLocalMessages().then(cached => {
-        if (cached.length && !lastMessages.length) {
-            lastMessages = cached.sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
-            renderMessages(lastMessages);
-        }
-    });
+    const cached = await restoreLocalMessages();
+    if (contextKey !== [currentUser?.uid,chatContext?.type,chatContext?.id,
+        chatContext?.type === "group" ? activeTopic : "direct"].join("|")) return;
 
-    let query;
+    lastMessages = cached.sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+    if (lastMessages.length) {
+        renderMessages(lastMessages);
+    } else {
+        container.innerHTML = `<div class="empty-state">Checking for messages...</div>`;
+    }
+
+    let query = db.collection("messages");
 
     if (chatContext.type === "group") {
-
-        query = db.collection("messages")
-            .where("groupId","==",chatContext.id)
-            .where("topicId","==",activeTopic)
-            .orderBy("createdAt","asc")
-        ;
-
+        query = query.where("groupId","==",chatContext.id)
+                     .where("topicId","==",activeTopic);
     } else {
+        query = query.where("conversationId","==",chatContext.id);
+    }
 
-        query = db.collection("messages")
-            .where("conversationId","==",chatContext.id)
-            .orderBy("createdAt","asc")
-        ;
+    query = query.orderBy("createdAt","asc");
 
+    // On a returning visit, request only messages newer than the newest
+    // locally archived message. A short overlap protects against timestamp ties;
+    // message IDs deduplicate the overlap locally.
+    if (lastMessages.length) {
+        const newestMillis = Math.max(...lastMessages.map(m => dateValue(m.createdAt)));
+        if (newestMillis > 0) {
+            query = query.startAfter(new Date(newestMillis - 1000));
+        }
     }
 
     messageUnsubscribe = query.onSnapshot(snapshot => {
-
         const nearBottom =
             container.scrollHeight - container.scrollTop -
             container.clientHeight < 130;
 
-        const previousHeight = container.scrollHeight;
-
-        const liveMessages = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
+        const changed = snapshot.docChanges();
         const merged = new Map(lastMessages.map(message => [message.id,message]));
-        liveMessages.forEach(message => merged.set(message.id,message));
-        lastMessages = Array.from(merged.values()).sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+
+        changed.forEach(change => {
+            const message = {id:change.doc.id,...change.doc.data()};
+            if (change.type === "removed") {
+                merged.delete(message.id);
+                deleteLocalMessageArchive(message.id);
+            } else {
+                merged.set(message.id,message);
+                if (message.mediaURL || message.fileURL) cacheMessageMedia(message);
+            }
+        });
+
+        // Also merge the returned documents so the initial empty-cache sync works.
+        snapshot.docs.forEach(doc => merged.set(doc.id,{id:doc.id,...doc.data()}));
+
+        lastMessages = Array.from(merged.values())
+            .sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+
         saveLocalMessages(lastMessages);
-        liveMessages.forEach(message => { if (message.mediaURL || message.fileURL) cacheMessageMedia(message); });
         renderMessages(lastMessages);
 
         if (nearBottom) {
             scrollToBottom();
-        } else if (snapshot.docChanges().some(c => c.type === "added")) {
+        } else if (changed.some(change => change.type === "added")) {
             $("scrollDown").classList.add("show");
         }
 
     },error => {
-
         console.error("Message listener error:",error);
 
-        container.innerHTML = `
-            <div class="empty-state">
-                Unable to load messages.<br>
-                ${esc(error.message)}
-            </div>
-        `;
-
+        // Keep cached history visible when offline or when Firebase is unavailable.
+        if (!lastMessages.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    No saved messages are available offline.<br>
+                    ${esc(error.message)}
+                </div>`;
+        } else {
+            const notice = document.createElement("div");
+            notice.className = "empty-state";
+            notice.style.cssText = "padding:6px;font-size:11px;color:#64748b";
+            notice.textContent = "Showing saved messages. Synchronisation will resume when connected.";
+            container.prepend(notice);
+        }
     });
-
 }
-
 
 /* =========================================
    11. RENDER ALL MESSAGES
