@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Register Organisation | NotifyUs</title>
+    <title>Register Community or Organisation | Notify Us We Chat</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -236,7 +236,7 @@
         <button class="back-btn" onclick="window.location.href='index.html'">
             <i class="ph ph-arrow-left"></i>
         </button>
-        <div class="header-title">Register Organisation/Community</div>
+        <div class="header-title">Register Community / Organisation</div>
     </header>
 
     <!-- MAIN CONTENT -->
@@ -403,7 +403,7 @@
 
                 <!-- Submit Button -->
                 <button class="btn-save" id="submitBtn">
-                    <i class="ph ph-check-circle"></i> Submit Registration
+                    <i class="ph ph-check-circle"></i> Create Community / Organisation
                 </button>
 
             </div>
@@ -675,7 +675,9 @@
 
             try {
                 // Generate a URL-friendly ID
-                const orgId = orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(Math.random() * 1000);
+                const slug = orgName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
+                const uniqueSuffix = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "").slice(0, 10) : Date.now().toString(36));
+                const orgId = `${slug || "organisation"}-${uniqueSuffix}`;
 
                 const orgData = {
                     id: orgId,
@@ -708,7 +710,9 @@
 
                     founderId: currentUser.uid,
                     createdAt: serverTimestamp(),
-                    status: "pending_review", // Set to pending until verified/approved by admin
+                    status: "active", // Automatically available immediately; no admin approval required.
+                    isActive: true,
+                    registrationMode: "automatic",
                     membersCount: 1,
                     verified: false
                 };
@@ -726,26 +730,8 @@
                     joinedAt: serverTimestamp()
                 });
 
-                // Fetch the founder's saved profile and notify the review team.
-                let founderData = {};
-                try {
-                    const founderSnap = await getDoc(doc(db, "users", currentUser.uid));
-                    if (founderSnap.exists()) founderData = founderSnap.data();
-                } catch (profileEmailError) {
-                    console.warn("Could not load full founder profile for email:", profileEmailError);
-                }
+                showMessage("Your community / organisation has been created successfully. It is active immediately, and you are its Founder and administrator.", "success");
 
-                let notificationMessage = "Organisation submitted successfully! It is now pending review.";
-                try {
-                    await sendOrganisationRegistrationEmail(orgData, founderData, orgId);
-                    notificationMessage += " The review team has been notified by email.";
-                } catch (emailError) {
-                    console.error("Organisation registration email failed:", emailError);
-                    notificationMessage += " However, the email notification could not be sent; your registration is still saved.";
-                }
-
-                showMessage(notificationMessage, "success");
-                
                 setTimeout(() => {
                     window.location.href = 'index.html'; 
                 }, 2000);
@@ -754,7 +740,7 @@
                 console.error("Creation error:", error);
                 showMessage("Failed to submit registration. Please try again.");
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="ph ph-check-circle"></i> Submit Registration';
+                submitBtn.innerHTML = '<i class="ph ph-check-circle"></i> Create Community / Organisation';
             }
         });
     </script>
